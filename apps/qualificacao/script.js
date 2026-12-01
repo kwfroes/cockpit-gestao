@@ -1,10 +1,12 @@
 import { calcularFamiliasParaCnae } from './motor_cnae.js';
+import { carregarSubclasses, statusSubclasses, obterSubclasse, buscarPorTexto, explicarCasamento, partirTrecho, sugerirCnaesParaFamilia, sugerirFamiliasParaCnae } from './cnae_busca.js?v=20261201a';
 
 var supabase = window.supabaseClient;
 
 
 let familyData = [];
 let cnaeDictionary = [];
+let catalogoCnaeBanco = { carregado: false, mapa: new Map(), erro: null, total: 0 };
 let relacionadosDict = [];
 let validDocs = [];
 let filteredData = [];
@@ -68,6 +70,113 @@ function applyFamilyRoleRestrictions() {
 applyFamilyRoleRestrictions(); // Executa imediatamente
 
 
+
+
+// ==========================================
+// MENU "MAIS OPÇÕES" (grade de 9 pontos): ações que abrem telas, restritas a admin / gestor CGCF
+// ==========================================
+// O menu fica fora do <header> (index.html) e é posicionado aqui, junto ao botão. A visibilidade de cada item
+// continua sendo decidida pelas classes .admin-only e .cgcf-manager-only (applyFamilyRoleRestrictions).
+
+function menuMaisOpcoesAberto() {
+    const menu = document.getElementById('menu-mais-opcoes');
+    return !!menu && !menu.classList.contains('hidden');
+}
+
+function itensVisiveisMenuMaisOpcoes() {
+    const menu = document.getElementById('menu-mais-opcoes');
+    return menu ? [...menu.querySelectorAll('[role="menuitem"]')].filter(el => el.offsetParent !== null) : [];
+}
+
+// Posiciona o menu embaixo do botão, alinhado à borda direita; se faltar espaço embaixo, abre para cima.
+function posicionarMenuMaisOpcoes() {
+    const btn = document.getElementById('btn-mais-opcoes');
+    const menu = document.getElementById('menu-mais-opcoes');
+    if (!btn || !menu || menu.classList.contains('hidden')) return;
+    const margem = 8;
+    const r = btn.getBoundingClientRect();
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    const left = Math.max(margem, Math.min(r.right - w, window.innerWidth - w - margem));
+    let top = r.bottom + margem;
+    if (top + h > window.innerHeight - margem && r.top - h - margem >= margem) top = r.top - h - margem;
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(Math.max(margem, top))}px`;
+}
+
+window.abrirMenuMaisOpcoes = () => {
+    const btn = document.getElementById('btn-mais-opcoes');
+    const menu = document.getElementById('menu-mais-opcoes');
+    if (!btn || !menu) return;
+    menu.classList.remove('hidden');
+    posicionarMenuMaisOpcoes();
+    btn.setAttribute('aria-expanded', 'true');
+    const primeiro = itensVisiveisMenuMaisOpcoes()[0];
+    if (primeiro) primeiro.focus({ preventScroll: true });
+};
+
+window.fecharMenuMaisOpcoes = () => {
+    const btn = document.getElementById('btn-mais-opcoes');
+    const menu = document.getElementById('menu-mais-opcoes');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+};
+
+window.alternarMenuMaisOpcoes = () => {
+    if (menuMaisOpcoesAberto()) window.fecharMenuMaisOpcoes(); else window.abrirMenuMaisOpcoes();
+};
+
+// Ponto vermelho no botão: há pendências dentro do menu (selos de "Análise de Qualificação" e "Validar Sugestões").
+// Os selos são atualizados por outros módulos; o MutationObserver abaixo acompanha as mudanças.
+function atualizarIndicadoresMaisOpcoes() {
+    const btn = document.getElementById('btn-mais-opcoes');
+    if (!btn) return;
+    const comConteudo = (id) => {
+        const el = document.getElementById(id);
+        return !!el && !el.classList.contains('hidden') && (el.textContent || '').trim() !== '';
+    };
+    const pendente = comConteudo('badge-reanalise-pendentes') || comConteudo('badge-sugestoes');
+    document.getElementById('mais-opcoes-alerta')?.classList.toggle('hidden', !pendente);
+    btn.title = 'Mais opções' + (pendente ? ' — há pendências' : '');
+}
+
+(function iniciarMenuMaisOpcoes() {
+    const btn = document.getElementById('btn-mais-opcoes');
+    const menu = document.getElementById('menu-mais-opcoes');
+    if (!btn || !menu) return;
+
+    // fecha ao clicar fora. Fase de captura: vários elementos da página (ex.: títulos dos cards) chamam
+    // stopPropagation() no clique e, na fase normal, o clique nunca chegaria até aqui.
+    document.addEventListener('click', (e) => {
+        if (!menuMaisOpcoesAberto()) return;
+        if (menu.contains(e.target) || btn.contains(e.target)) return;
+        window.fecharMenuMaisOpcoes();
+    }, true);
+
+    // Esc fecha e devolve o foco ao botão; setas navegam entre os itens
+    document.addEventListener('keydown', (e) => {
+        if (!menuMaisOpcoesAberto()) return;
+        if (e.key === 'Escape') {
+            window.fecharMenuMaisOpcoes();
+            btn.focus();
+            return;
+        }
+        if (!menu.contains(document.activeElement)) return;
+        const setas = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (!(e.key in setas)) return;
+        const itens = itensVisiveisMenuMaisOpcoes();
+        if (itens.length === 0) return;
+        e.preventDefault();
+        const i = itens.indexOf(document.activeElement);
+        itens[(i + setas[e.key] + itens.length) % itens.length].focus();
+    });
+
+    window.addEventListener('resize', posicionarMenuMaisOpcoes);
+    window.addEventListener('scroll', posicionarMenuMaisOpcoes, true);
+
+    // mantém os pontos do botão em dia quando os selos de dentro do menu mudam (são atualizados por outros módulos)
+    new MutationObserver(atualizarIndicadoresMaisOpcoes).observe(menu, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    atualizarIndicadoresMaisOpcoes();
+})();
 
 function normalizarCodigoCnae(codigo) {
     return (codigo || '').replace(/\D/g, '');
@@ -161,6 +270,8 @@ window.abrirModalDetalheFamilia = (index) => {
     const isTerceirizado = item.Terceirizado === 'Sim';
     const exigidos = item["Documentos Exigidos"] || item["DOCUMENTOS EXIGIDOS"] || [];
     const elegiveis = item["Documentos Elegíveis"] || item["DOCUMENTOS ELEGÍVEIS"] || [];
+    const cnaesInvalidosFam = cnaesInvalidosDaFamilia(item);
+    const cnaesInvalidosSet = new Set(cnaesInvalidosFam.map(c => soDigitosCnae(c.codigo)));
 
     modal = document.createElement('div');
     modal.id = 'modal-detalhe-familia';
@@ -230,11 +341,15 @@ window.abrirModalDetalheFamilia = (index) => {
                             </button>
                         </div>
                     </div>
+                    ${cnaesInvalidosFam.length ? `<div class="mb-2 p-2 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-[11px] text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
+                        <span>Esta família usa ${cnaesInvalidosFam.length} CNAE(s) que não existe(m) mais na CNAE atual. Reanálise necessária.</span>
+                        <button type="button" onclick="document.getElementById('modal-detalhe-familia').remove(); abrirReanaliseCnaeExtinto('${item.Família}')" class="cgcf-manager-only shrink-0 font-bold uppercase tracking-wider hover:underline">Reanalisar</button>
+                    </div>` : ''}
                     <div id="lista-cnaes-familia-modal" class="space-y-1.5">
                         ${(item.CNAEs || []).length > 0 ? item.CNAEs.map(c => `
                         <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-850 p-2 rounded border dark:border-slate-800 dark:text-slate-300">
                             <div onclick="copyToClipboard(event, '${c.codigo} | ${c.descricao}')" class="flex-1 cursor-copy min-w-0" title="Copiar CNAE">
-                                <span class="text-blue-600 dark:text-blue-400 font-bold">${c.codigo}</span>
+                                <span class="${cnaesInvalidosSet.has(soDigitosCnae(c.codigo)) ? 'text-red-600 dark:text-red-400 line-through' : 'text-blue-600 dark:text-blue-400'} font-bold">${c.codigo}</span>${cnaesInvalidosSet.has(soDigitosCnae(c.codigo)) ? ' <span class="text-[9px] font-bold text-red-600 dark:text-red-400 uppercase">extinto</span>' : ''}
                                 <span class="mx-1 text-slate-300">|</span>${c.descricao}
                             </div>
                             <button type="button" onclick="event.stopPropagation(); reabrirBuscaIbgeDireto('${c.codigo}')"
@@ -253,17 +368,75 @@ window.abrirModalDetalheFamilia = (index) => {
     carregarFundamentacaoLegalModal(item.Família);
 };
 
-window.rodarSugestaoCnaeModal = (index) => {
+// ------------------------------------------------------------------
+// Sugestões automáticas (sem IA) baseadas no subclasses.json — ver cnae_busca.js
+// ------------------------------------------------------------------
+// Descrição que será gravada no vínculo: a do cnae.json (frase normal) ou, se faltar, a do IBGE convertida.
+function descricaoCnaeParaVinculo(dig, descricaoIbge) {
+    const local = (cnaeDictionary || []).find(c => soDigitosCnae(c && c.CNAE) === dig);
+    if (local && local['DESCRIÇÃO']) return local['DESCRIÇÃO'];
+    prepararLexicoCnae();
+    return descricaoCnaeNova(descricaoIbge);
+}
+
+function chipOrigemSugestao(rotulo, dica) {
+    const e = escaparHtmlDiagnostico;
+    return `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-[9px] font-bold text-slate-500 dark:text-slate-300 cursor-help" title="${e(dica || '')}">${e(rotulo)}</span>`;
+}
+
+// Por que um CNAE foi sugerido para uma família
+function chipsOrigemCnaeSugerido(origens) {
+    return (origens || []).map(o => {
+        if (o.tipo === 'texto') {
+            const detalhe = o.trecho ? `${o.rotulo || (o.campo === 'titulo' ? 'Título' : 'Texto')}: ${o.trecho}` : 'A descrição da família tem palavras parecidas com as do CNAE';
+            return chipOrigemSugestao('texto do IBGE', detalhe);
+        }
+        if (o.tipo === 'familias') return chipOrigemSugestao('famílias parecidas', `Já usado por famílias parecidas: ${o.familias.join(', ')}`);
+        return '';
+    }).join(' ');
+}
+
+// Por que uma família foi sugerida para um CNAE
+function chipsOrigemFamiliaSugerida(origens) {
+    return (origens || []).map(o => {
+        if (o.tipo === 'texto') return chipOrigemSugestao('descrição parecida', 'A descrição da família tem palavras do título ou das atividades deste CNAE');
+        if (o.tipo === 'cnaesParecidos') return chipOrigemSugestao('CNAEs parecidos', `Famílias que já usam CNAEs parecidos com este: ${o.cnaes.join(', ')}`);
+        if (o.tipo === 'hierarquia') return chipOrigemSugestao('mesma classe/grupo', `Famílias que já usam CNAEs da mesma classe ou grupo do IBGE: ${o.cnaes.join(', ')}`);
+        return '';
+    }).join(' ');
+}
+
+window.rodarSugestaoCnaeModal = async (index) => {
     const item = familyData[index];
     const btn = document.getElementById('btn-sugerir-cnae-modal');
     const container = document.getElementById('sugestoes-cnae-modal-container');
     if (!item || !container) return;
-    if (btn) btn.disabled = true;
 
-    const candidatos = calcularSugestoesCnaeParaFamilia(item, 8);
+    if (btn) btn.disabled = true;
+    container.innerHTML = `<p class="text-[11px] text-slate-500 dark:text-slate-400 text-center py-2 animate-pulse">Analisando as atividades do IBGE e as famílias parecidas...</p>`;
+
+    let candidatos = null;
+    let aviso = '';
+    try {
+        const carga = await carregarSubclasses();
+        if (carga.ok) {
+            candidatos = sugerirCnaesParaFamilia(item, familyData, { limite: 8 }).map(s => ({
+                CNAE: s.codigo, DESCRIÇÃO: descricaoCnaeParaVinculo(s.dig, s.descricao), score: null, origens: s.origens,
+            }));
+        } else {
+            aviso = 'Usando o motor básico: o subclasses.json não carregou.';
+        }
+    } catch (err) {
+        console.error('Falha no motor de sugestão:', err);
+        aviso = 'Falha no motor novo; usando o motor básico.';
+    }
+    if (!candidatos) candidatos = calcularSugestoesCnaeParaFamilia(item, 8);
+
+    // o modal pode ter sido fechado (ou trocado) enquanto calculava
+    if (document.getElementById('sugestoes-cnae-modal-container') !== container) { if (btn) btn.disabled = false; return; }
 
     if (candidatos.length === 0) {
-        container.innerHTML = `<p class="text-[11px] italic text-slate-400 dark:text-slate-500 text-center py-2">O motor local não achou candidato claro pra essa descrição.</p>`;
+        container.innerHTML = `<p class="text-[11px] italic text-slate-400 dark:text-slate-500 text-center py-2">Nenhum candidato claro para essa descrição.</p>`;
         if (btn) btn.disabled = false;
         return;
     }
@@ -271,19 +444,21 @@ window.rodarSugestaoCnaeModal = (index) => {
     container.innerHTML = `
         <div class="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-lg p-3">
             <div class="flex items-center justify-between mb-2">
-                <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Candidatos do motor local</p>
+                <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Candidatos automáticos</p>
                 <button type="button" onclick="analisarSugestoesModalComIA(${index})"
                     class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1">
                     🤖 Analisar com IA
                 </button>
             </div>
+            ${aviso ? `<p class="text-[10px] text-amber-600 dark:text-amber-400 mb-2">${escaparHtmlDiagnostico(aviso)}</p>` : `<p class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Pelas atividades do IBGE e pelas famílias parecidas, sem IA. Confira antes de vincular.</p>`}
             <div id="lista-candidatos-modal" class="space-y-1.5">
                 ${candidatos.map((c, i) => `
-                <div id="candidato-modal-${i}" data-codigo="${c.CNAE}" data-descricao="${escapeAttrModal(c.DESCRIÇÃO)}" class="flex items-center justify-between gap-2 text-[11px] bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700">
+                <div id="candidato-modal-${i}" data-codigo="${escapeAttrModal(c.CNAE)}" data-descricao="${escapeAttrModal(c.DESCRIÇÃO)}" class="flex items-center justify-between gap-2 text-[11px] bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700">
                     <div class="flex-1 min-w-0">
-                        <span class="text-blue-600 dark:text-blue-400 font-bold">${c.CNAE}</span>
-                        <span class="text-slate-400 dark:text-slate-500 mx-1">(score ${c.score})</span>
-                        <span class="text-slate-700 dark:text-slate-300">${c.DESCRIÇÃO}</span>
+                        <span class="text-blue-600 dark:text-blue-400 font-bold">${escaparHtmlDiagnostico(c.CNAE)}</span>
+                        ${c.origens ? '' : `<span class="text-slate-400 dark:text-slate-500 mx-1">(score ${c.score})</span>`}
+                        <span class="text-slate-700 dark:text-slate-300">${escaparHtmlDiagnostico(c.DESCRIÇÃO)}</span>
+                        ${c.origens ? `<div class="mt-1 flex flex-wrap gap-1">${chipsOrigemCnaeSugerido(c.origens)}</div>` : ''}
                         <div class="ia-resultado-candidato"></div>
                     </div>
                     <button type="button" onclick="vincularCandidatoModal(${index}, ${i})"
@@ -704,16 +879,24 @@ async function initApp() {
         if (!respCnaes.ok) throw new Error("Falha ao carregar dicionário CNAE local.");
 
         cnaeDictionary = await respCnaes.json();
+        // Guarda quais CNAEs vieram do arquivo cnae.json (o catálogo usa isso para saber o que ainda falta nele)
+        window.cnaeDigitosOriginais = new Set(cnaeDictionary.map(c => String(c.CNAE || '').replace(/\D/g, '')));
+
+        // Catálogo oficial no banco: diz quais CNAEs não existem mais. Se não carregar, nada é sinalizado.
+        await carregarCatalogoCnaeBanco();
+        // CNAE extinto nunca entra em busca/sugestão, mesmo que ainda conste num cnae.json antigo
+        if (catalogoCnaeBanco.carregado) cnaeDictionary = cnaeDictionary.filter(c => !cnaeInvalido(c.CNAE));
 
         // 5. Sincroniza CNAEs conhecidos
         const cnaesConhecidos = new Set(cnaeDictionary.map(c => c.CNAE));
         familyData.forEach(familia => {
             if (familia.CNAEs) {
                 familia.CNAEs.forEach(c => {
-                    if (c && c.codigo && !cnaesConhecidos.has(c.codigo)) {
+                    if (c && c.codigo && !cnaesConhecidos.has(c.codigo) && !cnaeInvalido(c.codigo)) {
                         cnaeDictionary.push({
                             "CNAE": c.codigo,
-                            "DESCRIÇÃO": c.descricao
+                            "DESCRIÇÃO": c.descricao,
+                            "SECAO": secaoDoCodigoCnae(c.codigo)
                         });
                         cnaesConhecidos.add(c.codigo);
                     }
@@ -726,6 +909,7 @@ async function initApp() {
             populateDocsDatalist();
         }
         
+        atualizarContadorCnaeExtinto();
         applyFilters();
         updateDatalist(); 
         checkWelcomeModal();
@@ -750,7 +934,9 @@ function applyFilters(resetPage = true) {
     const term = searchInput.value.toLowerCase();
     const type = typeFilter.value;
     const onlyTerceirizado = terceirizadoFilter.checked;
-    const onlyPendenciaCiencia = document.getElementById('filter-pendencia-ciencia')?.checked || false;
+    const filtroPendencia = document.getElementById('filter-pendencias')?.value || '';
+    const onlyPendenciaCiencia = filtroPendencia === 'ciencia';
+    const onlyCnaeExtinto = filtroPendencia === 'cnae_extinto';
 
     const cnaeOperador = document.getElementById('filter-cnae-operador')?.value || '';
     const cnaeValorRaw = document.getElementById('filter-cnae-valor')?.value;
@@ -767,6 +953,7 @@ function applyFilters(resetPage = true) {
         const typeMatch = type === "" || item.Tipo === type;
         const terceirizadoMatch = !onlyTerceirizado || item.Terceirizado === "Sim";
         const pendenciaMatch = !onlyPendenciaCiencia || item.pendenteCiencia === true;
+        const cnaeExtintoMatch = !onlyCnaeExtinto || familiaPrecisaReanalise(item);
 
         let cnaeMatch = true;
         if (cnaeOperador && cnaeValor !== null && !isNaN(cnaeValor)) {
@@ -776,7 +963,7 @@ function applyFilters(resetPage = true) {
             else if (cnaeOperador === 'gte') cnaeMatch = qtdCnaes >= cnaeValor;
         }
 
-        return textMatch && typeMatch && terceirizadoMatch && pendenciaMatch && cnaeMatch;
+        return textMatch && typeMatch && terceirizadoMatch && pendenciaMatch && cnaeExtintoMatch && cnaeMatch;
     });
     if (resetPage) {
         currentPage = 1;
@@ -829,6 +1016,7 @@ grid.innerHTML = '';
 
         const terceirizadoBadgeClasses = 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 dark:shadow-[0_0_10px_rgba(192,132,252,0.3)] dark:border dark:border-purple-500/50';
         const pendenciaBadgeClasses = 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 dark:shadow-[0_0_10px_rgba(245,158,11,0.3)] dark:border dark:border-amber-500/50';
+        const cnaeExtintoBadgeClasses = 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 dark:shadow-[0_0_10px_rgba(239,68,68,0.3)] dark:border dark:border-red-500/50';
 
         card.className = `relative bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border transition-all cursor-pointer group flex flex-col min-h-full animate-fade-in 
         ${isTerceirizado ? 'border-purple-200 dark:border-purple-900/40' : 'border-slate-200 dark:border-slate-800'} 
@@ -842,6 +1030,7 @@ grid.innerHTML = '';
                     </span>
                     ${isTerceirizado ? `<span class="text-[9px] font-bold px-2 py-1 rounded ${terceirizadoBadgeClasses} uppercase tracking-tighter transition-all">Terceirizado</span>` : ''}
                     ${item.pendenteCiencia ? `<span class="text-[9px] font-bold px-2 py-1 rounded ${pendenciaBadgeClasses} uppercase tracking-tighter transition-all" title="Alteração de documento aguardando ciência">⚠️ Pendente</span>` : ''}
+                    ${familiaPrecisaReanalise(item) ? `<button type="button" onclick="event.stopPropagation(); abrirReanaliseCnaeExtinto('${item.Família}')" class="text-[9px] font-bold px-2 py-1 rounded ${cnaeExtintoBadgeClasses} uppercase tracking-tighter transition-all hover:opacity-80" title="Esta família usa CNAE que não existe mais. Clique para reanalisar.">CNAE extinto</button>` : ''}
                 </div>
 
                 <div class="flex gap-1">
@@ -971,6 +1160,13 @@ window.addCnaeRow = function(codigo = '', descricao = '') {
     `;
  
     container.prepend(div);
+
+    // CNAE que não existe mais: destaca o campo para o gestor perceber ao editar a família
+    if (codigo && cnaeInvalido(codigo)) {
+        const campo = div.querySelector('.cnae-code');
+        campo.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+        campo.title = 'Este CNAE não existe mais na CNAE atual. Use a reanálise (selo "CNAE extinto" no card da família) para substituí-lo.';
+    }
 }
 
 // Busca CNAEs no dicionário pelo texto da descrição
@@ -1335,6 +1531,1405 @@ window.exportFullBase = () => {
     link.click();
 };
 
+
+// ==========================================
+// SITUAÇÃO DO CNAE (catálogo oficial no banco) + REANÁLISE DE FAMÍLIAS COM CNAE EXTINTO
+// ==========================================
+// A tabela cnae_catalogo (Supabase) guarda a CNAE-Subclasses 2.3 do IBGE e marca como 'extinto' os códigos que
+// deixaram de existir, com sucessores sugeridos. Se a tabela não puder ser lida, NADA é sinalizado (evita falso alarme).
+
+async function carregarCatalogoCnaeBanco() {
+    try {
+        const linhas = [];
+        let de = 0;
+        const passo = 1000; // limite padrão da API do Supabase: sem paginar, o catálogo viria cortado
+        while (true) {
+            const { data, error } = await supabase
+                .from('cnae_catalogo')
+                .select('codigo, descricao, secao, situacao, sucessores, sucessores_origem')
+                .order('codigo', { ascending: true })
+                .range(de, de + passo - 1);
+            if (error) throw error;
+            linhas.push(...(data || []));
+            if (!data || data.length < passo) break;
+            de += passo;
+        }
+        const vigentes = linhas.filter(l => l.situacao === 'vigente').length;
+        if (vigentes < 1000) throw new Error(`catálogo incompleto no banco (${vigentes} CNAEs vigentes)`);
+
+        const mapa = new Map();
+        linhas.forEach(l => mapa.set(soDigitosCnae(l.codigo), {
+            codigo: l.codigo,
+            descricao: l.descricao,
+            secao: l.secao,
+            situacao: l.situacao,
+            sucessores: Array.isArray(l.sucessores) ? l.sucessores : [],
+            sucessoresOrigem: l.sucessores_origem || null
+        }));
+        catalogoCnaeBanco = { carregado: true, mapa, erro: null, total: linhas.length };
+    } catch (err) {
+        catalogoCnaeBanco = { carregado: false, mapa: new Map(), erro: (err && err.message) || String(err), total: 0 };
+        console.warn('Catálogo de CNAE do banco indisponível; famílias com CNAE extinto não serão sinalizadas:', catalogoCnaeBanco.erro);
+    }
+}
+
+// 'vigente' | 'extinto' | 'marcador' | 'ausente' (não consta no catálogo) | null (catálogo do banco não carregado)
+function situacaoCnae(codigo) {
+    if (!catalogoCnaeBanco.carregado) return null;
+    const linha = catalogoCnaeBanco.mapa.get(soDigitosCnae(codigo));
+    return linha ? linha.situacao : 'ausente';
+}
+
+function cnaeInvalido(codigo) {
+    const s = situacaoCnae(codigo);
+    return s === 'extinto' || s === 'ausente';
+}
+
+function cnaesInvalidosDaFamilia(fam) {
+    if (!catalogoCnaeBanco.carregado || !fam) return [];
+    return (fam.CNAEs || [])
+        .filter(c => c && c.codigo && cnaeInvalido(c.codigo))
+        .map(c => ({ codigo: codigoCnaeFormatado(c.codigo) || String(c.codigo), descricao: c.descricao || '', situacao: situacaoCnae(c.codigo) }));
+}
+
+function familiaPrecisaReanalise(fam) {
+    return cnaesInvalidosDaFamilia(fam).length > 0;
+}
+
+function atualizarContadorCnaeExtinto() {
+    const opt = document.querySelector('#filter-pendencias option[value="cnae_extinto"]');
+    if (!opt) return;
+    const carregado = catalogoCnaeBanco.carregado;
+    const n = carregado ? familyData.filter(familiaPrecisaReanalise).length : 0;
+    opt.textContent = n > 0 ? `CNAE extinto (${n})` : 'CNAE extinto';
+    // Sem o catálogo do banco não há como saber quais CNAEs foram extintos: a opção fica indisponível (evita lista vazia sem explicação)
+    opt.disabled = !carregado;
+    opt.title = carregado ? '' : 'Catálogo de CNAE indisponível (tabela cnae_catalogo não carregada)';
+    // Se a opção estava selecionada e deixou de ter o que mostrar, volta para "todas"
+    const sel = document.getElementById('filter-pendencias');
+    if (sel && sel.value === 'cnae_extinto' && n === 0) { sel.value = ''; if (typeof applyFilters === 'function') applyFilters(true); }
+}
+
+// "Pendente de ciência" é exclusiva de admin (o CSS .admin-only não esconde <option> de forma confiável em todos os navegadores)
+(function ajustarOpcoesFiltroPendencias() {
+    if (sessionStorage.getItem('cockpit_user_role') === 'admin') return;
+    document.querySelector('#filter-pendencias option[value="ciencia"]')?.remove();
+})();
+
+// Mapa { digitos: { codigo, sucessores[] } } só com os extintos, no formato esperado pelo analisador de comprovantes
+function mapaCnaesExtintosParaAnalise() {
+    const m = new Map();
+    catalogoCnaeBanco.mapa.forEach((l, dig) => { if (l.situacao === 'extinto') m.set(dig, { codigo: l.codigo, sucessores: l.sucessores || [] }); });
+    return m;
+}
+
+// ------------------------------------------------------------------
+// Reanálise: escolher o CNAE atual que substitui o extinto
+// ------------------------------------------------------------------
+const reanaliseCnaeEstado = { familia: null, marcados: {}, extras: {}, confirmando: null, salvando: false };
+
+function chaveReanaliseCnae(famCodigo, cnaeCodigo) {
+    return `${famCodigo}|${soDigitosCnae(cnaeCodigo)}`;
+}
+
+function idDomReanalise(chave) {
+    return String(chave).replace(/[^0-9A-Za-z]/g, '_');
+}
+
+function mesmoRamoFamilias(a, b) {
+    const ra = a && a.Ramo && a.Ramo.codigo, rb = b && b.Ramo && b.Ramo.codigo;
+    return !!ra && !!rb && String(ra) === String(rb);
+}
+
+// Candidatos em ordem: sucessores do catálogo; se não houver, mesma classe (5 dígitos) e depois mesmo grupo (3 dígitos)
+function candidatosSubstituicaoCnae(cnaeCodigo, fam) {
+    const dig = soDigitosCnae(cnaeCodigo);
+    const linha = catalogoCnaeBanco.mapa.get(dig);
+    const vistos = new Set();
+    const lista = [];
+    const adicionar = (codigo, origem) => {
+        const d = soDigitosCnae(codigo);
+        const alvo = catalogoCnaeBanco.mapa.get(d);
+        if (vistos.has(d) || !alvo || alvo.situacao !== 'vigente') return;
+        vistos.add(d);
+        lista.push({ codigo: alvo.codigo, dig: d, descricao: alvo.descricao, origem });
+    };
+
+    ((linha && linha.sucessores) || []).forEach(c => adicionar(c, 'catalogo'));
+    if (lista.length === 0) {
+        const porPrefixo = (n, origem, limite) => {
+            let achou = 0;
+            for (const [d, l] of catalogoCnaeBanco.mapa) {
+                if (achou >= limite) break;
+                if (l.situacao === 'vigente' && d.startsWith(dig.slice(0, n))) { adicionar(l.codigo, origem); achou++; }
+            }
+        };
+        porPrefixo(5, 'mesma classe', 6);
+        if (lista.length === 0) porPrefixo(3, 'mesmo grupo', 8);
+    }
+
+    // Evidência: famílias do MESMO ramo que já usam o candidato
+    lista.forEach(c => {
+        c.familiasMesmoRamo = familyData
+            .filter(f => f !== fam && mesmoRamoFamilias(f, fam) && (f.CNAEs || []).some(x => soDigitosCnae(x && x.codigo) === c.dig))
+            .map(f => String(f['Família']));
+    });
+    return lista;
+}
+
+function itensReanaliseCnae() {
+    const base = reanaliseCnaeEstado.familia
+        ? familyData.filter(f => String(f['Família']) === reanaliseCnaeEstado.familia)
+        : familyData;
+    const itens = [];
+    base.forEach(fam => cnaesInvalidosDaFamilia(fam).forEach(c => itens.push({ fam, cnae: c })));
+    return itens;
+}
+
+function htmlItemReanaliseCnae(item) {
+    const e = escaparHtmlDiagnostico;
+    const { fam, cnae } = item;
+    const famCod = String(fam['Família']);
+    const chave = chaveReanaliseCnae(famCod, cnae.codigo);
+    const idd = idDomReanalise(chave);
+    const marcados = reanaliseCnaeEstado.marcados[chave] || new Set();
+    const candidatos = candidatosSubstituicaoCnae(cnae.codigo, fam);
+    (reanaliseCnaeEstado.extras[chave] || []).forEach(x => { if (!candidatos.some(c => c.dig === x.dig)) candidatos.push({ ...x, origem: 'busca', familiasMesmoRamo: [] }); });
+    const jaTem = new Set((fam.CNAEs || []).map(c => soDigitosCnae(c && c.codigo)));
+    const confirmando = reanaliseCnaeEstado.confirmando === chave;
+    const rotuloSituacao = cnae.situacao === 'extinto' ? 'Extinto na CNAE 2.3' : 'Código inexistente';
+    const rotuloOrigem = { catalogo: 'sugestão do catálogo', 'mesma classe': 'mesma classe', 'mesmo grupo': 'mesmo grupo', busca: 'escolhido na busca' };
+
+    const linhasCand = candidatos.length === 0
+        ? '<p class="text-[11px] italic text-slate-400">Sem sugestão automática para este código. Use a busca abaixo.</p>'
+        : candidatos.map(c => {
+            const marcado = marcados.has(c.dig);
+            const evid = (c.familiasMesmoRamo || []).length
+                ? `<span class="text-[10px] text-emerald-600 dark:text-emerald-400"> · já usado por ${c.familiasMesmoRamo.length} família(s) do mesmo ramo (${e(c.familiasMesmoRamo.slice(0, 3).join(', '))}${c.familiasMesmoRamo.length > 3 ? '…' : ''})</span>` : '';
+            const aviso = jaTem.has(c.dig) ? ' <span class="text-[10px] font-bold text-sky-600 dark:text-sky-400">(já vinculado a esta família)</span>' : '';
+            return `<label class="flex items-start gap-2 p-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 text-xs cursor-pointer hover:border-teal-400">
+                <input type="checkbox" class="mt-0.5 rounded text-teal-600" ${marcado ? 'checked' : ''} data-chave="${e(chave)}" data-cnae="${e(c.codigo)}" onchange="marcarCandidatoReanaliseCnae(this.dataset.chave, this.dataset.cnae, this.checked)">
+                <span class="min-w-0"><span class="font-mono font-bold text-blue-600 dark:text-blue-400">${e(c.codigo)}</span> <span class="text-slate-700 dark:text-slate-200">${e(c.descricao)}</span>${aviso}
+                <span class="block text-[10px] text-slate-400">${e(rotuloOrigem[c.origem] || '')}${evid}</span></span>
+            </label>`;
+        }).join('');
+
+    const acoes = confirmando
+        ? `<div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold text-red-600 dark:text-red-400">Remover ${e(cnae.codigo)} da família ${e(famCod)} sem substituto?</span>
+                <button type="button" data-chave="${e(chave)}" onclick="confirmarRemocaoCnaeReanalise(this.dataset.chave)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase rounded-lg transition-colors">Sim, remover</button>
+                <button type="button" onclick="cancelarRemocaoCnaeReanalise()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold uppercase rounded-lg transition-colors">Cancelar</button>
+           </div>`
+        : `<div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-chave="${e(chave)}" onclick="substituirCnaeReanalise(this.dataset.chave)" ${marcados.size === 0 ? 'disabled' : ''} class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[10px] font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm">Substituir pelos marcados${marcados.size ? ` (${marcados.size})` : ''}</button>
+                <button type="button" data-chave="${e(chave)}" onclick="pedirRemocaoCnaeReanalise(this.dataset.chave)" class="px-3 py-1.5 bg-white hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-colors">Só remover o CNAE extinto</button>
+           </div>`;
+
+    return `<div class="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/10 p-4" data-chave="${e(chave)}">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 dark:text-slate-100 leading-tight"><span class="font-mono text-indigo-600 dark:text-indigo-400">${e(famCod)}</span> — ${e(fam['Descrição'])}</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${e(rotuloTipoFamilia(fam.Tipo))}${fam.Ramo && fam.Ramo.nome ? ' · ' + e(fam.Ramo.nome) : ''}</p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">${e(rotuloSituacao)}</span>
+        </div>
+        <p class="text-xs mb-3 text-slate-700 dark:text-slate-200"><span class="font-mono font-bold text-red-600 dark:text-red-400 line-through">${e(cnae.codigo)}</span> <span class="text-slate-500 dark:text-slate-400">${e(cnae.descricao)}</span></p>
+        <div class="cgcf-manager-only">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Substituir por (marque um ou mais)</p>
+            <div class="space-y-2 mb-3">${linhasCand}</div>
+            <input type="text" autocomplete="off" placeholder="Buscar outro CNAE atual (código ou descrição)..." data-chave="${e(chave)}" oninput="buscarCnaeReanalise(this)"
+                class="w-full p-2 text-xs border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-teal-500">
+            <div id="reanalise-res-${idd}" class="mt-2 space-y-1.5"></div>
+            <div class="mt-3">${acoes}</div>
+        </div>
+    </div>`;
+}
+
+function renderReanaliseCnae() {
+    const lista = document.getElementById('reanalise-cnae-lista');
+    const contador = document.getElementById('reanalise-cnae-contador');
+    if (!lista) return;
+    const itens = itensReanaliseCnae();
+    const nFamilias = new Set(itens.map(i => String(i.fam['Família']))).size;
+    if (contador) contador.textContent = itens.length === 0 ? 'Nada pendente' : `${nFamilias} família(s) · ${itens.length} CNAE(s) extinto(s)`;
+    lista.innerHTML = itens.length === 0
+        ? '<p class="text-center py-10 text-slate-400 italic">Nenhuma família usa CNAE extinto ou inexistente.</p>'
+        : itens.map(htmlItemReanaliseCnae).join('');
+}
+
+window.abrirReanaliseCnaeExtinto = (familiaCodigo) => {
+    if (!catalogoCnaeBanco.carregado) {
+        if (typeof showError === 'function') showError('Catálogo de CNAE indisponível', 'Não foi possível ler a tabela cnae_catalogo no banco. Execute o arquivo SQL do catálogo no Supabase e recarregue a página.');
+        return;
+    }
+    Object.assign(reanaliseCnaeEstado, { familia: familiaCodigo ? String(familiaCodigo) : null, marcados: {}, extras: {}, confirmando: null });
+    renderReanaliseCnae();
+    document.getElementById('modal-cnae-reanalise').classList.remove('hidden');
+};
+
+window.fecharReanaliseCnaeExtinto = () => {
+    document.getElementById('modal-cnae-reanalise').classList.add('hidden');
+};
+
+window.marcarCandidatoReanaliseCnae = (chave, codigo, marcado) => {
+    const set = reanaliseCnaeEstado.marcados[chave] || (reanaliseCnaeEstado.marcados[chave] = new Set());
+    const dig = soDigitosCnae(codigo);
+    if (marcado) set.add(dig); else set.delete(dig);
+    renderReanaliseCnae();
+};
+
+window.buscarCnaeReanalise = (input) => {
+    const chave = input.dataset.chave;
+    const alvo = document.getElementById('reanalise-res-' + idDomReanalise(chave));
+    if (!alvo) return;
+    const termo = (input.value || '').trim();
+    if (termo.length < 2) { alvo.innerHTML = ''; return; }
+    const e = escaparHtmlDiagnostico;
+    const tn = normalizarParaBuscaModal(termo);
+    const palavras = tn.split(/\s+/).filter(Boolean);
+    const tDig = soDigitosCnae(termo);
+    const achados = [];
+    for (const [d, l] of catalogoCnaeBanco.mapa) {
+        if (l.situacao !== 'vigente') continue;
+        const desc = normalizarParaBuscaModal(l.descricao);
+        if ((tDig.length >= 3 && d.includes(tDig)) || palavras.every(p => desc.includes(p))) {
+            achados.push(l);
+            if (achados.length >= 6) break;
+        }
+    }
+    alvo.innerHTML = achados.length === 0
+        ? '<p class="text-[11px] italic text-slate-400">Nenhum CNAE atual encontrado.</p>'
+        : achados.map(l => `<div class="flex items-center justify-between gap-2 p-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                <span class="min-w-0"><span class="font-mono font-bold text-blue-600 dark:text-blue-400">${e(l.codigo)}</span> ${e(l.descricao)}</span>
+                <button type="button" data-chave="${e(chave)}" data-cnae="${e(l.codigo)}" onclick="adicionarCandidatoReanaliseCnae(this.dataset.chave, this.dataset.cnae)" class="shrink-0 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold uppercase rounded transition-colors">Escolher</button>
+            </div>`).join('');
+};
+
+window.adicionarCandidatoReanaliseCnae = (chave, codigo) => {
+    const dig = soDigitosCnae(codigo);
+    const linha = catalogoCnaeBanco.mapa.get(dig);
+    if (!linha || linha.situacao !== 'vigente') return;
+    const extras = reanaliseCnaeEstado.extras[chave] || (reanaliseCnaeEstado.extras[chave] = []);
+    if (!extras.some(x => x.dig === dig)) extras.push({ codigo: linha.codigo, dig, descricao: linha.descricao });
+    const set = reanaliseCnaeEstado.marcados[chave] || (reanaliseCnaeEstado.marcados[chave] = new Set());
+    set.add(dig);
+    renderReanaliseCnae();
+};
+
+function itemReanalisePorChave(chave) {
+    return itensReanaliseCnae().find(i => chaveReanaliseCnae(String(i.fam['Família']), i.cnae.codigo) === chave) || null;
+}
+
+window.pedirRemocaoCnaeReanalise = (chave) => { reanaliseCnaeEstado.confirmando = chave; renderReanaliseCnae(); };
+window.cancelarRemocaoCnaeReanalise = () => { reanaliseCnaeEstado.confirmando = null; renderReanaliseCnae(); };
+
+window.substituirCnaeReanalise = (chave) => {
+    const item = itemReanalisePorChave(chave);
+    const marcados = [...(reanaliseCnaeEstado.marcados[chave] || [])];
+    if (!item || marcados.length === 0) return;
+    return salvarSubstituicaoCnaeFamilia(item.fam, item.cnae.codigo, marcados, chave);
+};
+
+window.confirmarRemocaoCnaeReanalise = (chave) => {
+    const item = itemReanalisePorChave(chave);
+    if (!item) return;
+    return salvarSubstituicaoCnaeFamilia(item.fam, item.cnae.codigo, [], chave);
+};
+
+// Troca o CNAE extinto pelos escolhidos (ou só remove, se a lista for vazia) e grava no banco.
+// Se o banco recusar, desfaz a alteração em memória.
+async function salvarSubstituicaoCnaeFamilia(fam, cnaeAntigo, novos, chave) {
+    if (reanaliseCnaeEstado.salvando) return;
+    const anteriores = Array.isArray(fam.CNAEs) ? fam.CNAEs.slice() : [];
+    const antigoDig = soDigitosCnae(cnaeAntigo);
+    const restantes = anteriores.filter(c => soDigitosCnae(c && c.codigo) !== antigoDig);
+    const presentes = new Set(restantes.map(c => soDigitosCnae(c && c.codigo)));
+    const adicionados = [];
+    novos.forEach(cod => {
+        const dig = soDigitosCnae(cod);
+        const linha = catalogoCnaeBanco.mapa.get(dig);
+        if (presentes.has(dig) || !linha || linha.situacao !== 'vigente') return;
+        presentes.add(dig);
+        restantes.push({ codigo: linha.codigo, descricao: linha.descricao });
+        adicionados.push(linha.codigo);
+    });
+    if (novos.length > 0 && adicionados.length === 0 && restantes.length === anteriores.length) return;
+
+    const famCod = String(fam['Família']);
+    fam.CNAEs = restantes;
+    reanaliseCnaeEstado.salvando = true;
+    document.querySelectorAll('#modal-cnae-reanalise button').forEach(b => { b.disabled = true; });
+    try {
+        const payloadSupa = {
+            familia: fam['Família'],
+            descricao: fam['Descrição'],
+            tipo: fam['Tipo'],
+            terceirizado: fam['Terceirizado'],
+            documentos_exigidos: fam['Documentos Exigidos'],
+            documentos_elegiveis: fam['Documentos Elegíveis'],
+            cnaes: fam.CNAEs,
+            ramo: fam['Ramo']
+        };
+        const { error } = await supabase.from('qualificacao_tecnica').upsert([payloadSupa]);
+        if (error) throw error;
+
+        delete reanaliseCnaeEstado.marcados[chave];
+        delete reanaliseCnaeEstado.extras[chave];
+        reanaliseCnaeEstado.confirmando = null;
+        if (typeof applyFilters === 'function') applyFilters(false);
+        enviarStatsParaHome();
+        if (typeof showToast === 'function') showToast(adicionados.length
+            ? `Família ${famCod}: ${cnaeAntigo} substituído por ${adicionados.join(', ')}.`
+            : `Família ${famCod}: CNAE ${cnaeAntigo} removido.`);
+        enviarLogAoPai('SUBSTITUIR_CNAE_EXTINTO', { familia_codigo: famCod, cnae_extinto: cnaeAntigo, cnaes_novos: adicionados });
+    } catch (err) {
+        console.error(err);
+        fam.CNAEs = anteriores;
+        if (typeof showError === 'function') showError('Erro', 'Não foi possível salvar a alteração no banco de dados. Nada foi alterado.');
+    } finally {
+        reanaliseCnaeEstado.salvando = false;
+        document.querySelectorAll('#modal-cnae-reanalise button').forEach(b => { b.disabled = false; }); // reabilita o botão de fechar
+        atualizarContadorCnaeExtinto();
+        renderReanaliseCnae();
+        const catalogoAberto = document.getElementById('modal-catalogo-cnaes');
+        if (catalogoAberto && !catalogoAberto.classList.contains('hidden') && typeof atualizarCatalogoAposVinculo === 'function') atualizarCatalogoAposVinculo();
+    }
+}
+
+// ==========================================
+// CATÁLOGO DE CNAEs: lista completa, vínculo com famílias e geração do cnae.json atualizado
+// ==========================================
+// O cnae.json é o catálogo COMPLETO da CNAE (inclui CNAEs que nenhuma família usa) e alimenta as
+// sugestões, a busca e a validação. Por isso a atualização é um MERGE e nunca remove nada:
+// cnae.json atual + CNAEs usados nas famílias + (opcional) subclasses do IBGE que ainda não estão no arquivo.
+
+const soDigitosCnae = (v) => String(v || '').replace(/\D/g, '');
+
+function secaoDoCodigoCnae(codigo) {
+    const faixas = [['A', 1, 3], ['B', 5, 9], ['C', 10, 33], ['D', 35, 35], ['E', 36, 39], ['F', 41, 43],
+        ['G', 45, 47], ['H', 49, 53], ['I', 55, 56], ['J', 58, 63], ['K', 64, 66], ['L', 68, 68],
+        ['M', 69, 75], ['N', 77, 82], ['O', 84, 84], ['P', 85, 85], ['Q', 86, 88], ['R', 90, 93],
+        ['S', 94, 96], ['T', 97, 97], ['U', 99, 99]];
+    const dig = soDigitosCnae(codigo);
+    if (dig.length < 2) return null;
+    const divisao = parseInt(dig.slice(0, 2), 10);
+    const faixa = faixas.find(f => divisao >= f[1] && divisao <= f[2]);
+    return faixa ? faixa[0] : null;
+}
+
+function codigoCnaeFormatado(valor) {
+    const dig = soDigitosCnae(valor);
+    return dig.length === 7 ? `${dig.slice(0, 4)}-${dig.slice(4, 5)}/${dig.slice(5, 7)}` : null;
+}
+
+// Léxico aprendido com o próprio cnae.json: siglas (GLP, UTI...) e nomes próprios (Correio Nacional...)
+// que devem manter a caixa quando uma descrição em MAIÚSCULAS (padrão do IBGE) é convertida para frase normal.
+let lexicoCnae = new Map();
+
+function construirLexicoCnae(entradas) {
+    const siglas = new Set(), proprios = new Set(), minusculas = new Set();
+    const palavras = (txt) => String(txt || '').match(/[A-Za-zÀ-ÿ]+/g) || [];
+    (entradas || []).forEach(e => {
+        const d = String((e && e['DESCRIÇÃO']) || '');
+        if (!d || d === d.toUpperCase()) return;
+        palavras(d).forEach((w, i) => {
+            if (w.length >= 2 && w === w.toUpperCase()) siglas.add(w);
+            else if (i > 0 && /^[A-ZÀ-Ý]/.test(w) && w.slice(1) === w.slice(1).toLowerCase()) proprios.add(w);
+            else if (w === w.toLowerCase()) minusculas.add(w);
+        });
+    });
+    const mapa = new Map();
+    siglas.forEach(w => { if (!minusculas.has(w.toLowerCase())) mapa.set(w.toLowerCase(), w); });
+    // nome próprio só vale se a palavra nunca aparece em minúscula no catálogo (evita "carga" virar "Carga")
+    proprios.forEach(w => { if (!minusculas.has(w.toLowerCase())) mapa.set(w.toLowerCase(), w); });
+    lexicoCnae = mapa;
+}
+
+// Aprende o léxico apenas com o que veio do arquivo cnae.json (já em frase normal)
+function prepararLexicoCnae() {
+    const originais = window.cnaeDigitosOriginais instanceof Set ? window.cnaeDigitosOriginais : null;
+    construirLexicoCnae((cnaeDictionary || []).filter(c => !originais || originais.has(soDigitosCnae(c && c.CNAE))));
+}
+
+function descricaoCnaeNova(texto) {
+    let t = String(texto || '').replace(/[\s\u00a0]+/g, ' ').trim();
+    if (t && t === t.toUpperCase() && t !== t.toLowerCase()) {
+        t = t.toLowerCase().replace(/[A-Za-zÀ-ÿ]+/g, w => lexicoCnae.get(w) || w);
+        t = t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    return t;
+}
+
+function textoComparavelCnae(texto) {
+    return normalizarParaBuscaModal(texto).replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Une o dicionário carregado (cnae.json + o que foi acrescentado em memória) com TODOS os CNAEs das famílias.
+function construirCatalogoCnaes() {
+    const originais = window.cnaeDigitosOriginais instanceof Set ? window.cnaeDigitosOriginais : null;
+    const apenasIbge = window.cnaeIbgeApenas instanceof Set ? window.cnaeIbgeApenas : new Set();
+    const snap = window.cnaeIbgeSnapshot || null;
+    const so = soDigitosCnae;
+    const mapa = new Map();
+    const malformados = [];
+    prepararLexicoCnae();
+
+    (cnaeDictionary || []).forEach(c => {
+        const cod = codigoCnaeFormatado(c && c.CNAE);
+        if (!cod || mapa.has(so(cod))) return;
+        const noArquivo = originais ? originais.has(so(cod)) : true;
+        mapa.set(so(cod), {
+            codigo: cod,
+            dig: so(cod),
+            descricao: noArquivo ? c['DESCRIÇÃO'] : descricaoCnaeNova(c['DESCRIÇÃO']),
+            secao: noArquivo ? (c.SECAO === undefined ? null : c.SECAO) : (c.SECAO || secaoDoCodigoCnae(cod)),
+            noArquivo,
+            origemIbge: apenasIbge.has(so(cod)),
+            original: noArquivo ? c : null,
+            placeholder: /^CNAE INEXISTENTE$/i.test(String(c['DESCRIÇÃO'] || '').trim()),
+            familias: [],
+            descricoesFamilias: new Set()
+        });
+    });
+
+    (familyData || []).forEach(fam => (fam.CNAEs || []).forEach(c => {
+        if (!c || !c.codigo) return;
+        const cod = codigoCnaeFormatado(c.codigo);
+        if (!cod) { malformados.push({ codigo: c.codigo, familia: String(fam['Família']) }); return; }
+        let e = mapa.get(so(cod));
+        if (!e) {
+            e = { codigo: cod, dig: so(cod), descricao: descricaoCnaeNova(c.descricao), secao: secaoDoCodigoCnae(cod), noArquivo: false,
+                  origemIbge: false, original: null, placeholder: false, familias: [], descricoesFamilias: new Set() };
+            mapa.set(so(cod), e);
+        }
+        const codFam = String(fam['Família']);
+        if (!e.familias.some(f => f.codigo === codFam)) e.familias.push({ codigo: codFam, descricao: fam['Descrição'] });
+        if (c.descricao) e.descricoesFamilias.add(c.descricao);
+    }));
+
+    // CNAEs extintos registrados no banco entram na lista (mesmo sem nenhuma família), para poderem ser consultados
+    if (catalogoCnaeBanco.carregado) {
+        catalogoCnaeBanco.mapa.forEach((l, dig) => {
+            if (l.situacao === 'extinto' && !mapa.has(dig)) {
+                mapa.set(dig, { codigo: l.codigo, dig, descricao: l.descricao, secao: l.secao || secaoDoCodigoCnae(l.codigo), noArquivo: false,
+                                origemIbge: false, original: null, placeholder: false, familias: [], descricoesFamilias: new Set() });
+            }
+        });
+    }
+
+    const lista = [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]);
+    lista.forEach(e => {
+        e.divergente = e.noArquivo && [...e.descricoesFamilias].some(d => textoComparavelCnae(d) !== textoComparavelCnae(e.descricao));
+        // Situação oficial vem do catálogo do banco; sem ele, "fora do IBGE" só existe depois de consultar a lista do IBGE
+        e.situacao = situacaoCnae(e.codigo);
+        e.invalido = e.situacao === 'extinto' || e.situacao === 'ausente';
+        e.foraIbge = e.invalido || (!catalogoCnaeBanco.carregado && !!snap && !e.placeholder && !snap.ids.has(e.dig));
+    });
+    const visiveis = lista.filter(e => !e.placeholder);
+    return {
+        lista,
+        malformados,
+        stats: {
+            total: visiveis.length,
+            comFamilia: visiveis.filter(e => e.familias.length > 0).length,
+            semFamilia: visiveis.filter(e => e.familias.length === 0).length,
+            novos: visiveis.filter(e => !e.noArquivo && !e.invalido).length,
+            divergentes: visiveis.filter(e => e.divergente).length,
+            foraIbge: visiveis.filter(e => e.foraIbge).length,
+            consultouIbge: !!snap || catalogoCnaeBanco.carregado,
+            dbCarregado: catalogoCnaeBanco.carregado,
+            familiasReanalise: catalogoCnaeBanco.carregado ? (familyData || []).filter(familiaPrecisaReanalise).length : 0
+        }
+    };
+}
+
+const catalogoCnaesEstado = { catalogo: null, filtro: 'todos', termo: '', limite: 200 };
+
+// Termo "de código" (só dígitos, pontos, traços e barras): busca pelo código, como sempre foi.
+// Qualquer outro termo é busca por palavra: título (como antes) + atividades e observações do IBGE (cnae_busca.js).
+function termoEhCodigoCnae(termo) {
+    return /^[\d\s.\-\/]+$/.test(String(termo || '').trim());
+}
+
+function catalogoCnaesFiltrados() {
+    const { catalogo, filtro, termo } = catalogoCnaesEstado;
+    catalogoCnaesEstado.infoBusca = null;
+    if (!catalogo) return [];
+    const t = textoComparavelCnae(termo);
+    const tDig = soDigitosCnae(termo);
+    const base = catalogo.lista.filter(e => {
+        if (e.placeholder) return false;
+        if (filtro === 'com' && e.familias.length === 0) return false;
+        if (filtro === 'sem' && e.familias.length > 0) return false;
+        if (filtro === 'novos' && (e.noArquivo || e.invalido)) return false;
+        if (filtro === 'foraibge' && !e.foraIbge) return false;
+        return true;
+    });
+    if (!t) return base;
+    if (termoEhCodigoCnae(termo)) {
+        return base.filter(e => (tDig.length >= 2 && e.dig.includes(tDig)) || textoComparavelCnae(e.descricao).includes(t));
+    }
+
+    // busca por palavra: resultados do índice (ordenados por relevância) + títulos que contêm o texto digitado
+    const st = statusSubclasses();
+    const info = { carregando: st.carregando, indisponivel: !st.carregado && !st.carregando && !!st.erro, modo: null, semResultado: [] };
+    catalogoCnaesEstado.infoBusca = info;
+    const pontos = new Map();
+    if (st.carregado) {
+        const r = buscarPorTexto(termo, { limite: 3000 });
+        info.modo = r.modo;
+        info.semResultado = r.semResultado;
+        r.resultados.forEach(x => pontos.set(x.dig, x.score));
+    }
+    const lista = [];
+    base.forEach(e => {
+        const sc = pontos.get(e.dig);
+        const noTitulo = textoComparavelCnae(e.descricao).includes(t);
+        if (sc !== undefined || noTitulo) lista.push({ e, sc: sc === undefined ? -1 : sc });
+    });
+    lista.sort((a, b) => (b.sc - a.sc) || (a.e.dig < b.e.dig ? -1 : 1));
+    return lista.map(x => x.e);
+}
+
+// Linha de aviso da busca por palavra (carregando / indisponível / "nenhum tem todas as palavras")
+function atualizarAvisoBuscaCatalogo() {
+    const el = document.getElementById('catalogo-cnaes-busca-aviso');
+    if (!el) return;
+    const info = catalogoCnaesEstado.infoBusca;
+    const msgs = [];
+    if (info) {
+        if (info.carregando) msgs.push('Carregando a busca por atividades e observações (subclasses.json)...');
+        else if (info.indisponivel) msgs.push('Busca por atividades indisponível: o subclasses.json não carregou. Buscando só pelo título.');
+        else {
+            if (info.modo === 'alguma') msgs.push('Nenhum CNAE tem todas as palavras; mostrando os que têm alguma delas.');
+            if (info.semResultado.length) msgs.push(`Sem resultado para: ${info.semResultado.join(', ')}.`);
+        }
+    }
+    el.textContent = msgs.join(' ');
+    el.classList.toggle('hidden', msgs.length === 0);
+}
+
+// Linha sob a descrição mostrando ONDE a palavra casou (atividade ou observação), com a palavra destacada
+function htmlTrechoBuscaCatalogo(c) {
+    const termo = catalogoCnaesEstado.termo;
+    if (!termo || termoEhCodigoCnae(termo) || !statusSubclasses().carregado) return '';
+    const ex = explicarCasamento(c.dig, termo);
+    if (!ex || ex.campo === 'titulo') return '';
+    const e = escaparHtmlDiagnostico;
+    const rotulo = ex.campo === 'atividade' ? 'Atividade' : (ex.rotulo || 'Observação');
+    const texto = ex.campo === 'atividade' ? descricaoCnaeNova(ex.trecho) : ex.trecho;
+    let partes = partirTrecho(texto, termo);
+    const total = partes.reduce((n, p) => n + p.texto.length, 0);
+    const JANELA = 170;
+    if (total > JANELA) {
+        let pos = 0, inicio = 0;
+        for (const p of partes) { if (p.destaque) { inicio = Math.max(0, pos - 50); break; } pos += p.texto.length; }
+        const novas = [];
+        let acc = 0;
+        partes.forEach(p => {
+            const ini = acc, fim = acc + p.texto.length;
+            acc = fim;
+            if (fim <= inicio || ini >= inicio + JANELA) return;
+            novas.push({ texto: p.texto.slice(Math.max(0, inicio - ini), Math.min(p.texto.length, inicio + JANELA - ini)), destaque: p.destaque });
+        });
+        if (inicio > 0) novas.unshift({ texto: '… ', destaque: false });
+        if (inicio + JANELA < total) novas.push({ texto: ' …', destaque: false });
+        partes = novas;
+    }
+    const html = partes.map(p => p.destaque ? `<mark class="bg-yellow-200 dark:bg-yellow-600/40 text-inherit rounded px-0.5">${e(p.texto)}</mark>` : e(p.texto)).join('');
+    return `<div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400"><span aria-hidden="true">↳</span> <span class="font-bold">${e(rotulo)}:</span> ${html}</div>`;
+}
+
+function seloSituacaoCatalogo(c) {
+    const e = escaparHtmlDiagnostico;
+    const selo = (cor, texto, dica) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cor}"${dica ? ` title="${e(dica)}"` : ''}>${texto}</span>`;
+    const partes = [];
+    if (c.invalido) {
+        partes.push(selo('bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', c.situacao === 'extinto' ? 'Extinto' : 'Inexistente',
+            c.situacao === 'extinto' ? 'Este código não existe mais na CNAE-Subclasses 2.3 (IBGE).' : 'Este código não consta no catálogo oficial de CNAE.'));
+        if (c.familias.length > 0) partes.push(selo('bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', 'Reanalisar famílias', 'As famílias que usam este CNAE precisam ser reanalisadas.'));
+        return partes.join(' ');
+    }
+    if (!c.noArquivo && c.foraIbge) {
+        partes.push(selo('bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', 'Inexistente no IBGE', 'Este código não consta na lista oficial do IBGE. Revise as famílias que o usam.'));
+    } else if (!c.noArquivo) {
+        partes.push(c.origemIbge && c.familias.length === 0
+            ? selo('bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400', 'Só no IBGE', 'Existe na lista oficial do IBGE e ainda não está no cnae.json')
+            : selo('bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', 'Fora do cnae.json'));
+    } else if (c.familias.length === 0) {
+        partes.push(selo('bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400', 'Sem família'));
+    } else {
+        partes.push(selo('bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400', 'Em uso'));
+    }
+    if (c.noArquivo && c.foraIbge) {
+        partes.push(selo('bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', 'Não consta no IBGE', 'Pode ser um código de versão anterior da CNAE. Foi mantido no catálogo.'));
+    }
+    return partes.join(' ');
+}
+
+const ICONE_VINCULO_CNAE = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>';
+
+function renderCatalogoCnaes() {
+    const cat = catalogoCnaesEstado.catalogo;
+    if (!cat) return;
+    const e = escaparHtmlDiagnostico;
+    const s = cat.stats;
+
+    const cartao = (rotulo, valor, cor) => `
+        <div class="rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-center">
+            <div class="text-lg font-black ${cor}">${valor}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${rotulo}</div>
+        </div>`;
+    document.getElementById('catalogo-cnaes-resumo').innerHTML =
+        cartao('CNAEs no catálogo', s.total, 'text-slate-800 dark:text-white') +
+        cartao('Em uso nas famílias', s.comFamilia, 'text-emerald-600 dark:text-emerald-400') +
+        cartao('Sem família', s.semFamilia, 'text-slate-500 dark:text-slate-300') +
+        cartao('Fora do cnae.json', s.novos, s.novos ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400') +
+        cartao('Descrição diferente', s.divergentes, 'text-slate-500 dark:text-slate-300');
+
+    const filtros = [['todos', 'Todos', s.total], ['com', 'Em uso', s.comFamilia], ['sem', 'Sem família', s.semFamilia], ['novos', 'Fora do cnae.json', s.novos]];
+    if (s.consultouIbge) filtros.push(['foraibge', s.dbCarregado ? 'Extintos' : 'Fora do IBGE', s.foraIbge]);
+    // Um único filtro por vez: lista suspensa em vez de botões (ocupa menos tela)
+    document.getElementById('catalogo-cnaes-filtros').innerHTML =
+        `<label for="catalogo-cnaes-filtro-select" class="sr-only">Filtrar por situação</label>
+         <select id="catalogo-cnaes-filtro-select" onchange="filtrarCatalogoCnaes(this.value)" class="p-2 text-xs border rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-white outline-none focus:ring-2 focus:ring-teal-500">
+            ${filtros.map(([chave, rotulo, qtd]) => `<option value="${chave}"${catalogoCnaesEstado.filtro === chave ? ' selected' : ''}>${rotulo} (${qtd})</option>`).join('')}
+         </select>`;
+
+    const alerta = document.getElementById('catalogo-cnaes-alerta');
+    if (alerta) {
+        if (s.dbCarregado && s.familiasReanalise > 0) {
+            alerta.className = 'mx-4 mt-3 p-3 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-[11px] text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-2';
+            alerta.innerHTML = `<span><b>${s.familiasReanalise}</b> família(s) usam CNAE extinto ou inexistente e precisam ser reanalisadas.</span>
+                <button type="button" onclick="abrirReanaliseCnaeExtinto()" class="cgcf-manager-only px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider rounded-lg transition-colors">Reanalisar</button>`;
+        } else if (!s.dbCarregado) {
+            alerta.className = 'mx-4 mt-3 p-3 rounded-lg border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 text-[11px] text-amber-700 dark:text-amber-400';
+            alerta.textContent = 'O catálogo oficial de CNAE não foi carregado do banco (tabela cnae_catalogo). Famílias com CNAE extinto não estão sendo sinalizadas.';
+        } else {
+            alerta.className = 'hidden';
+            alerta.innerHTML = '';
+        }
+    }
+
+    const filtrados = catalogoCnaesFiltrados();
+    atualizarAvisoBuscaCatalogo();
+    const exibidos = filtrados.slice(0, catalogoCnaesEstado.limite);
+    const corpo = exibidos.map(c => {
+        const n = c.familias.length;
+        const dicaFam = n ? c.familias.slice(0, 12).map(f => f.codigo).join(', ') + (n > 12 ? ` ... (+${n - 12})` : '') : 'Nenhuma família usa este CNAE';
+        const dicaDesc = c.divergente ? ` title="Nas famílias: ${e([...c.descricoesFamilias].join(' | '))}"` : '';
+        return `<tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer" onclick="abrirCatalogoCnaeFamilias('${c.dig}')" title="Clique para ver os detalhes deste CNAE">
+            <td class="px-3 py-2 font-mono font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">${e(c.codigo)}</td>
+            <td class="px-3 py-2 text-slate-700 dark:text-slate-200"${dicaDesc}>${e(c.descricao)}${c.divergente ? ' <span class="text-amber-500" aria-hidden="true">≠</span>' : ''}${htmlTrechoBuscaCatalogo(c)}</td>
+            <td class="px-3 py-2 text-center text-slate-500 dark:text-slate-400">${e(c.secao || '-')}</td>
+            <td class="px-3 py-2 text-center">
+                <button type="button" onclick="event.stopPropagation(); abrirCatalogoCnaeFamilias('${c.dig}', 'familias')" class="inline-flex items-center gap-1 px-2 py-1 rounded-md font-bold text-slate-600 dark:text-slate-300 hover:bg-teal-100 hover:text-teal-700 dark:hover:bg-teal-900/30 dark:hover:text-teal-300 transition-colors" title="${e(dicaFam)}" aria-label="Famílias do CNAE ${e(c.codigo)}">${n}${ICONE_VINCULO_CNAE}</button>
+            </td>
+            <td class="px-3 py-2 whitespace-nowrap">${seloSituacaoCatalogo(c)}</td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('catalogo-cnaes-tabela').innerHTML = filtrados.length === 0
+        ? '<p class="text-center py-10 text-slate-400 italic">Nenhum CNAE encontrado.</p>'
+        : `<table class="w-full text-xs text-left">
+            <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr><th class="px-3 py-2">CNAE</th><th class="px-3 py-2">Descrição</th><th class="px-3 py-2 text-center">Seção</th><th class="px-3 py-2 text-center">Famílias</th><th class="px-3 py-2">Situação</th></tr>
+            </thead>
+            <tbody>${corpo}</tbody>
+        </table>`;
+
+    const rodape = document.getElementById('catalogo-cnaes-rodape');
+    rodape.innerHTML = `<span>Mostrando ${exibidos.length} de ${filtrados.length}</span>` +
+        (filtrados.length > exibidos.length
+            ? `<button type="button" onclick="mostrarMaisCatalogoCnaes()" class="font-bold text-teal-600 dark:text-teal-400 hover:underline">Mostrar mais</button>` : '');
+}
+
+window.abrirModalCatalogoCnaes = () => {
+    catalogoCnaesEstado.catalogo = construirCatalogoCnaes();
+    catalogoCnaesEstado.filtro = 'todos';
+    catalogoCnaesEstado.termo = '';
+    catalogoCnaesEstado.limite = 200;
+    const busca = document.getElementById('catalogo-cnaes-busca');
+    if (busca) busca.value = '';
+    const resultado = document.getElementById('catalogo-cnaes-resultado');
+    if (resultado) { resultado.classList.add('hidden'); resultado.innerHTML = ''; }
+    renderCatalogoCnaes();
+    const modalCatalogo = document.getElementById('modal-catalogo-cnaes');
+    modalCatalogo.classList.remove('hidden');
+    // Busca por atividades/observações: baixa o subclasses.json uma única vez, em segundo plano, e redesenha ao terminar
+    carregarSubclasses().then(() => { if (!modalCatalogo.classList.contains('hidden')) renderCatalogoCnaes(); });
+};
+
+window.fecharModalCatalogoCnaes = () => {
+    window.fecharCatalogoCnaeFamilias();
+    document.getElementById('modal-catalogo-cnaes').classList.add('hidden');
+};
+
+window.filtrarCatalogoCnaes = (filtro) => {
+    catalogoCnaesEstado.filtro = filtro;
+    catalogoCnaesEstado.limite = 200;
+    renderCatalogoCnaes();
+};
+
+window.buscarCatalogoCnaes = (termo) => {
+    catalogoCnaesEstado.termo = termo || '';
+    catalogoCnaesEstado.limite = 200;
+    renderCatalogoCnaes();
+};
+
+window.mostrarMaisCatalogoCnaes = () => {
+    catalogoCnaesEstado.limite += 300;
+    renderCatalogoCnaes();
+};
+
+// Recalcula o catálogo (depois de vincular/desvincular) mantendo filtro, busca e posição da rolagem
+function atualizarCatalogoAposVinculo() {
+    const tabela = document.getElementById('catalogo-cnaes-tabela');
+    const rolagem = tabela ? tabela.scrollTop : 0;
+    catalogoCnaesEstado.catalogo = construirCatalogoCnaes();
+    renderCatalogoCnaes();
+    if (tabela) tabela.scrollTop = rolagem;
+}
+
+function baixarArquivoCatalogo(conteudo, nome, tipo) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+    link.download = nome;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+
+// Lista completa (respeita o catálogo inteiro, não só o filtro da tela) em CSV para Excel
+window.exportarListaCnaesCsv = () => {
+    const cat = construirCatalogoCnaes();
+    const celula = (v) => {
+        let t = String(v == null ? '' : v);
+        if (/^[=+\-@]/.test(t)) t = "'" + t;
+        return `"${t.replace(/"/g, '""')}"`;
+    };
+    const linhas = [['CNAE', 'Descrição', 'Seção', 'Qtd. famílias', 'Famílias', 'Situação', 'Consta no IBGE']];
+    cat.lista.filter(e => !e.placeholder).forEach(e => {
+        const situacao = e.invalido ? (e.situacao === 'extinto' ? 'Extinto' : 'Inexistente') : (!e.noArquivo ? (e.origemIbge && e.familias.length === 0 ? 'Só no IBGE' : 'Fora do cnae.json') : (e.familias.length ? 'Em uso' : 'Sem família'));
+        const noIbge = cat.stats.consultouIbge ? (e.foraIbge ? 'Não' : 'Sim') : 'Não consultado';
+        linhas.push([e.codigo, e.descricao, e.secao || '', e.familias.length, e.familias.map(f => f.codigo).join(', '), situacao, noIbge]);
+    });
+    const csv = '\ufeff' + linhas.map(l => l.map(celula).join(';')).join('\r\n');
+    baixarArquivoCatalogo(csv, 'lista_cnaes.csv', 'text/csv;charset=utf-8');
+    if (typeof showToast === 'function') showToast(`Lista com ${linhas.length - 1} CNAEs exportada.`);
+};
+
+// ------------------------------------------------------------------
+// Lista oficial do IBGE: completa o catálogo com o que ainda não existe nele
+// ------------------------------------------------------------------
+window.completarCatalogoComIbge = async () => {
+    const btn = document.getElementById('catalogo-cnaes-btn-ibge');
+    const caixa = document.getElementById('catalogo-cnaes-resultado');
+    const e = escaparHtmlDiagnostico;
+    const rotuloOriginal = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Consultando IBGE...'; }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 60000);
+    try {
+        const resp = await fetch('https://servicodados.ibge.gov.br/api/v2/cnae/subclasses', { signal: ctrl.signal });
+        if (!resp.ok) throw new Error(`O IBGE respondeu com erro ${resp.status}.`);
+        const dados = await resp.json();
+
+        const ibge = new Map();
+        (Array.isArray(dados) ? dados : []).forEach(item => {
+            const dig = soDigitosCnae(item && item.id).padStart(7, '0');
+            if (dig.length !== 7 || !item || !item.descricao) return;
+            const secao = (item.classe && item.classe.grupo && item.classe.grupo.divisao && item.classe.grupo.divisao.secao && item.classe.grupo.divisao.secao.id) || secaoDoCodigoCnae(dig);
+            ibge.set(dig, { dig, codigo: codigoCnaeFormatado(dig), descricaoBruta: String(item.descricao), secao, bruto: item });
+        });
+        // Trava de segurança: uma lista parcial marcaria CNAEs válidos como "fora do IBGE"
+        if (ibge.size < 1000) throw new Error(`O IBGE devolveu apenas ${ibge.size} subclasses (a CNAE tem mais de 1.300). A lista parece incompleta e não foi usada.`);
+
+        prepararLexicoCnae();
+        const conhecidos = new Set((cnaeDictionary || []).map(c => soDigitosCnae(c && c.CNAE)));
+        (familyData || []).forEach(f => (f.CNAEs || []).forEach(c => { if (c && c.codigo) conhecidos.add(soDigitosCnae(c.codigo)); }));
+        if (!(window.cnaeIbgeApenas instanceof Set)) window.cnaeIbgeApenas = new Set();
+
+        const acrescentados = [...ibge.values()].filter(v => !conhecidos.has(v.dig)).sort((a, b) => a.dig.localeCompare(b.dig));
+        acrescentados.forEach(v => {
+            cnaeDictionary.push({ 'CNAE': v.codigo, 'DESCRIÇÃO': descricaoCnaeNova(v.descricaoBruta), 'SECAO': v.secao });
+            window.cnaeIbgeApenas.add(v.dig);
+        });
+        window.cnaeIbgeSnapshot = { ids: new Set(ibge.keys()), mapa: ibge, total: ibge.size, quando: Date.now() };
+
+        atualizarCatalogoAposVinculo();
+        const cat = catalogoCnaesEstado.catalogo;
+        const foraUsados = cat.lista.filter(c => c.foraIbge && c.familias.length > 0);
+        const foraSemUso = cat.lista.filter(c => c.foraIbge && c.familias.length === 0);
+
+        let html = `<p class="font-bold text-teal-700 dark:text-teal-300">IBGE consultado: ${ibge.size} subclasses.</p>`;
+        if (acrescentados.length > 0) {
+            html += `<p class="mt-1">${acrescentados.length} CNAE(s) que faltavam foram acrescentados ao catálogo (situação "Só no IBGE") e entram no cnae.json gerado:</p><ul class="list-disc pl-5">` +
+                acrescentados.map(v => `<li><span class="font-mono font-bold">${e(v.codigo)}</span> — ${e(descricaoCnaeNova(v.descricaoBruta))}</li>`).join('') + '</ul>';
+        } else {
+            html += '<p class="mt-1">O catálogo já contém todas as subclasses do IBGE.</p>';
+        }
+        if (foraUsados.length > 0) {
+            html += '<p class="mt-2 font-semibold text-red-700 dark:text-red-400">Famílias usando códigos que não existem no IBGE (corrija pelo vínculo do CNAE):</p><ul class="list-disc pl-5 text-red-700 dark:text-red-400">' +
+                foraUsados.map(c => `<li><span class="font-mono font-bold">${e(c.codigo)}</span> — famílias: ${e(c.familias.map(f => f.codigo).join(', '))}${c.noArquivo ? ' <span class="opacity-70">(está no cnae.json; pode ser código de versão anterior da CNAE)</span>' : ''}</li>`).join('') + '</ul>';
+        }
+        if (foraSemUso.length > 0) {
+            html += `<p class="mt-2 text-slate-500 dark:text-slate-400">${foraSemUso.length} código(s) do cnae.json não constam no IBGE e nenhuma família usa (provavelmente versões anteriores da CNAE). Foram mantidos; use o filtro "Fora do IBGE" para vê-los.</p>`;
+        }
+        caixa.innerHTML = html;
+        caixa.classList.remove('hidden');
+        if (typeof showToast === 'function') showToast(acrescentados.length ? `${acrescentados.length} CNAE(s) do IBGE acrescentados ao catálogo.` : 'Catálogo conferido com o IBGE.');
+        enviarLogAoPai('COMPLETAR_CATALOGO_CNAE_IBGE', { total_ibge: ibge.size, acrescentados: acrescentados.length, fora_do_ibge: cat.stats.foraIbge });
+    } catch (err) {
+        console.error(err);
+        const msg = err && err.name === 'AbortError' ? 'O IBGE demorou demais para responder. Tente novamente em instantes.' : (err.message || 'Falha inesperada.');
+        if (typeof showError === 'function') showError('Não foi possível consultar o IBGE', msg);
+    } finally {
+        clearTimeout(timer);
+        if (btn) { btn.disabled = false; btn.innerHTML = rotuloOriginal; }
+    }
+};
+
+// ------------------------------------------------------------------
+// Vínculo de famílias ao CNAE (painel aberto ao clicar numa linha)
+// ------------------------------------------------------------------
+const catalogoVinculoEstado = { dig: null, termo: '', confirmando: null, salvando: false, aba: 'detalhes', historico: [] };
+
+function entradaCatalogoAtual() {
+    const cat = catalogoCnaesEstado.catalogo;
+    return cat && catalogoVinculoEstado.dig ? (cat.lista.find(x => x.dig === catalogoVinculoEstado.dig) || null) : null;
+}
+
+function familiasVinculadasAoCnae(dig) {
+    return (familyData || []).filter(f => (f.CNAEs || []).some(c => soDigitosCnae(c && c.codigo) === dig));
+}
+
+function avisoMaterialServicoCatalogo(entry, fam) {
+    return fam.Tipo === 'M' && candidatoBloqueadoModal({ CNAE: entry.codigo, 'DESCRIÇÃO': entry.descricao, SECAO: entry.secao }, fam.Tipo);
+}
+
+function rotuloTipoFamilia(tipo) {
+    return tipo === 'M' ? 'Material' : (tipo === 'S' ? 'Serviço' : (tipo || ''));
+}
+
+function htmlFamiliaVinculadaCatalogo(f) {
+    const e = escaparHtmlDiagnostico;
+    const cod = String(f['Família']);
+    const confirmando = catalogoVinculoEstado.confirmando === cod;
+    const acao = confirmando
+        ? `<div class="flex items-center gap-1 shrink-0">
+                <span class="text-[10px] font-bold text-red-600 dark:text-red-400">Desvincular?</span>
+                <button type="button" data-fam="${e(cod)}" onclick="removerFamiliaDoCnaeCatalogo(this.dataset.fam)" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase rounded transition-colors">Sim</button>
+                <button type="button" onclick="cancelarRemocaoFamiliaCatalogo()" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-bold uppercase rounded transition-colors">Não</button>
+           </div>`
+        : `<button type="button" data-fam="${e(cod)}" onclick="pedirRemocaoFamiliaCatalogo(this.dataset.fam)" class="cgcf-manager-only shrink-0 text-slate-400 hover:text-red-600 p-1 transition-colors" title="Desvincular esta família do CNAE" aria-label="Desvincular família ${e(cod)}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+           </button>`;
+    return `<div class="flex items-center justify-between gap-2 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-800/50 text-xs">
+        <div class="min-w-0"><span class="font-mono font-bold">${e(cod)}</span> — <span>${e(f['Descrição'])}</span> <span class="text-[10px] opacity-70">(${e(rotuloTipoFamilia(f.Tipo))})</span></div>
+        ${acao}
+    </div>`;
+}
+
+function htmlFamiliaAdicionavelCatalogo(f, entry, extra) {
+    const e = escaparHtmlDiagnostico;
+    const cod = String(f['Família']);
+    const aviso = avisoMaterialServicoCatalogo(entry, f)
+        ? '<p class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">Atenção: família de material e CNAE de atividade de serviço.</p>' : '';
+    return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        <div class="min-w-0">
+            <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${e(cod)}</span>${extra || ''}
+            <span class="text-slate-700 dark:text-slate-200"> ${e(f['Descrição'])}</span> <span class="text-[10px] text-slate-400">(${e(rotuloTipoFamilia(f.Tipo))})</span>
+            ${aviso}
+        </div>
+        <button type="button" data-fam="${e(cod)}" onclick="vincularFamiliaAoCnaeCatalogo(this.dataset.fam)" class="shrink-0 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[10px] font-bold uppercase rounded transition-colors shadow-sm">Vincular</button>
+    </div>`;
+}
+
+function renderResultadosBuscaVinculoCatalogo() {
+    const alvo = document.getElementById('catalogo-vinculo-resultados');
+    const entry = entradaCatalogoAtual();
+    if (!alvo || !entry) return;
+    const termo = (catalogoVinculoEstado.termo || '').trim();
+    if (termo.length < 2) { alvo.innerHTML = ''; return; }
+    const tn = normalizarParaBuscaModal(termo);
+    const palavras = tn.split(/\s+/).filter(Boolean);
+    const jaTem = new Set(familiasVinculadasAoCnae(entry.dig).map(f => String(f['Família'])));
+    const achados = (familyData || []).filter(f => {
+        if (jaTem.has(String(f['Família']))) return false;
+        const desc = normalizarParaBuscaModal(f['Descrição']);
+        return String(f['Família']).toLowerCase().includes(tn) || palavras.every(p => desc.includes(p));
+    });
+    alvo.innerHTML = achados.length === 0
+        ? '<p class="text-[11px] italic text-slate-400">Nenhuma família encontrada (ou ela já está vinculada).</p>'
+        : achados.slice(0, 8).map(f => htmlFamiliaAdicionavelCatalogo(f, entry)).join('') +
+          (achados.length > 8 ? `<p class="text-[10px] text-slate-400">Mostrando 8 de ${achados.length}. Refine a busca.</p>` : '');
+}
+
+function renderSugestoesVinculoCatalogo() {
+    const alvo = document.getElementById('catalogo-vinculo-sugestoes');
+    const entry = entradaCatalogoAtual();
+    if (!alvo || !entry) return;
+    const digAlvo = entry.dig;
+    const aindaValido = () => catalogoVinculoEstado.dig === digAlvo && document.getElementById('catalogo-vinculo-sugestoes') === alvo;
+    const vazio = '<p class="text-[11px] italic text-slate-400">Nenhuma família com alta compatibilidade encontrada para este CNAE.</p>';
+
+    const pintarBasico = (motivo) => {
+        if (!aindaValido()) return;
+        let sugestoes = [];
+        try {
+            sugestoes = calcularFamiliasParaCnae(entry.codigo, entry.descricao, familyData, relacionadosDict) || [];
+        } catch (err) {
+            console.error('Falha ao calcular sugestões de famílias:', err);
+        }
+        alvo.innerHTML = `<p class="text-[10px] text-amber-600 dark:text-amber-400 mb-1">${escaparHtmlDiagnostico(motivo)}</p>` +
+            (sugestoes.length === 0 ? vazio : sugestoes.map(s => htmlFamiliaAdicionavelCatalogo(s.familia, entry, ` <span class="text-[10px] text-slate-400">(score ${s.score})</span>`)).join(''));
+    };
+
+    const pintarNovo = () => {
+        if (!aindaValido()) return;
+        let itens;
+        try {
+            itens = sugerirFamiliasParaCnae(digAlvo, familyData, { limite: 10 })
+                .map(s => ({ fam: familyData.find(f => String(f['Família']) === s.cod), s }))
+                .filter(x => x.fam);
+        } catch (err) {
+            console.error('Falha no motor de sugestão de famílias:', err);
+            pintarBasico('Falha no motor novo; usando o motor básico.');
+            return;
+        }
+        alvo.innerHTML = '<p class="text-[10px] text-slate-400 mb-1">Sugestões automáticas, sem IA (descrição das famílias, CNAEs parecidos e hierarquia do IBGE). Confira antes de vincular.</p>' +
+            (itens.length === 0 ? vazio : itens.map(x => htmlFamiliaAdicionavelCatalogo(x.fam, entry, ` ${chipsOrigemFamiliaSugerida(x.s.origens)}`)).join(''));
+    };
+
+    if (statusSubclasses().carregado) { pintarNovo(); return; }
+    alvo.innerHTML = '<p class="text-[11px] italic text-slate-400 animate-pulse">Calculando sugestões...</p>';
+    carregarSubclasses().then(r => { if (r.ok) pintarNovo(); else pintarBasico('Usando o motor básico: o subclasses.json não carregou.'); });
+}
+
+function renderPainelVinculoCatalogo() {
+    const entry = entradaCatalogoAtual();
+    if (!entry) return;
+    const e = escaparHtmlDiagnostico;
+    document.getElementById('catalogo-vinculo-titulo').textContent = entry.codigo;
+    document.getElementById('catalogo-vinculo-cabecalho').innerHTML =
+        `<p class="text-sm font-semibold text-slate-800 dark:text-slate-100">${e(entry.descricao)}</p>
+         <p class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">Seção ${e(entry.secao || '-')} ${seloSituacaoCatalogo(entry)}</p>`;
+
+    const vinculadas = familiasVinculadasAoCnae(entry.dig);
+    document.getElementById('catalogo-vinculo-contador').textContent = vinculadas.length;
+    const contAba = document.getElementById('catalogo-aba-familias-n');
+    if (contAba) contAba.textContent = vinculadas.length;
+    document.getElementById('catalogo-vinculo-lista').innerHTML = vinculadas.length === 0
+        ? '<p class="text-xs italic text-slate-400">Nenhuma família vinculada a este CNAE.</p>'
+        : vinculadas.map(htmlFamiliaVinculadaCatalogo).join('');
+    const invalido = !!entry.invalido;
+    ['catalogo-vinculo-incluir', 'catalogo-vinculo-sugestoes-secao'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', invalido);
+    });
+    const aviso = document.getElementById('catalogo-vinculo-aviso-invalido');
+    if (aviso) {
+        aviso.classList.toggle('hidden', !invalido);
+        aviso.innerHTML = invalido
+            ? `<span>Este CNAE ${entry.situacao === 'extinto' ? 'não existe mais na CNAE atual' : 'não consta no catálogo oficial'}: não é possível vincular novas famílias. As famílias abaixo precisam ser reanalisadas.</span>
+               ${vinculadas.length ? '<button type="button" onclick="abrirReanaliseCnaeExtinto()" class="cgcf-manager-only shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider rounded-lg transition-colors">Reanalisar</button>' : ''}`
+            : '';
+    }
+    if (!invalido) {
+        renderResultadosBuscaVinculoCatalogo();
+        renderSugestoesVinculoCatalogo();
+    }
+    aplicarAbaCatalogoCnae();
+    if (catalogoVinculoEstado.aba === 'detalhes') renderDetalhesCnaeCatalogo();
+    const voltar = document.getElementById('catalogo-vinculo-voltar');
+    if (voltar) voltar.classList.toggle('hidden', catalogoVinculoEstado.historico.length === 0);
+}
+
+// Mostra um CNAE no painel (sem mexer no histórico de navegação)
+function mostrarCnaeNoPainelCatalogo(dig, aba) {
+    Object.assign(catalogoVinculoEstado, { dig, termo: '', confirmando: null, aba: aba === 'familias' ? 'familias' : 'detalhes' });
+    const busca = document.getElementById('catalogo-vinculo-busca');
+    if (busca) busca.value = '';
+    renderPainelVinculoCatalogo();
+    document.getElementById('modal-catalogo-cnae-familias').classList.remove('hidden');
+}
+
+// aba: 'detalhes' (padrão ao clicar na linha) ou 'familias'; viaLink = navegação por link dentro do painel (permite "Voltar")
+window.abrirCatalogoCnaeFamilias = (dig, aba = 'detalhes', viaLink = false) => {
+    const cat = catalogoCnaesEstado.catalogo;
+    if (!cat || !cat.lista.some(x => x.dig === dig)) return false;
+    const aberto = !document.getElementById('modal-catalogo-cnae-familias').classList.contains('hidden');
+    if (viaLink && aberto && catalogoVinculoEstado.dig && catalogoVinculoEstado.dig !== dig) catalogoVinculoEstado.historico.push(catalogoVinculoEstado.dig);
+    else if (!viaLink) catalogoVinculoEstado.historico = [];
+    mostrarCnaeNoPainelCatalogo(dig, aba);
+    return true;
+};
+
+window.fecharCatalogoCnaeFamilias = () => {
+    catalogoVinculoEstado.dig = null;
+    catalogoVinculoEstado.confirmando = null;
+    catalogoVinculoEstado.historico = [];
+    const modal = document.getElementById('modal-catalogo-cnae-familias');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.voltarCatalogoCnae = () => {
+    const anterior = catalogoVinculoEstado.historico.pop();
+    if (anterior) mostrarCnaeNoPainelCatalogo(anterior, catalogoVinculoEstado.aba);
+};
+
+// Abre um CNAE citado dentro dos detalhes (se ele existir no catálogo)
+window.abrirCnaeDoCatalogoPorLink = (dig) => { abrirCatalogoCnaeFamilias(dig, 'detalhes', true); };
+
+window.alternarAbaCatalogoCnae = (aba) => {
+    catalogoVinculoEstado.aba = aba === 'familias' ? 'familias' : 'detalhes';
+    aplicarAbaCatalogoCnae();
+    if (catalogoVinculoEstado.aba === 'detalhes') renderDetalhesCnaeCatalogo();
+};
+
+function aplicarAbaCatalogoCnae() {
+    const det = catalogoVinculoEstado.aba === 'detalhes';
+    const set = (id, ativo) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.setAttribute('aria-selected', ativo ? 'true' : 'false');
+        ['border-teal-500', 'text-teal-600', 'dark:text-teal-400'].forEach(c => b.classList.toggle(c, ativo));
+        ['border-transparent', 'text-slate-500', 'dark:text-slate-400'].forEach(c => b.classList.toggle(c, !ativo));
+    };
+    set('catalogo-aba-detalhes', det);
+    set('catalogo-aba-familias', !det);
+    document.getElementById('catalogo-painel-detalhes')?.classList.toggle('hidden', !det);
+    document.getElementById('catalogo-painel-familias')?.classList.toggle('hidden', det);
+}
+
+// ------------------------------------------------------------------
+// Detalhes do CNAE: dados locais (catálogo/banco) + hierarquia, atividades e observações do IBGE
+// ------------------------------------------------------------------
+const detalhesIbgeCache = new Map();
+
+// Plano B quando o IBGE não responde: usa o subclasses.json (mesmos dados, CNAE 2.3).
+let ibgeIndisponivelAte = 0; // depois de uma falha, nos próximos 60 s vai direto ao arquivo local (sem esperar o IBGE de novo)
+
+async function detalheLocalOuErro(dig) {
+    const carga = await carregarSubclasses();
+    if (carga.ok) {
+        const item = obterSubclasse(dig);
+        if (item) return { status: 'ok', item, origem: 'arquivo' };
+        return { status: 'erro', semArquivo: true };
+    }
+    return { status: 'erro' };
+}
+
+// Retorna { status: 'ok', item, origem? } | { status: 'nao_encontrado' } | { status: 'erro', semArquivo? }.
+// Só "ok" e "não encontrado" vindos do IBGE ficam em cache; falhas e o plano B não.
+async function obterDetalhesIbgeCnae(dig, forcar = false) {
+    const snap = window.cnaeIbgeSnapshot;
+    const daLista = snap && snap.mapa && snap.mapa.get(dig);
+    if (daLista && daLista.bruto) return { status: 'ok', item: daLista.bruto };
+    if (detalhesIbgeCache.has(dig)) return detalhesIbgeCache.get(dig);
+
+    if (forcar) ibgeIndisponivelAte = 0;
+    if (Date.now() < ibgeIndisponivelAte && statusSubclasses().carregado) {
+        const local = await detalheLocalOuErro(dig);
+        if (local.status === 'ok') return local;
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+        const resp = await fetch(`https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/${encodeURIComponent(dig)}`, { signal: ctrl.signal });
+        if (!resp.ok) {
+            if (resp.status >= 500 || resp.status === 429) {
+                ibgeIndisponivelAte = Date.now() + 60000;
+                return await detalheLocalOuErro(dig);
+            }
+            const r = { status: 'nao_encontrado' };
+            detalhesIbgeCache.set(dig, r);
+            return r;
+        }
+        const data = await resp.json();
+        const item = Array.isArray(data) ? data[0] : data;
+        const r = item && item.id ? { status: 'ok', item } : { status: 'nao_encontrado' };
+        detalhesIbgeCache.set(dig, r);
+        return r;
+    } catch (err) {
+        ibgeIndisponivelAte = Date.now() + 60000;
+        return await detalheLocalOuErro(dig);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// Troca "(0000-0/00)" por link para o CNAE no catálogo (se existir lá); o texto já deve vir escapado
+function linkarCnaesNoCatalogo(textoEscapado) {
+    const cat = catalogoCnaesEstado.catalogo;
+    return textoEscapado.replace(/\((\d{4}-\d\/\d{2})\)/g, (m, cod) => {
+        const dig = soDigitosCnae(cod);
+        if (!cat || !cat.lista.some(x => x.dig === dig)) return m;
+        return `(<a href="javascript:void(0)" onclick="abrirCnaeDoCatalogoPorLink('${dig}')" class="text-teal-600 dark:text-teal-400 underline decoration-dotted hover:text-teal-800 dark:hover:text-teal-300 font-mono font-semibold">${cod}</a>)`;
+    });
+}
+
+function linhaDadoCnae(rotulo, valorHtml) {
+    return `<div class="grid grid-cols-[6.5rem_1fr] gap-3 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
+        <dt class="font-black uppercase tracking-widest text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">${rotulo}</dt>
+        <dd class="text-slate-700 dark:text-slate-200 min-w-0 break-words">${valorHtml}</dd>
+    </div>`;
+}
+
+function htmlBlocoIbgeCnae(res, entry) {
+    const e = escaparHtmlDiagnostico;
+    if (!res) return '<p class="text-xs text-slate-400 italic animate-pulse">Consultando o IBGE...</p>';
+    if (res.status === 'erro') {
+        return `<div class="p-3 rounded-lg border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 text-xs text-amber-700 dark:text-amber-400 flex items-center justify-between gap-3">
+            <span>${res.semArquivo ? 'Não foi possível consultar o IBGE e este código não consta no arquivo local (CNAE 2.3). Os dados acima são do catálogo.' : 'Não foi possível consultar o IBGE agora. Os dados acima são do catálogo local.'}</span>
+            <button type="button" onclick="renderDetalhesCnaeCatalogo(true)" class="shrink-0 font-bold uppercase tracking-wider hover:underline">Tentar de novo</button></div>`;
+    }
+    if (res.status === 'nao_encontrado') {
+        return '<p class="text-xs text-slate-500 dark:text-slate-400 italic">Este código não consta na lista de subclasses do IBGE, por isso não há detalhes oficiais para exibir.</p>';
+    }
+    const item = res.item;
+    const avisoLocal = res.origem === 'arquivo'
+        ? `<div class="p-3 rounded-lg border border-sky-200 dark:border-sky-800/50 bg-sky-50 dark:bg-sky-900/10 text-xs text-sky-700 dark:text-sky-300 flex items-center justify-between gap-3">
+            <span>Dados do arquivo local (CNAE 2.3, subclasses.json): o IBGE não respondeu agora.</span>
+            <button type="button" onclick="renderDetalhesCnaeCatalogo(true)" class="shrink-0 font-bold uppercase tracking-wider hover:underline">Tentar o IBGE de novo</button></div>` : '';
+    const classe = item.classe || {}, grupo = classe.grupo || {}, divisao = grupo.divisao || {}, secao = divisao.secao || {};
+    const par = (o) => (o && (o.id || o.descricao)) ? `<span class="font-mono font-semibold">${e(o.id || '-')}</span> — ${e(o.descricao || '-')}` : '-';
+    const hierarquia = `<dl>
+        ${linhaDadoCnae('Seção', par(secao))}
+        ${linhaDadoCnae('Divisão', par(divisao))}
+        ${linhaDadoCnae('Grupo', par(grupo))}
+        ${linhaDadoCnae('Classe', par(classe))}
+    </dl>`;
+
+    const atividades = Array.isArray(item.atividades) ? item.atividades : [];
+    const atividadesHtml = atividades.length
+        ? `<ul class="list-disc pl-5 text-xs text-slate-700 dark:text-slate-300 space-y-1">${atividades.map(a => `<li>${linkarCnaesNoCatalogo(e(descricaoCnaeNova(a)))}</li>`).join('')}</ul>`
+        : '<p class="text-xs text-slate-400 italic">Sem atividades listadas pelo IBGE.</p>';
+
+    let observacoes = Array.isArray(item.observacoes) ? item.observacoes : [];
+    let origemObs = '';
+    if (observacoes.length === 0 && Array.isArray(classe.observacoes) && classe.observacoes.length) { observacoes = classe.observacoes; origemObs = ' (da classe)'; }
+    let obsHtml = '<p class="text-xs text-slate-400 italic">Sem observações do IBGE.</p>';
+    if (observacoes.length) {
+        const partes = parseObservacoesIbge(observacoes);
+        const bloco = (titulo, itens, cor) => itens.length ? `<div class="mb-3"><p class="text-[10px] font-black uppercase tracking-widest mb-1.5 ${cor}">${titulo}</p>
+            <ul class="list-disc pl-5 text-xs text-slate-700 dark:text-slate-300 space-y-1">${itens.map(t => `<li>${linkarCnaesNoCatalogo(e(t))}</li>`).join('')}</ul></div>` : '';
+        const estruturado = bloco('Compreende', partes.compreende, 'text-emerald-600 dark:text-emerald-400')
+            + bloco('Compreende ainda', partes.compreendeAinda, 'text-blue-600 dark:text-blue-400')
+            + bloco('Não compreende', partes.naoCompreende, 'text-red-600 dark:text-red-400')
+            + bloco('Notas complementares', partes.notasComplementares, 'text-slate-500 dark:text-slate-400');
+        obsHtml = estruturado || `<ul class="list-disc pl-5 text-xs text-slate-700 dark:text-slate-300 space-y-1">${observacoes.map(t => `<li>${linkarCnaesNoCatalogo(e(t))}</li>`).join('')}</ul>`;
+    }
+
+    const titulo = (t) => `<h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">${t}</h4>`;
+    return avisoLocal + `<section>${titulo('Classificação (IBGE)')}${hierarquia}</section>
+        <section>${titulo(`Atividades (${atividades.length})`)}${atividadesHtml}</section>
+        <section>${titulo(`Observações${origemObs}`)}${obsHtml}</section>`;
+}
+
+function renderDetalhesCnaeCatalogo(forcar = false) {
+    const entry = entradaCatalogoAtual();
+    const alvo = document.getElementById('catalogo-painel-detalhes');
+    if (!entry || !alvo) return;
+    const e = escaparHtmlDiagnostico;
+    const dig = entry.dig;
+    const n = entry.familias.length;
+
+    // --- dados locais (aparecem na hora). Código, descrição, seção e situação já estão no cabeçalho do painel. ---
+    const linhas = [];
+    linhas.push(linhaDadoCnae('Famílias', n === 0 ? 'Nenhuma família usa este CNAE.'
+        : `${n} família(s): ${e(entry.familias.slice(0, 8).map(f => f.codigo).join(', '))}${n > 8 ? ` e mais ${n - 8}` : ''}
+           <button type="button" onclick="alternarAbaCatalogoCnae('familias')" class="ml-1 font-bold text-teal-600 dark:text-teal-400 hover:underline">ver / editar</button>`));
+    if (entry.divergente) {
+        linhas.push(linhaDadoCnae('Nas famílias', `<span class="text-amber-700 dark:text-amber-400">As famílias o descrevem de outra forma:</span> ${e([...entry.descricoesFamilias].join(' | '))}`));
+    }
+    const linha = catalogoCnaeBanco.carregado ? catalogoCnaeBanco.mapa.get(dig) : null;
+    let extinto = '';
+    if (entry.invalido) {
+        const sucessores = ((linha && linha.sucessores) || []).filter(c => catalogoCnaesEstado.catalogo.lista.some(x => x.dig === soDigitosCnae(c)));
+        extinto = `<div class="p-3 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-xs text-red-700 dark:text-red-300">
+            <p class="font-bold mb-1">Este CNAE não existe mais na CNAE atual.</p>
+            ${sucessores.length ? `<p class="mb-1">CNAEs que o substituem (sugestão):</p><ul class="space-y-0.5">${sucessores.map(c => {
+                const d = soDigitosCnae(c); const x = catalogoCnaesEstado.catalogo.lista.find(y => y.dig === d);
+                return `<li><a href="javascript:void(0)" onclick="abrirCnaeDoCatalogoPorLink('${d}')" class="font-mono font-bold underline decoration-dotted">${e(x.codigo)}</a> — ${e(x.descricao)}</li>`;
+            }).join('')}</ul>` : '<p>Sem sucessor sugerido.</p>'}</div>`;
+    }
+
+    const cache = detalhesIbgeCache.get(dig);
+    const snapItem = window.cnaeIbgeSnapshot && window.cnaeIbgeSnapshot.mapa && window.cnaeIbgeSnapshot.mapa.get(dig);
+    const conhecido = entry.invalido ? { status: 'nao_encontrado' } : (snapItem && snapItem.bruto ? { status: 'ok', item: snapItem.bruto } : (forcar ? null : cache));
+
+    alvo.innerHTML = `<section><dl>${linhas.join('')}</dl></section>${extinto}
+        <div id="catalogo-detalhes-ibge" class="space-y-5">${entry.invalido ? '' : htmlBlocoIbgeCnae(conhecido, entry)}</div>`;
+
+    if (entry.invalido || conhecido) return;
+    obterDetalhesIbgeCnae(dig, forcar).then(res => {
+        // ignora respostas atrasadas (usuário já trocou de CNAE ou de aba)
+        if (catalogoVinculoEstado.dig !== dig || catalogoVinculoEstado.aba !== 'detalhes') return;
+        const bloco = document.getElementById('catalogo-detalhes-ibge');
+        if (bloco) bloco.innerHTML = htmlBlocoIbgeCnae(res, entry);
+    });
+}
+window.renderDetalhesCnaeCatalogo = renderDetalhesCnaeCatalogo;
+
+window.buscarFamiliaParaCnaeCatalogo = (termo) => {
+    catalogoVinculoEstado.termo = termo || '';
+    renderResultadosBuscaVinculoCatalogo();
+};
+
+window.pedirRemocaoFamiliaCatalogo = (cod) => {
+    catalogoVinculoEstado.confirmando = String(cod);
+    renderPainelVinculoCatalogo();
+};
+
+window.cancelarRemocaoFamiliaCatalogo = () => {
+    catalogoVinculoEstado.confirmando = null;
+    renderPainelVinculoCatalogo();
+};
+
+// Grava o vínculo no mesmo formato usado pelas demais telas; se o banco recusar, desfaz a alteração em memória.
+async function salvarVinculoCnaeFamiliaCatalogo(familiaCodigo, acao) {
+    const entry = entradaCatalogoAtual();
+    if (!entry || catalogoVinculoEstado.salvando) return;
+    if (acao === 'incluir' && entry.invalido) {
+        if (typeof showError === 'function') showError('CNAE extinto', 'Não é possível vincular famílias a um CNAE que não existe mais na CNAE atual.');
+        return;
+    }
+    const fam = (familyData || []).find(f => String(f['Família']) === String(familiaCodigo));
+    if (!fam) return;
+
+    const anteriores = Array.isArray(fam.CNAEs) ? fam.CNAEs.slice() : [];
+    const mesmoCnae = (c) => soDigitosCnae(c && c.codigo) === entry.dig;
+    if (acao === 'incluir') {
+        if (anteriores.some(mesmoCnae)) return;
+        fam.CNAEs = [...anteriores, { codigo: entry.codigo, descricao: entry.descricao }];
+    } else {
+        if (!anteriores.some(mesmoCnae)) return;
+        fam.CNAEs = anteriores.filter(c => !mesmoCnae(c));
+    }
+
+    catalogoVinculoEstado.salvando = true;
+    document.querySelectorAll('#modal-catalogo-cnae-familias button').forEach(b => { b.disabled = true; });
+    try {
+        const payloadSupa = {
+            familia: fam['Família'],
+            descricao: fam['Descrição'],
+            tipo: fam['Tipo'],
+            terceirizado: fam['Terceirizado'],
+            documentos_exigidos: fam['Documentos Exigidos'],
+            documentos_elegiveis: fam['Documentos Elegíveis'],
+            cnaes: fam.CNAEs,
+            ramo: fam['Ramo']
+        };
+        const { error } = await supabase.from('qualificacao_tecnica').upsert([payloadSupa]);
+        if (error) throw error;
+
+        if (acao === 'incluir' && !(cnaeDictionary || []).some(c => soDigitosCnae(c && c.CNAE) === entry.dig)) {
+            cnaeDictionary.push({ 'CNAE': entry.codigo, 'DESCRIÇÃO': entry.descricao, 'SECAO': entry.secao });
+        }
+        catalogoVinculoEstado.confirmando = null;
+        if (acao === 'incluir') {
+            catalogoVinculoEstado.termo = '';
+            const busca = document.getElementById('catalogo-vinculo-busca');
+            if (busca) busca.value = '';
+        }
+        if (typeof applyFilters === 'function') applyFilters(false);
+        enviarStatsParaHome();
+        if (typeof showToast === 'function') showToast(acao === 'incluir' ? `Família ${familiaCodigo} vinculada ao CNAE ${entry.codigo}.` : `Família ${familiaCodigo} desvinculada do CNAE ${entry.codigo}.`);
+        enviarLogAoPai(acao === 'incluir' ? 'VINCULAR_CNAE_DIRETO' : 'REMOVER_CNAE_DIRETO', { familia_codigo: familiaCodigo, cnae_codigo: entry.codigo, origem: 'catalogo_cnaes' });
+    } catch (err) {
+        console.error(err);
+        fam.CNAEs = anteriores;
+        if (typeof showError === 'function') showError('Erro', acao === 'incluir' ? 'Não foi possível salvar o vínculo no banco de dados. Nada foi alterado.' : 'Não foi possível remover o vínculo. Nada foi alterado.');
+    } finally {
+        catalogoVinculoEstado.salvando = false;
+        document.querySelectorAll('#modal-catalogo-cnae-familias button').forEach(b => { b.disabled = false; });
+        atualizarCatalogoAposVinculo();
+        renderPainelVinculoCatalogo();
+    }
+}
+
+window.vincularFamiliaAoCnaeCatalogo = (cod) => salvarVinculoCnaeFamiliaCatalogo(cod, 'incluir');
+window.removerFamiliaDoCnaeCatalogo = (cod) => salvarVinculoCnaeFamiliaCatalogo(cod, 'remover');
+
+// ------------------------------------------------------------------
+// Gera o cnae.json atualizado: tudo que já existe + CNAEs das famílias e do IBGE que faltam
+// ------------------------------------------------------------------
+window.baixarCnaeJsonAtualizado = async () => {
+    const btn = document.getElementById('catalogo-cnaes-btn-json');
+    const caixa = document.getElementById('catalogo-cnaes-resultado');
+    const e = escaparHtmlDiagnostico;
+    const rotuloOriginal = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Gerando...'; }
+
+    try {
+        const cat = construirCatalogoCnaes();
+        cat.lista.forEach(c => { if (c.invalido) c.foraDaCnae = true; }); // extintos permanecem só no banco
+        const novos = cat.lista.filter(c => !c.noArquivo && !c.invalido);
+        const snap = window.cnaeIbgeSnapshot || null;
+        let ibgeRespondeu = null;
+
+        if (novos.length > 0 && snap) {
+            // Lista oficial já consultada: não precisa chamar o IBGE de novo
+            ibgeRespondeu = true;
+            novos.forEach(c => {
+                const oficial = snap.mapa.get(c.dig);
+                if (oficial) { c.descricao = descricaoCnaeNova(oficial.descricaoBruta); c.secao = oficial.secao || c.secao; c.validado = true; }
+                else c.foraDaCnae = true;
+            });
+        } else if (novos.length > 0 && typeof AnalisadorCnpj !== 'undefined' && typeof AnalisadorCnpj._consultarIbge === 'function') {
+            const oficiais = await AnalisadorCnpj._consultarIbge(novos.map(c => c.codigo));
+            ibgeRespondeu = oficiais.size > 0;
+            novos.forEach(c => {
+                if (oficiais.has(c.codigo)) { c.descricao = descricaoCnaeNova(oficiais.get(c.codigo)); c.validado = true; }
+                else if (ibgeRespondeu) c.foraDaCnae = true;
+            });
+        }
+
+        const incluidos = cat.lista.filter(c => !c.foraDaCnae);
+        const naoIncluidos = cat.lista.filter(c => c.foraDaCnae);
+        const adicionados = incluidos.filter(c => !c.noArquivo);
+        const arquivo = incluidos.map(c => c.original ? c.original : { 'CNAE': c.codigo, 'DESCRIÇÃO': c.descricao, 'SECAO': c.secao });
+        const json = JSON.stringify(arquivo, null, 2).replace(/\n/g, '\r\n');
+        baixarArquivoCatalogo(json, 'cnae.json', 'application/json');
+
+        let html = `<p class="font-bold text-teal-700 dark:text-teal-300">cnae.json gerado com ${arquivo.length} CNAEs (${arquivo.length - adicionados.length} já existentes + ${adicionados.length} adicionado(s)).</p>`;
+        if (adicionados.length === 0) {
+            html += '<p>Nada novo: o cnae.json atual já contém todos os CNAEs usados nas famílias. O arquivo gerado tem o mesmo conteúdo.</p>';
+        } else {
+            html += '<p class="mt-1 font-semibold">Adicionados:</p><ul class="list-disc pl-5">' +
+                adicionados.map(c => `<li><span class="font-mono font-bold">${e(c.codigo)}</span> — ${e(c.descricao)} <span class="text-slate-400">(${c.validado ? 'confirmado no IBGE' : 'descrição vinda das famílias'})</span></li>`).join('') + '</ul>';
+        }
+        if (naoIncluidos.length > 0) {
+            html += `<p class="mt-2 font-semibold text-amber-700 dark:text-amber-400">${cat.stats.dbCarregado ? 'Não incluídos (extintos ou inexistentes na CNAE atual; permanecem só no banco):' : 'Não incluídos (o IBGE não reconhece estes códigos — revise as famílias que os usam):'}</p><ul class="list-disc pl-5 text-amber-700 dark:text-amber-400">` +
+                naoIncluidos.map(c => `<li><span class="font-mono font-bold">${e(c.codigo)}</span> — ${e(c.descricao)} · famílias: ${e(c.familias.map(f => f.codigo).join(', '))}</li>`).join('') + '</ul>';
+        }
+        if (novos.length > 0 && ibgeRespondeu === false) {
+            html += '<p class="mt-2 text-amber-700 dark:text-amber-400">Não foi possível consultar o IBGE agora: os CNAEs novos foram incluídos sem confirmação, com a descrição cadastrada nas famílias.</p>';
+        }
+        if (!snap) {
+            html += '<p class="mt-2 text-slate-500 dark:text-slate-400">Este arquivo só traz o que as famílias usam. Para incluir também os CNAEs que ninguém usa ainda, clique em "Completar com IBGE" antes de gerar.</p>';
+        }
+        if (cat.malformados.length > 0) {
+            html += '<p class="mt-2 text-amber-700 dark:text-amber-400">Códigos fora do formato nas famílias (ignorados): ' +
+                e(cat.malformados.slice(0, 20).map(m => `${m.codigo} (família ${m.familia})`).join(', ')) + '</p>';
+        }
+        html += '<p class="mt-2 text-slate-500 dark:text-slate-400">Substitua o cnae.json do site por este arquivo e recarregue a página com Ctrl+F5.</p>';
+
+        caixa.innerHTML = html;
+        caixa.classList.remove('hidden');
+        if (typeof showToast === 'function') showToast('cnae.json atualizado gerado.');
+        enviarLogAoPai('GERAR_CNAE_JSON', { total: arquivo.length, adicionados: adicionados.length, naoIncluidos: naoIncluidos.length });
+    } catch (err) {
+        console.error(err);
+        if (typeof showError === 'function') showError('Erro ao gerar o cnae.json', err.message || 'Falha inesperada.');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = rotuloOriginal; }
+    }
+};
+
 // ==========================================
 // EXPORTA\u00c7\u00c3O DE JSON POR RAMO (Modal + Ranking de CNAEs + Fatiamento)
 // ==========================================
@@ -1530,7 +3125,7 @@ window.exportarRamoJsonFatiado = async (codigo) => {
 searchInput.oninput = () => applyFilters(true);
 typeFilter.onchange = () => applyFilters(true);
 terceirizadoFilter.onchange = () => applyFilters(true);
-document.getElementById('filter-pendencia-ciencia')?.addEventListener('change', () => applyFilters(true));
+document.getElementById('filter-pendencias')?.addEventListener('change', () => applyFilters(true));
 document.getElementById('filter-cnae-operador').onchange = () => applyFilters(true);
 document.getElementById('filter-cnae-valor').oninput = () => applyFilters(true);
 document.getElementById('btn-prev').onclick = () => { if(currentPage > 1) { currentPage--; renderGrid(); } };
@@ -1677,7 +3272,11 @@ window.normalizeCnaeInput = async (input) => {
             // 2. Fallback (Rede de Segurança): Se a API falhar ou estiver offline, busca no local
             let cnaeEncontradoLocal = cnaeDictionary.find(c => c.CNAE === formattedCnae);
 
-            if (cnaeEncontradoLocal) {
+            if (cnaeInvalido(formattedCnae)) {
+                // O IBGE não encontrou e o catálogo do banco confirma: o CNAE não existe mais
+                if (descInput) descInput.placeholder = "Descrição do CNAE";
+                aplicarErroCnae(input, descInput, "CNAE extinto ou inexistente na CNAE atual. Escolha o CNAE vigente.");
+            } else if (cnaeEncontradoLocal) {
                 if (descInput) descInput.placeholder = "Descrição do CNAE"; // Restaura o placeholder
                 aplicarSucessoCnae(input, descInput, cnaeEncontradoLocal.DESCRIÇÃO);
             } else {
@@ -1911,7 +3510,8 @@ window.handleCnaeBlur = (input) => {
 };
 
 
-window.sugerirCnaesPorDescricao = () => {
+// Plano B: motor básico por palavras da descrição (usado se o subclasses.json não carregar)
+function sugerirCnaesPorDescricaoBasico() {
     const descInput = document.getElementById('f-desc');
     const descOriginal = descInput.value.trim().toLowerCase();
     if (!descOriginal) return;
@@ -1966,6 +3566,41 @@ window.sugerirCnaesPorDescricao = () => {
     } else {
         showError("Sugestão Automática", "Não foi possível encontrar uma relação clara. Tente palavras mais simples.");
     }
+}
+
+// AUTO-SUGERIR do formulário: usa o motor novo (atividades do IBGE + famílias parecidas) e, se ele não estiver
+// disponível, cai no motor básico acima.
+window.sugerirCnaesPorDescricao = async () => {
+    const descInput = document.getElementById('f-desc');
+    const descOriginal = descInput.value.trim();
+    if (!descOriginal) return;
+    const btn = document.querySelector('#family-form button[onclick="sugerirCnaesPorDescricao()"]');
+    if (btn) btn.disabled = true;
+    try {
+        const carga = await carregarSubclasses();
+        if (carga.ok) {
+            const noForm = [...document.querySelectorAll('#cnae-rows-container .cnae-code')].map(i => soDigitosCnae(i.value)).filter(Boolean);
+            const familiaAtual = {
+                'Família': document.getElementById('f-codigo').value.trim(),
+                'Descrição': descOriginal,
+                Tipo: document.getElementById('f-tipo').value,
+                CNAEs: noForm.map(d => ({ codigo: d })),
+            };
+            const sugestoes = sugerirCnaesParaFamilia(familiaAtual, familyData, { limite: 5 });
+            if (sugestoes.length > 0) {
+                document.querySelectorAll('#cnae-rows-container .cnae-row').forEach(row => {
+                    if (!row.querySelector('.cnae-code').value) row.remove();
+                });
+                sugestoes.forEach(sug => addCnaeRow(sug.codigo, descricaoCnaeParaVinculo(sug.dig, sug.descricao)));
+                return;
+            }
+        }
+    } catch (err) {
+        console.error('Falha no motor de sugestão do formulário:', err);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+    sugerirCnaesPorDescricaoBasico();
 };
 
 window.showToast = (message) => {
@@ -2026,12 +3661,15 @@ window.analisarFornecedor = async (event) => {
     if (window.showToast) window.showToast("Analisando Comprovante CNPJ...", "info");
 
     try {
-        const resultado = await AnalisadorCnpj.processar(file);
+        // Passa a base VIVA (Supabase, a mesma da tela principal) para o cruzamento.
+        // Antes, o PDF era cruzado com o qualificacao_tecnica.json estático, que não recebe as
+        // alterações de vínculo feitas no sistema.
+        const resultado = await AnalisadorCnpj.processar(file, familyData, { extintos: mapaCnaesExtintosParaAnalise() });
         
         salvarHistoricoAnalise(resultado);
         // Chama a função que constrói e exibe o modal
         exibirModalResultadoAnalise(resultado);
-        enviarLogAoPai("ANALISAR_COMPROVANTE_PDF", { cnpj: resultado.cnpj });
+        enviarLogAoPai("ANALISAR_COMPROVANTE_PDF", { cnpj: resultado.cnpj, fonte: resultado.diagnostico ? resultado.diagnostico.fonte : 'PDF' });
 
         // Reseta o input para permitir subir o mesmo arquivo de novo se necessário
         event.target.value = '';
@@ -2042,6 +3680,42 @@ window.analisarFornecedor = async (event) => {
 };
 
 // --- FUNÇÕES AUXILIARES DE INTERFACE ---
+
+function escaparHtmlDiagnostico(valor) {
+    return String(valor == null ? '' : valor)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Faixa de diagnóstico: mostra o que foi lido, o que foi validado e o que ficou sem vínculo.
+function montarDiagnosticoAnaliseHtml(resultado) {
+    const d = resultado && resultado.diagnostico;
+    if (!d) return '';
+    const e = escaparHtmlDiagnostico;
+    const nAvisos = (d.avisos || []).length;
+    const avisos = (d.avisos || []).map(a => `<li>${e(a)}</li>`).join('');
+    const porPagina = (d.cnaesPorPagina || []).length > 1
+        ? ` · por página: ${d.cnaesPorPagina.map(e).join(' + ')}`
+        : '';
+    const cor = nAvisos ? 'bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800/50' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700';
+    // Recolhido por padrão: o modal já é apertado em telas de notebook. O selo de avisos continua à vista.
+    return `
+        <details class="group shrink-0 rounded-lg border ${cor} text-[11px] text-slate-600 dark:text-slate-300">
+            <summary class="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <span class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                    <span class="font-bold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">Diagnóstico da leitura</span>
+                    <span>${e(d.fonte)} · ${e(d.totalLidos)} CNAE(s) lido(s) · ${e(d.cnaesComVinculo)} com família</span>
+                    ${nAvisos ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 font-bold">${nAvisos} aviso(s)</span>` : ''}
+                </span>
+                <svg class="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </summary>
+            <div class="px-3 pb-3 space-y-0.5">
+                <div>Fonte: <b>${e(d.fonte)}</b> (${e(d.modelo)}) · ${e(d.paginas)} página(s)${porPagina}</div>
+                <div>${e(d.totalLidos)} CNAE(s) lido(s) · ${e(d.validadosLocal + d.validadosIbge)} confirmado(s) (cnae.json: ${e(d.validadosLocal)}, IBGE: ${e(d.validadosIbge)}) · ${e(d.cnaesComVinculo)} com família · ${e(d.cnaesSemVinculo)} sem família</div>
+                <div>${e(d.familiasHabilitadas)} família(s) habilitada(s), ${e(d.totalVinculos)} vínculo(s) CNAE×família · base: ${e(d.origemBaseFamilias)} (${e(d.totalFamiliasNaBase)} famílias)</div>
+                ${avisos ? `<ul class="list-disc pl-4 mt-1 text-amber-700 dark:text-amber-400 font-medium">${avisos}</ul>` : ''}
+            </div>
+        </details>`;
+}
 
 function exibirModalResultadoAnalise(resultado) {
     window.resultadoAnaliseAtual = resultado;
@@ -2244,6 +3918,10 @@ function exibirModalResultadoAnalise(resultado) {
                     </div>
                 </div>
 
+                ${montarDiagnosticoAnaliseHtml(resultado)}
+
+                <!-- Busca + abas: ficam fixas no topo enquanto a lista rola (o espaço útil da lista era de poucos pixels em telas de notebook) -->
+                <div class="sticky -top-3 z-20 -mx-4 px-4 pt-4 pb-2 -mt-4 bg-white dark:bg-slate-800 shadow-[0_-4px_0_0_#ffffff] dark:shadow-[0_-4px_0_0_#1e293b] flex flex-col gap-3 shrink-0">
                 <div class="relative shrink-0">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -2264,7 +3942,8 @@ function exibirModalResultadoAnalise(resultado) {
                         Análise da Solicitação
                     </button>
                 </div>
-                <div class="flex-1 overflow-y-auto">
+                </div>
+                <div class="shrink-0">
                     <div id="tab-content-familias" class="space-y-1 block">
                         ${familiasHtml}
                     </div>
@@ -2273,11 +3952,11 @@ function exibirModalResultadoAnalise(resultado) {
                     </div>
                         <div id="tab-content-solicitacao" class="hidden p-4 bg-slate-50 dark:bg-slate-900/30 rounded-lg border border-slate-100 dark:border-slate-800">
                             
-                            <!-- TELA 1: CAMPO DE TEXTO E BOTÃO -->
+                            <!-- Campo de texto e botão: o resultado abre em uma janela própria (modal-solicitacao-analise) -->
                             <div id="bloco-entrada-solicitacao" class="flex flex-col gap-3 animate-fade-in">
                                 <div>
                                     <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Confrontar Lista de Famílias</div>
-                                    <p class="text-xs text-slate-600 dark:text-slate-400">Cole abaixo o texto com as famílias solicitadas (o sistema extrairá os códigos automaticamente):</p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">Cole abaixo o texto com as famílias solicitadas (o sistema extrairá os códigos automaticamente). O resultado abre em uma janela maior.</p>
                                 </div>
                                 <textarea id="input-solicitacao-familias" rows="8" class="w-full p-4 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500 shadow-inner custom-scrollbar" placeholder="Cole aqui seu texto desformatado...&#10;Ex:&#10;10.95 - ARMAMENTO - MISCELANEA *Nova Família&#10;spellcheck&#10;highlight_off"></textarea>
                                 <button onclick="processarSolicitacaoFamilias()" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm rounded-lg transition-all shadow-md flex items-center justify-center gap-2 mt-2">
@@ -2286,45 +3965,6 @@ function exibirModalResultadoAnalise(resultado) {
                                 </button>
                             </div>
 
-                            <!-- TELA 2: RESULTADO EM SUB-ABAS -->
-                            <div id="bloco-resultado-solicitacao" class="hidden flex-col animate-fade-in h-full">
-                                
-                                <!-- Cabeçalho (Dashboard) -->
-                                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm shrink-0 mb-4">
-                                    <div class="flex items-center gap-3">
-                                        <div class="flex flex-col px-2"><span class="text-[10px] text-slate-500 uppercase font-bold">Solicitadas</span><span id="res-total" class="text-sm font-black text-blue-600 dark:text-blue-400">0</span></div>
-                                        <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
-                                        <div class="flex flex-col px-2"><span class="text-[10px] text-slate-500 uppercase font-bold">Aprovadas</span><span id="res-aprovadas" class="text-sm font-black text-emerald-600 dark:text-emerald-400">0</span></div>
-                                        <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
-                                        <div class="flex flex-col px-2"><span class="text-[10px] text-slate-500 uppercase font-bold">Reprovadas</span><span id="res-reprovadas" class="text-sm font-black text-red-600 dark:text-red-400">0</span></div>
-                                    </div>
-                                    <button onclick="voltarParaEdicaoSolicitacao()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path></svg>
-                                        Nova Análise
-                                    </button>
-                                </div>
-                                
-                                <!-- Botões de Sub-abas -->
-                                <div class="flex border-b border-slate-200 dark:border-slate-700 shrink-0 mb-3">
-                                    <button id="btn-subaba-aprovadas" onclick="alternarSubAbaSolicitacao('aprovadas')" class="flex-1 py-2 border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider transition-all flex justify-center items-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                        Com Cobertura (<span id="badge-aprovadas">0</span>)
-                                    </button>
-                                    <button id="btn-subaba-reprovadas" onclick="alternarSubAbaSolicitacao('reprovadas')" class="flex-1 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-all font-bold text-xs uppercase tracking-wider flex justify-center items-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                        Sem Cobertura (<span id="badge-reprovadas">0</span>)
-                                    </button>
-                                </div>
-
-                                <!-- Conteúdo das Sub-abas (Ocupa 100% da largura) -->
-                                <div class="flex-1">
-                                    <div id="lista-aprovadas-solicitacao" class="block overflow-y-auto max-h-[45vh] custom-scrollbar flex flex-col gap-1.5 pr-1">
-                                    </div>
-                                    <div id="lista-reprovadas-solicitacao" class="hidden overflow-y-auto max-h-[45vh] custom-scrollbar flex flex-col gap-1.5 pr-1">
-                                    </div>
-                                </div>
-
-                            </div>
                         </div>
                 </div>
             </div>
@@ -2524,113 +4164,205 @@ window.switchTabAnalise = (tabId) => {
     });
 };
 
+// ==========================================
+// ANÁLISE DA SOLICITAÇÃO: resultado em janela própria (mais espaço que a aba do modal de análise)
+// ==========================================
+// Confronta os códigos de família colados pelo usuário com as famílias habilitadas pelos CNAEs da empresa.
+function analisarSolicitacaoFamilias(codigosSolicitados, resultado) {
+    const habilitadas = new Set((resultado.familiasHabilitadas || []).map(f => String(f['Família'])));
+    const cnaesEmpresa = new Set((resultado.cnaes || []).map(c => String(c).replace(/\D/g, '')));
+    const comCobertura = [];
+    const semCobertura = [];
+
+    codigosSolicitados.forEach(codigo => {
+        const fam = familyData.find(f => String(f['Família']) === codigo) || null;
+        const cnaesFam = fam ? (fam.CNAEs || []).filter(c => c && c.codigo) : [];
+        const base = {
+            codigo,
+            descricao: fam ? fam['Descrição'] : '',
+            cadastrada: !!fam,
+            cnaesFamilia: cnaesFam.map(c => ({ codigo: c.codigo, descricao: c.descricao || '' })),
+            cnaesInvalidos: (typeof cnaesInvalidosDaFamilia === 'function' && fam) ? cnaesInvalidosDaFamilia(fam) : []
+        };
+        if (habilitadas.has(codigo)) {
+            comCobertura.push({ ...base, cnaesQueCobrem: base.cnaesFamilia.filter(c => cnaesEmpresa.has(String(c.codigo).replace(/\D/g, ''))) });
+        } else {
+            semCobertura.push(base);
+        }
+    });
+    return { total: codigosSolicitados.length, comCobertura, semCobertura };
+}
+
+function htmlItemSolicitacao(item, tipo) {
+    const e = escaparHtmlDiagnostico;
+    const ok = tipo === 'ok';
+    const cor = ok
+        ? { caixa: 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200/70 dark:border-emerald-800/50', codigo: 'text-emerald-700 dark:text-emerald-400' }
+        : { caixa: 'bg-red-50 dark:bg-red-900/10 border-red-200/70 dark:border-red-800/50', codigo: 'text-red-700 dark:text-red-400' };
+    const invalidos = new Set((item.cnaesInvalidos || []).map(c => String(c.codigo).replace(/\D/g, '')));
+    const descricao = item.cadastrada ? e(item.descricao) : '<span class="italic text-slate-500 dark:text-slate-400">Família não encontrada no catálogo</span>';
+
+    const avisos = [];
+    if (!item.cadastrada) avisos.push('Código não cadastrado no catálogo de famílias.');
+    else if (item.cnaesFamilia.length === 0) avisos.push('Esta família não tem CNAEs cadastrados.');
+    if (invalidos.size > 0) avisos.push(`Usa ${invalidos.size} CNAE(s) que não existe(m) mais na CNAE atual: reanalise a família.`);
+
+    const lista = ok ? item.cnaesQueCobrem : item.cnaesFamilia;
+    const tituloLista = ok ? 'CNAEs da empresa que dão cobertura' : 'CNAEs aceitos por esta família (a empresa não possui nenhum)';
+    const linhasCnae = lista.map(c => {
+        const extinto = invalidos.has(String(c.codigo).replace(/\D/g, ''));
+        return `<li class="flex gap-2 text-xs"><span class="font-mono font-bold shrink-0 ${extinto ? 'text-red-600 dark:text-red-400 line-through' : 'text-blue-600 dark:text-blue-400'}">${e(c.codigo)}</span><span class="text-slate-600 dark:text-slate-300">${e(c.descricao)}${extinto ? ' <span class="font-bold text-red-600 dark:text-red-400 uppercase text-[9px]">extinto</span>' : ''}</span></li>`;
+    }).join('');
+
+    const cabecalho = `
+        <span class="font-mono font-black text-sm shrink-0 ${cor.codigo}">${e(item.codigo)}</span>
+        <span class="flex-1 min-w-0 text-sm leading-snug text-slate-800 dark:text-slate-100">${descricao}</span>`;
+    const avisosHtml = avisos.length
+        ? `<ul class="mt-1.5 space-y-0.5">${avisos.map(a => `<li class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">⚠ ${e(a)}</li>`).join('')}</ul>` : '';
+
+    if (lista.length === 0) {
+        return `<div class="p-3 rounded-lg border ${cor.caixa}"><div class="flex items-start gap-3">${cabecalho}</div>${avisosHtml}</div>`;
+    }
+    return `<details class="group rounded-lg border ${cor.caixa}">
+        <summary class="flex items-start gap-3 p-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            ${cabecalho}
+            <span class="shrink-0 flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">${lista.length} CNAE(s)
+                <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </span>
+        </summary>
+        <div class="px-3 pb-3">
+            ${avisosHtml}
+            <p class="mt-2 mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">${tituloLista}</p>
+            <ul class="space-y-1">${linhasCnae}</ul>
+        </div>
+    </details>`;
+}
+
+function htmlColunaSolicitacao(tipo, itens) {
+    const ok = tipo === 'ok';
+    const titulo = ok ? 'Com cobertura' : 'Sem cobertura';
+    const vazio = ok
+        ? '<div class="p-6 text-center text-slate-500 italic bg-slate-100 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-sm">Nenhuma família solicitada possui cobertura neste CNPJ.</div>'
+        : '<div class="p-6 text-center text-emerald-600 dark:text-emerald-400 italic bg-emerald-50 dark:bg-emerald-900/10 rounded-lg border border-dashed border-emerald-300 dark:border-emerald-800 text-sm">Todas as famílias solicitadas têm cobertura.</div>';
+    return `
+        <section id="solicitacao-coluna-${tipo}" data-coluna="${tipo}" class="${ok ? 'flex' : 'hidden lg:flex'} flex-col min-h-0 lg:min-h-0">
+            <h4 class="shrink-0 pb-2 mb-2 border-b-2 ${ok ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400' : 'border-red-500 text-red-700 dark:text-red-400'} text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                ${titulo} <span class="px-2 py-0.5 rounded-full text-[10px] ${ok ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-red-100 dark:bg-red-900/30'}">${itens.length}</span>
+            </h4>
+            <div class="space-y-2 lg:overflow-y-auto lg:flex-1 lg:pr-1 custom-scrollbar">
+                ${itens.length ? itens.map(i => htmlItemSolicitacao(i, tipo)).join('') : vazio}
+            </div>
+        </section>`;
+}
+
+window.fecharModalSolicitacao = () => {
+    document.getElementById('modal-solicitacao-analise')?.remove();
+    document.removeEventListener('keydown', fecharSolicitacaoComEsc);
+};
+
+function fecharSolicitacaoComEsc(ev) {
+    if (ev.key === 'Escape' && document.getElementById('modal-solicitacao-analise')) {
+        ev.stopPropagation();
+        window.fecharModalSolicitacao();
+    }
+}
+
+// Em telas estreitas as duas colunas viram duas abas
+window.alternarColunaSolicitacao = (coluna) => {
+    ['ok', 'nok'].forEach(c => {
+        const sec = document.getElementById(`solicitacao-coluna-${c}`);
+        const btn = document.getElementById(`solicitacao-seg-${c}`);
+        const ativo = c === coluna;
+        if (sec) { sec.classList.toggle('flex', ativo); sec.classList.toggle('hidden', !ativo); sec.classList.toggle('lg:flex', true); }
+        if (btn) {
+            btn.setAttribute('aria-selected', ativo ? 'true' : 'false');
+            btn.classList.toggle('bg-white', ativo); btn.classList.toggle('dark:bg-slate-700', ativo); btn.classList.toggle('shadow', ativo);
+            btn.classList.toggle('text-slate-500', !ativo);
+        }
+    });
+};
+
+function abrirModalSolicitacao(analise, resultado) {
+    window.fecharModalSolicitacao();
+    const e = escaparHtmlDiagnostico;
+    const manual = resultado.cnpj === 'N/A';
+    const pct = analise.total > 0 ? Math.round((analise.comCobertura.length / analise.total) * 100) : 0;
+    const corPct = pct === 100 ? 'text-emerald-600 dark:text-emerald-400' : (pct >= 50 ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400');
+    const empresa = manual
+        ? 'Pesquisa manual de CNAEs'
+        : `${e(resultado.razaoSocial)} <span class="font-mono font-normal text-slate-500 dark:text-slate-400">· ${e(resultado.cnpj)}</span>`;
+    const card = (rotulo, valor, cor) => `<div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-center min-w-[5.5rem]"><div class="text-xl font-black ${cor}">${valor}</div><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${rotulo}</div></div>`;
+
+    const modal = document.createElement('div');
+    modal.id = 'modal-solicitacao-analise';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'solicitacao-titulo');
+    modal.className = 'fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 animate-fade-in';
+    modal.addEventListener('click', (ev) => { if (ev.target === modal) window.fecharModalSolicitacao(); });
+    modal.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 w-full max-w-6xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border dark:border-slate-800">
+            <div class="shrink-0 p-5 border-b dark:border-slate-800 flex justify-between items-start gap-4 bg-slate-50 dark:bg-slate-800/80">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">Análise da Solicitação</p>
+                    <h3 id="solicitacao-titulo" class="text-base font-bold text-slate-800 dark:text-slate-100 leading-tight">${empresa}</h3>
+                </div>
+                <button type="button" onclick="fecharModalSolicitacao()" class="shrink-0 text-slate-400 hover:text-red-500 text-2xl leading-none transition-colors" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="shrink-0 px-5 py-3 border-b dark:border-slate-800 flex flex-wrap items-center gap-3 bg-slate-100/60 dark:bg-slate-900">
+                ${card('Solicitadas', analise.total, 'text-blue-600 dark:text-blue-400')}
+                ${card('Com cobertura', analise.comCobertura.length, 'text-emerald-600 dark:text-emerald-400')}
+                ${card('Sem cobertura', analise.semCobertura.length, 'text-red-600 dark:text-red-400')}
+                <div class="flex-1 min-w-[10rem]">
+                    <div class="flex items-baseline justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cobertura</span><span class="text-lg font-black ${corPct}">${pct}%</span></div>
+                    <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+                </div>
+            </div>
+            <div role="tablist" class="lg:hidden shrink-0 mx-5 mt-3 p-1 flex rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                <button type="button" role="tab" id="solicitacao-seg-ok" aria-selected="true" onclick="alternarColunaSolicitacao('ok')" class="flex-1 py-1.5 rounded-md bg-white dark:bg-slate-700 shadow text-emerald-700 dark:text-emerald-400">Com cobertura (${analise.comCobertura.length})</button>
+                <button type="button" role="tab" id="solicitacao-seg-nok" aria-selected="false" onclick="alternarColunaSolicitacao('nok')" class="flex-1 py-1.5 rounded-md text-slate-500 dark:text-slate-400">Sem cobertura (${analise.semCobertura.length})</button>
+            </div>
+            <div class="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden p-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:h-full">
+                    ${htmlColunaSolicitacao('ok', analise.comCobertura)}
+                    ${htmlColunaSolicitacao('nok', analise.semCobertura)}
+                </div>
+            </div>
+            <div class="shrink-0 p-4 border-t dark:border-slate-800 flex justify-end gap-2 bg-slate-50 dark:bg-slate-800/80">
+                <button type="button" onclick="voltarParaEdicaoSolicitacao()" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors">Editar a lista</button>
+                <button type="button" onclick="fecharModalSolicitacao()" class="px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow-md transition-colors">Fechar</button>
+            </div>
+        </div>`;
+    document.body.appendChild(modal);
+    document.addEventListener('keydown', fecharSolicitacaoComEsc);
+    modal.querySelector('button[aria-label="Fechar"]')?.focus();
+}
+
 window.processarSolicitacaoFamilias = () => {
-    const rawText = document.getElementById('input-solicitacao-familias').value;
-    
+    const entrada = document.getElementById('input-solicitacao-familias');
+    const rawText = entrada ? entrada.value : '';
+
     // Captura apenas "00.00"
-    const regex = /\b\d{2}\.\d{2}\b/g;
-    const matches = rawText.match(regex);
-    
+    const matches = rawText.match(/\b\d{2}\.\d{2}\b/g);
     if (!matches || matches.length === 0) {
         if (typeof showToast === 'function') showToast("Nenhum código de família (00.00) encontrado no texto colado.");
         return;
     }
-
-    // Remove famílias duplicadas
-    const codigosSolicitados = [...new Set(matches)];
-    
     const resultado = window.resultadoAnaliseAtual;
-    const habilitadas = resultado.familiasHabilitadas.map(f => f['Família'].toString());
+    if (!resultado) return;
 
-    const encontradas = [];
-    const naoEncontradas = [];
-
-    codigosSolicitados.forEach(codigo => {
-        const infoBase = familyData.find(f => f['Família'].toString() === codigo);
-        const descricao = infoBase ? infoBase.Descrição : "Descrição não encontrada no catálogo";
-        
-        if (habilitadas.includes(codigo)) {
-            encontradas.push({ codigo, descricao });
-        } else {
-            naoEncontradas.push({ codigo, descricao });
-        }
-    });
-
-    // 1. Atualiza os contadores do Dashboard
-    document.getElementById('res-total').textContent = codigosSolicitados.length;
-    document.getElementById('res-aprovadas').textContent = encontradas.length;
-    document.getElementById('res-reprovadas').textContent = naoEncontradas.length;
-    
-    // Atualiza os contadores dentro das próprias abas
-    document.getElementById('badge-aprovadas').textContent = encontradas.length;
-    document.getElementById('badge-reprovadas').textContent = naoEncontradas.length;
-
-    // 2. Constrói a lista verde
-    const listaVerde = document.getElementById('lista-aprovadas-solicitacao');
-    if (encontradas.length > 0) {
-        listaVerde.innerHTML = encontradas.map(f => `
-            <div class="flex items-center gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200/60 dark:border-emerald-800/50 rounded-lg shadow-sm text-sm">
-                <span class="font-mono font-black text-emerald-700 dark:text-emerald-400 shrink-0">${f.codigo}</span>
-                <span class="text-slate-700 dark:text-slate-300 leading-tight">${f.descricao}</span>
-            </div>
-        `).join('');
-    } else {
-        listaVerde.innerHTML = `<div class="p-6 text-center text-slate-500 italic bg-slate-100 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">Nenhuma família solicitada possui cobertura neste CNPJ.</div>`;
-    }
-
-    // 3. Constrói a lista vermelha
-    const listaVermelha = document.getElementById('lista-reprovadas-solicitacao');
-    if (naoEncontradas.length > 0) {
-        listaVermelha.innerHTML = naoEncontradas.map(f => `
-            <div class="flex items-center gap-3 p-3 bg-red-50 dark:bg-red-900/10 border border-red-200/60 dark:border-red-800/50 rounded-lg shadow-sm text-sm">
-                <span class="font-mono font-black text-red-700 dark:text-red-400 shrink-0">${f.codigo}</span>
-                <span class="text-slate-700 dark:text-slate-300 leading-tight">${f.descricao}</span>
-            </div>
-        `).join('');
-    } else {
-        listaVermelha.innerHTML = `<div class="p-6 text-center text-emerald-600 italic bg-emerald-50 dark:bg-emerald-900/10 rounded-lg border border-dashed border-emerald-300 dark:border-emerald-800">Todas as famílias solicitadas foram aprovadas! 🎉</div>`;
-    }
-
-    // Troca as telas
-    document.getElementById('bloco-entrada-solicitacao').classList.add('hidden');
-    document.getElementById('bloco-entrada-solicitacao').classList.remove('flex');
-    
-    document.getElementById('bloco-resultado-solicitacao').classList.remove('hidden');
-    document.getElementById('bloco-resultado-solicitacao').classList.add('flex');
-    
-    // Força a aba verde a abrir por padrão
-    alternarSubAbaSolicitacao('aprovadas');
+    // Remove famílias duplicadas, mantendo a ordem em que foram coladas
+    const codigosSolicitados = [...new Set(matches)];
+    const analise = analisarSolicitacaoFamilias(codigosSolicitados, resultado);
+    window.resultadoSolicitacaoAtual = analise;
+    abrirModalSolicitacao(analise, resultado);
 };
 
-// Função para o botão "Nova Análise"
+// "Editar a lista": fecha a janela de resultado e devolve o foco ao campo de texto (o texto colado é mantido)
 window.voltarParaEdicaoSolicitacao = () => {
-    document.getElementById('bloco-resultado-solicitacao').classList.add('hidden');
-    document.getElementById('bloco-resultado-solicitacao').classList.remove('flex');
-    
-    document.getElementById('bloco-entrada-solicitacao').classList.remove('hidden');
-    document.getElementById('bloco-entrada-solicitacao').classList.add('flex');
-};
-
-// Função para alternar as Sub-Abas (Verde / Vermelho)
-window.alternarSubAbaSolicitacao = (aba) => {
-    const btnAprovadas = document.getElementById('btn-subaba-aprovadas');
-    const btnReprovadas = document.getElementById('btn-subaba-reprovadas');
-    const listaAprovadas = document.getElementById('lista-aprovadas-solicitacao');
-    const listaReprovadas = document.getElementById('lista-reprovadas-solicitacao');
-
-    if (aba === 'aprovadas') {
-        listaAprovadas.classList.remove('hidden');
-        listaReprovadas.classList.add('hidden');
-        
-        btnAprovadas.className = "flex-1 py-2 border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider transition-all flex justify-center items-center gap-2";
-        btnReprovadas.className = "flex-1 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-all font-bold text-xs uppercase tracking-wider flex justify-center items-center gap-2";
-    } else {
-        listaReprovadas.classList.remove('hidden');
-        listaAprovadas.classList.add('hidden');
-        
-        btnReprovadas.className = "flex-1 py-2 border-b-2 border-red-500 text-red-600 dark:text-red-400 font-bold text-xs uppercase tracking-wider transition-all flex justify-center items-center gap-2";
-        btnAprovadas.className = "flex-1 py-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-all font-bold text-xs uppercase tracking-wider flex justify-center items-center gap-2";
-    }
+    window.fecharModalSolicitacao();
+    const entrada = document.getElementById('input-solicitacao-familias');
+    if (entrada) entrada.focus();
 };
 
 // Motor de Busca Unificado (Filtra ambas as abas)
@@ -2734,7 +4466,7 @@ window.abrirModalPreAnalise = () => {
                 <h4 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">Análise por Comprovante ou API</h4>
                 
                 <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                    Anexe o PDF da Receita Federal ou utilize a consulta direta por CNPJ, se disponível.
+                    Anexe o comprovante da Receita Federal (PDF ou HTML) ou utilize a consulta direta por CNPJ, se disponível.
                 </p>
 
                 <!-- 🔒 CAMPO DE CONSULTA DIRETA POR CNPJ -->
@@ -2758,7 +4490,7 @@ window.abrirModalPreAnalise = () => {
                 <div class="flex flex-col gap-3">
                     <button onclick="document.getElementById('upload-cnpj').click(); document.getElementById('modal-pre-analise').remove();" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold transition-all shadow-md flex justify-center items-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        Anexar arquivo PDF
+                        Anexar PDF ou HTML
                     </button>
                     
                     <a href="https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/" target="_blank" class="w-full py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg font-semibold transition-all flex justify-center items-center gap-2 border border-slate-200 dark:border-slate-600">
@@ -2816,6 +4548,44 @@ function registrarConsultaApi() {
     localStorage.setItem('cnpja_rate_limit', JSON.stringify(historico));
 }
 
+// Consulta o CNPJ em fontes públicas gratuitas, distinguindo os tipos de erro.
+// BrasilAPI e Minha Receita devolvem o mesmo formato (cnae_fiscal, cnaes_secundarios, razao_social...).
+async function consultarCnpjEmFontesPublicas(cnpjLimpo) {
+    const fontes = [
+        { nome: 'BrasilAPI', url: `https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}` },
+        { nome: 'Minha Receita', url: `https://minhareceita.org/${cnpjLimpo}` }
+    ];
+    let ultimoErro = null;
+
+    for (const fonte of fontes) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
+        try {
+            const resp = await fetch(fonte.url, { signal: ctrl.signal });
+            if (resp.ok) return { data: await resp.json(), fonte: fonte.nome };
+
+            if (resp.status === 400) {
+                throw Object.assign(new Error('CNPJ inválido ou mal formatado. Confira os dígitos e tente novamente.'), { definitivo: true });
+            }
+            if (resp.status === 404) {
+                // As duas fontes usam a mesma base da Receita: tentar de novo não adianta.
+                throw Object.assign(new Error('CNPJ não encontrado na base pública da Receita. Empresas abertas recentemente só aparecem após a próxima atualização mensal; nesse caso, anexe o comprovante em PDF ou HTML.'), { definitivo: true });
+            }
+            ultimoErro = new Error(resp.status === 429
+                ? `${fonte.nome}: limite de consultas atingido. Aguarde um minuto.`
+                : `${fonte.nome} indisponível no momento (erro ${resp.status}).`);
+        } catch (e) {
+            if (e && e.definitivo) throw e;
+            ultimoErro = new Error(e && e.name === 'AbortError'
+                ? `${fonte.nome} demorou demais para responder.`
+                : `${fonte.nome} não pôde ser acessada.`);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    throw new Error(`${ultimoErro ? ultimoErro.message + ' ' : ''}Nenhuma fonte pública respondeu. Tente novamente em instantes ou anexe o comprovante em PDF ou HTML.`);
+}
+
 window.consultarCnpjApiDireta = async () => {
     const statusRate = verificarPermissaoConsultaApi();
     if (!statusRate.permitido) {
@@ -2829,31 +4599,32 @@ window.consultarCnpjApiDireta = async () => {
     const btn = document.getElementById('btn-pesquisa-cnpj-api');
     if (!input) return;
 
-    const cnpjLimpo = input.value.replace(/\D/g, '');
-    if (cnpjLimpo.length !== 14) {
-        if (typeof showError === 'function') showError("Atenção", "Informe um CNPJ válido com 14 dígitos.");
+    // Aceita CNPJ numérico e alfanumérico (formato em vigor desde 2026)
+    const cnpjLimpo = input.value.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpjLimpo)) {
+        if (typeof showError === 'function') showError("Atenção", "Informe um CNPJ válido com 14 caracteres.");
         return;
     }
 
-    registrarConsultaApi();
-
-    const novoStatus = verificarPermissaoConsultaApi();
-    const spanStatus = document.getElementById('contador-api-status');
-    if (spanStatus) {
-        spanStatus.textContent = novoStatus.permitido ? `${novoStatus.restantes} restantes (1 min)` : `Aguarde ${novoStatus.tempoEspera}`;
-        spanStatus.className = `text-[10px] font-mono font-bold ${novoStatus.permitido ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
-    }
+    // O contador local só é consumido quando a consulta efetivamente retorna dados
+    const registrarConsultaBemSucedida = () => {
+        registrarConsultaApi();
+        const novoStatus = verificarPermissaoConsultaApi();
+        const spanStatus = document.getElementById('contador-api-status');
+        if (spanStatus) {
+            spanStatus.textContent = novoStatus.permitido ? `${novoStatus.restantes} restantes (1 min)` : `Aguarde ${novoStatus.tempoEspera}`;
+            spanStatus.className = `text-[10px] font-mono font-bold ${novoStatus.permitido ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+        }
+    };
 
     const originalHtml = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
 
     try {
-        // Altera para o endpoint da BrasilAPI conforme o openapi.json fornecido
-        const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
-        if (!response.ok) throw new Error('CNPJ não encontrado na BrasilAPI.');
-
-        const data = await response.json();
+        // BrasilAPI primeiro; se estiver instável (429/5xx/timeout), tenta a Minha Receita (mesmo formato de resposta)
+        const { data, fonte: fonteApi } = await consultarCnpjEmFontesPublicas(cnpjLimpo);
+        registrarConsultaBemSucedida();
         
         // Formata código CNAE numérico de 7 dígitos para o padrão 0000-0/00
         const formatarCodigoCnae = (codigoNum) => {
@@ -2881,13 +4652,9 @@ window.consultarCnpjApiDireta = async () => {
         }
 
         const cnaesUnicos = Array.from(cnaesUnicosSet);
-        const codigosApenasNumeros = cnaesUnicos.map(c => c.replace(/\D/g, ''));
 
-        // Cruza com as famílias cadastradas na memória
-        const familiasHabilitadas = familyData.filter(fam => {
-            if (!fam.CNAEs || fam.CNAEs.length === 0) return false;
-            return fam.CNAEs.some(cnaeFam => codigosApenasNumeros.includes(cnaeFam.codigo.replace(/\D/g, '')));
-        });
+        // Cruza com as famílias cadastradas na memória (mesma função usada em todas as telas)
+        const familiasHabilitadas = AnalisadorCnpj.analisarRelacionamentos(cnaesUnicos, familyData).familiasHabilitadas;
 
         const formatarDataBr = (dataIso) => {
             if (!dataIso) return "-";
@@ -2898,7 +4665,7 @@ window.consultarCnpjApiDireta = async () => {
 
         // Monta o objeto de resultado compatível com o modal de análise existente
         const resultadoApi = {
-            cnpj: data.cnpj ? data.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : cnpjLimpo,
+            cnpj: data.cnpj ? String(data.cnpj).toUpperCase().replace(/^([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})(\d{2})$/, "$1.$2.$3/$4-$5") : cnpjLimpo,
             razaoSocial: data.razao_social || "Empresa Consultada",
             porte: data.porte || "NÃO INFORMADO",
             dataAbertura: formatarDataBr(data.data_inicio_atividade),
@@ -2914,7 +4681,7 @@ window.consultarCnpjApiDireta = async () => {
         document.getElementById('modal-pre-analise').remove();
         exibirModalResultadoAnalise(resultadoApi);
 
-        if (typeof showToast === 'function') showToast("Consulta realizada com sucesso via BrasilAPI!");
+        if (typeof showToast === 'function') showToast(`Consulta realizada com sucesso via ${fonteApi}!`);
         enviarLogAoPai("CONSULTAR_CNPJ_API", { cnpj: cnpjLimpo });
 
     } catch (err) {
@@ -3201,7 +4968,7 @@ window.gerarRelatorioPDF = (tipoModelo = 'sintetico') => {
     }
 
     // Nome de arquivo dinâmico conforme a origem da análise
-    const idNome = resultado.cnpj !== "N/A" ? resultado.cnpj.replace(/\D/g, '') : "Pesquisa_Manual";
+    const idNome = resultado.cnpj !== "N/A" ? resultado.cnpj.replace(/[^0-9A-Za-z]/g, '') : "Pesquisa_Manual";
     const nomeArquivo = `Qualificacao_${idNome}_${isCompleto ? 'Completo' : 'Executivo'}.pdf`;
     
     doc.save(nomeArquivo);
@@ -3838,6 +5605,8 @@ function salvarHistoricoAnalise(resultado) {
     historico.unshift({
         cnpj: resultado.cnpj,
         razaoSocial: resultado.razaoSocial,
+        porte: resultado.porte || '',
+        dataAbertura: resultado.dataAbertura || '',
         data: new Date().getTime(),
         cnaesBrutos: cnaesLimpos 
     });
@@ -3912,16 +5681,16 @@ window.reabrirAnalise = async (cnpj) => {
         }
 
         // 2. Refaz o cruzamento com as Famílias ATUAIS renderizadas na memória
-        const codigosApenasNumeros = cnaesUnicos.map(c => c.replace(/\D/g, ''));
-        const familiasHabilitadas = familyData.filter(fam => {
-            if (!fam.CNAEs || fam.CNAEs.length === 0) return false;
-            return fam.CNAEs.some(cnaeFam => codigosApenasNumeros.includes(cnaeFam.codigo.replace(/\D/g, '')));
-        });
+        // (mesma função usada em todas as telas: AnalisadorCnpj.analisarRelacionamentos)
+        const relHistorico = AnalisadorCnpj.analisarRelacionamentos(cnaesUnicos, familyData);
+        const familiasHabilitadas = relHistorico.familiasHabilitadas;
 
         // 3. Reconstrói o objeto resultado perfeitamente limpo e atualizado
         const resultadoAtualizado = {
             cnpj: item.cnpj,
             razaoSocial: item.razaoSocial,
+            porte: item.porte || undefined,
+            dataAbertura: item.dataAbertura || undefined,
             cnaes: cnaesUnicos,
             cnaesDetalhados: cnaesDetalhados,
             familiasHabilitadas: familiasHabilitadas
@@ -3991,14 +5760,37 @@ window.buscarCnaeIbge = async () => {
 
     try {
         const url = `https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/${encodeURIComponent(codigoLimpo)}`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('not_found');
-        
-        const data = await response.json();
-        const item = Array.isArray(data) ? data[0] : data;
+        let item = null;
+        let origem = 'ibge';
+        let ibgeFora = false;
+        try {
+            const response = await fetch(url);
+            if (response.ok) {
+                const data = await response.json();
+                item = Array.isArray(data) ? data[0] : data;
+            } else if (response.status >= 500 || response.status === 429) {
+                ibgeFora = true;
+            }
+        } catch (e) {
+            ibgeFora = true;
+        }
+        if (ibgeFora) {
+            // Plano B: o IBGE não respondeu; usa o subclasses.json (mesmos dados, CNAE 2.3)
+            const carga = await carregarSubclasses();
+            const local = carga.ok ? obterSubclasse(codigoLimpo) : null;
+            if (!local) {
+                resultDiv.innerHTML = `<div class="p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50 rounded-xl text-sm text-center">Não foi possível consultar o IBGE agora${carga.ok ? ' e o código não consta no arquivo local' : ''}. Tente novamente em instantes.</div>`;
+                return;
+            }
+            item = local;
+            origem = 'arquivo';
+        }
         if (!item || !item.id) throw new Error('not_found');
 
         renderResultadoIbge(item, resultDiv);
+        if (origem === 'arquivo') {
+            resultDiv.insertAdjacentHTML('afterbegin', '<div class="mb-3 p-3 rounded-lg border border-sky-200 dark:border-sky-800/50 bg-sky-50 dark:bg-sky-900/10 text-xs text-sky-700 dark:text-sky-300">Dados do arquivo local (CNAE 2.3, subclasses.json): o IBGE não respondeu agora.</div>');
+        }
     } catch (err) {
         resultDiv.innerHTML = `<div class="p-4 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/50 rounded-xl text-sm text-center">Subclasse <b>${codigoBruto}</b> não encontrada na API do IBGE. Verifique o código digitado.</div>`;
     } finally {
@@ -4273,7 +6065,8 @@ const gerenciarRolagemDoFundo = () => {
     ];
 
     const modaisDinamicos = [
-        'modal-analise-cnpj', 
+        'modal-analise-cnpj',
+        'modal-solicitacao-analise',
         'modal-pre-analise', 
         'modal-vinculo-cnaes',
         'modal-pesquisa-manual',
@@ -4374,17 +6167,8 @@ window.processarPesquisaManual = async () => {
     }
 
     // 3. Cruzar os CNAEs com as Famílias existentes na base
-    const codigosApenasNumeros = cnaesUnicos.map(c => c.replace(/\D/g, ''));
-    
-    const familiasHabilitadas = familyData.filter(fam => {
-        if (!fam.CNAEs || fam.CNAEs.length === 0) return false;
-        
-        // Verifica se algum CNAE da família bate com os CNAEs pesquisados
-        return fam.CNAEs.some(cnaeFam => {
-            const codFamNum = cnaeFam.codigo.replace(/\D/g, '');
-            return codigosApenasNumeros.includes(codFamNum);
-        });
-    });
+    // Mesma função de cruzamento usada em todas as telas
+    const familiasHabilitadas = AnalisadorCnpj.analisarRelacionamentos(cnaesUnicos, familyData).familiasHabilitadas;
 
     // 4. Montar o Objeto de Resultado no formato que seu Modal existente espera
     const resultadoMock = {
@@ -4634,9 +6418,20 @@ window.rodarMotorReverso = (cnaeCodigo, cnaeDescricao) => {
     if (btn) btn.disabled = true;
     container.innerHTML = `<p class="text-[11px] text-slate-500 dark:text-slate-400 text-center py-2 animate-pulse">Varrendo o catálogo de famílias...</p>`;
 
-    setTimeout(() => {
-        // Chama a inteligência lá do motor_cnae.js passando as variáveis que estão na memória
-        const sugestoes = calcularFamiliasParaCnae(cnaeCodigo, cnaeDescricao, familyData, relacionadosDict);
+    setTimeout(async () => {
+        // Motor novo (cnae_busca.js); se o subclasses.json não carregar, usa o motor_cnae.js como antes
+        let sugestoes = null;
+        try {
+            const carga = await carregarSubclasses();
+            if (carga.ok) {
+                sugestoes = sugerirFamiliasParaCnae(soDigitosCnae(cnaeCodigo), familyData, { limite: 10 })
+                    .map(r => ({ familia: familyData.find(f => String(f['Família']) === r.cod), score: null, origens: r.origens }))
+                    .filter(s => s.familia);
+            }
+        } catch (err) {
+            console.error('Falha no motor novo de sugestão de famílias:', err);
+        }
+        if (!sugestoes) sugestoes = calcularFamiliasParaCnae(cnaeCodigo, cnaeDescricao, familyData, relacionadosDict);
 
         // Desenha a tela
         if (sugestoes.length === 0) {
@@ -4646,8 +6441,9 @@ window.rodarMotorReverso = (cnaeCodigo, cnaeDescricao) => {
                 <div class="flex items-center justify-between gap-2 text-[11px] bg-emerald-50 dark:bg-emerald-900/10 p-2 rounded border border-emerald-200 dark:border-emerald-800/50 animate-fade-in">
                     <div class="flex-1 min-w-0">
                         <span class="text-indigo-600 dark:text-indigo-400 font-bold font-mono">${s.familia.Família}</span>
-                        <span class="text-slate-400 dark:text-slate-500 mx-1">(score ${s.score})</span>
+                        ${s.origens ? '' : `<span class="text-slate-400 dark:text-slate-500 mx-1">(score ${s.score})</span>`}
                         <span class="text-slate-700 dark:text-slate-300">${s.familia.Descrição}</span>
+                        ${s.origens ? `<div class="mt-1 flex flex-wrap gap-1">${chipsOrigemFamiliaSugerida(s.origens)}</div>` : ''}
                     </div>
                     <button type="button" onclick="vincularFamiliaAoCnaeIbge('${s.familia.Família}', '${cnaeCodigo}', '${cnaeDescricao.replace(/'/g, "\\'")}'); this.parentElement.remove();"
                         class="shrink-0 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold uppercase rounded transition-colors shadow-sm">

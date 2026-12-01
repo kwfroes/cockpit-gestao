@@ -559,7 +559,7 @@
           <button
             id="weatherTrigger"
             onclick="toggleWeatherModal()"
-            class="sky-trigger text-xs md:text-sm text-right min-w-[140px] sm:min-w-[250px] px-3 py-1.5 rounded-lg flex flex-col items-end group"
+            class="sky-trigger text-xs md:text-sm text-right min-w-[140px] sm:min-w-[250px] min-h-[40px] justify-center px-3 py-1.5 rounded-lg flex flex-col items-end group"
             title="Clique para ver detalhes"
           >
             <span id="skyScene" class="sky-scene" aria-hidden="true">
@@ -928,6 +928,8 @@
           Conversor CSV
         </a>
 
+        <a href="#pdf" data-title="Central PDF" class="hidden py-4 px-6 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-black transition flex items-center gap-3 text-gray-600 dark:text-gray-400 group">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg><span>Central PDF</span></a>
         <a href="#apresentacoes" data-title="Apresentações"
             class="py-4 px-6 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-black transition flex items-center gap-3 text-gray-600 dark:text-gray-400 group">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1542,5 +1544,6 @@
     <script src="assets/auth.js"></script>
     <script src="main.js"></script>
     <script src="assets/chatbot.js"></script>
-  </body>
+  <script src="assets/dialogs.js"></script>
+</body>
 </html>

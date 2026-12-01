@@ -381,7 +381,7 @@
   },
   {
     "CNAE": "0162-8/01",
-    "DESCRIÇÃO": "Serviço de inseminação artificial em animais",
+    "DESCRIÇÃO": "Serviço de inseminação artificial de animais",
     "SECAO": "A"
   },
   {
@@ -1035,8 +1035,13 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "1091-1/00",
-    "DESCRIÇÃO": "Fabricação de produtos de panificação",
+    "CNAE": "1091-1/01",
+    "DESCRIÇÃO": "Fabricação de produtos de panificação industrial",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "1091-1/02",
+    "DESCRIÇÃO": "Fabricação de produtos de padaria e confeitaria com predominância de produção própria",
     "SECAO": "C"
   },
   {
@@ -1152,6 +1157,11 @@
   {
     "CNAE": "1122-4/03",
     "DESCRIÇÃO": "Fabricação de refrescos, xaropes e pós para refrescos, exceto refrescos de frutas",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "1122-4/04",
+    "DESCRIÇÃO": "Fabricação de bebidas isotônicas",
     "SECAO": "C"
   },
   {
@@ -1276,7 +1286,7 @@
   },
   {
     "CNAE": "1412-6/01",
-    "DESCRIÇÃO": "Confecção de peças do vestuário, exceto roupas íntimas e as confeccionadas sob medida",
+    "DESCRIÇÃO": "Confecção de peças de vestuário, exceto roupas íntimas e as confeccionadas sob medida",
     "SECAO": "C"
   },
   {
@@ -1365,18 +1375,18 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "1610-2/01",
-    "DESCRIÇÃO": "Serrarias com desdobramento de madeira",
-    "SECAO": "C"
-  },
-  {
-    "CNAE": "1610-2/02",
-    "DESCRIÇÃO": "Serrarias sem desdobramento de madeira",
-    "SECAO": "C"
-  },
-  {
     "CNAE": "1610-2/03",
     "DESCRIÇÃO": "Serrarias com desdobramento de madeira em bruto",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "1610-2/04",
+    "DESCRIÇÃO": "Serrarias sem desdobramento de madeira em bruto - resserragem",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "1610-2/05",
+    "DESCRIÇÃO": "Serviço de tratamento de madeira realizado sob contrato",
     "SECAO": "C"
   },
   {
@@ -1505,8 +1515,13 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "1822-9/00",
-    "DESCRIÇÃO": "Serviços de acabamentos gráficos",
+    "CNAE": "1822-9/01",
+    "DESCRIÇÃO": "Serviços de encadernação e plastificação",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "1822-9/99",
+    "DESCRIÇÃO": "Serviços de acabamentos gráficos, exceto encadernação e plastificação",
     "SECAO": "C"
   },
   {
@@ -1570,8 +1585,13 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "2013-4/00",
-    "DESCRIÇÃO": "Fabricação de adubos e fertilizantes",
+    "CNAE": "2013-4/01",
+    "DESCRIÇÃO": "Fabricação de adubos e fertilizantes organominerais",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "2013-4/02",
+    "DESCRIÇÃO": "Fabricação de adubos e fertilizantes, exceto organominerais",
     "SECAO": "C"
   },
   {
@@ -1981,7 +2001,7 @@
   },
   {
     "CNAE": "2449-1/03",
-    "DESCRIÇÃO": "Produção de soldas e ânodos para galvanoplastia",
+    "DESCRIÇÃO": "Fabricação de ânodos para galvanoplastia",
     "SECAO": "C"
   },
   {
@@ -2045,8 +2065,13 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "2539-0/00",
-    "DESCRIÇÃO": "Serviços de usinagem, solda, tratamento e revestimento em metais",
+    "CNAE": "2539-0/01",
+    "DESCRIÇÃO": "Serviços de usinagem, tornearia e solda",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "2539-0/02",
+    "DESCRIÇÃO": "Serviços de tratamento e revestimento em metais",
     "SECAO": "C"
   },
   {
@@ -2071,7 +2096,7 @@
   },
   {
     "CNAE": "2550-1/02",
-    "DESCRIÇÃO": "Fabricação de armas de fogo e munições",
+    "DESCRIÇÃO": "Fabricação de armas de fogo, outras armas e munições",
     "SECAO": "C"
   },
   {
@@ -2535,8 +2560,13 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "3091-1/00",
-    "DESCRIÇÃO": "Fabricação de motocicletas, peças e acessórios",
+    "CNAE": "3091-1/01",
+    "DESCRIÇÃO": "Fabricação de motocicletas",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "3091-1/02",
+    "DESCRIÇÃO": "Fabricação de peças e acessórios para motocicletas",
     "SECAO": "C"
   },
   {
@@ -2655,8 +2685,8 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "3250-7/08",
-    "DESCRIÇÃO": "Fabricação de artefatos de tecido não tecido para uso odonto-médico-hospitalar",
+    "CNAE": "3250-7/09",
+    "DESCRIÇÃO": "Serviço de laboratório óptico",
     "SECAO": "C"
   },
   {
@@ -2697,6 +2727,11 @@
   {
     "CNAE": "3299-0/05",
     "DESCRIÇÃO": "Fabricação de aviamentos para costura",
+    "SECAO": "C"
+  },
+  {
+    "CNAE": "3299-0/06",
+    "DESCRIÇÃO": "Fabricação de velas, inclusive decorativas",
     "SECAO": "C"
   },
   {
@@ -2900,8 +2935,13 @@
     "SECAO": "C"
   },
   {
-    "CNAE": "3511-5/00",
+    "CNAE": "3511-5/01",
     "DESCRIÇÃO": "Geração de energia elétrica",
+    "SECAO": "D"
+  },
+  {
+    "CNAE": "3511-5/02",
+    "DESCRIÇÃO": "Atividades de coordenação e controle da operação da geração e transmissão de energia elétrica",
     "SECAO": "D"
   },
   {
@@ -3156,7 +3196,7 @@
   },
   {
     "CNAE": "4329-1/03",
-    "DESCRIÇÃO": "Instalação, manutenção e reparação de elevadores, escadas e esteiras rolantes, exceto de fabricação própria",
+    "DESCRIÇÃO": "Instalação, manutenção e reparação de elevadores, escadas e esteiras rolantes",
     "SECAO": "F"
   },
   {
@@ -3315,6 +3355,11 @@
     "SECAO": "G"
   },
   {
+    "CNAE": "4520-0/08",
+    "DESCRIÇÃO": "Serviços de capotaria",
+    "SECAO": "G"
+  },
+  {
     "CNAE": "4530-7/01",
     "DESCRIÇÃO": "Comércio por atacado de peças e acessórios novos para veículos automotores",
     "SECAO": "G"
@@ -3365,8 +3410,13 @@
     "SECAO": "G"
   },
   {
-    "CNAE": "4541-2/05",
-    "DESCRIÇÃO": "Comércio a varejo de peças e acessórios para motocicletas e motonetas",
+    "CNAE": "4541-2/06",
+    "DESCRIÇÃO": "Comércio a varejo de peças e acessórios novos para motocicletas e motonetas",
+    "SECAO": "G"
+  },
+  {
+    "CNAE": "4541-2/07",
+    "DESCRIÇÃO": "Comércio a varejo de peças e acessórios usados para motocicletas e motonetas",
     "SECAO": "G"
   },
   {
@@ -3995,23 +4045,18 @@
     "SECAO": "G"
   },
   {
-    "CNAE": "4713-0/01",
-    "DESCRIÇÃO": "Lojas de departamentos ou magazines",
-    "SECAO": "G"
-  },
-  {
     "CNAE": "4713-0/02",
     "DESCRIÇÃO": "Lojas de variedades, exceto lojas de departamentos ou magazines",
     "SECAO": "G"
   },
   {
-    "CNAE": "4713-0/03",
-    "DESCRIÇÃO": "Lojas duty free de aeroportos internacionais",
+    "CNAE": "4713-0/04",
+    "DESCRIÇÃO": "Lojas de departamentos ou magazines, exceto lojas francas (duty free)",
     "SECAO": "G"
   },
   {
-    "CNAE": "4721-1/01",
-    "DESCRIÇÃO": "Padaria e confeitaria com predominância de produção própria",
+    "CNAE": "4713-0/05",
+    "DESCRIÇÃO": "Lojas francas (duty free) de aeroportos, portos e em fronteiras terrestres",
     "SECAO": "G"
   },
   {
@@ -4052,6 +4097,11 @@
   {
     "CNAE": "4729-6/01",
     "DESCRIÇÃO": "Tabacaria",
+    "SECAO": "G"
+  },
+  {
+    "CNAE": "4729-6/02",
+    "DESCRIÇÃO": "Comércio varejista de mercadorias em lojas de conveniência",
     "SECAO": "G"
   },
   {
@@ -4107,6 +4157,11 @@
   {
     "CNAE": "4744-0/05",
     "DESCRIÇÃO": "Comércio varejista de materiais de construção não especificados anteriormente",
+    "SECAO": "G"
+  },
+  {
+    "CNAE": "4744-0/06",
+    "DESCRIÇÃO": "Comércio varejista de pedras para revestimento",
     "SECAO": "G"
   },
   {
@@ -4181,7 +4236,7 @@
   },
   {
     "CNAE": "4759-8/99",
-    "DESCRIÇÃO": "Comércio varejista de outros artigos de uso doméstico não especificados anteriormente",
+    "DESCRIÇÃO": "Comércio varejista de outros artigos de uso pessoal e doméstico não especificados anteriormente",
     "SECAO": "G"
   },
   {
@@ -4520,13 +4575,18 @@
     "SECAO": "H"
   },
   {
+    "CNAE": "5030-1/03",
+    "DESCRIÇÃO": "Serviço de rebocadores e empurradores",
+    "SECAO": "H"
+  },
+  {
     "CNAE": "5091-2/01",
     "DESCRIÇÃO": "Transporte por navegação de travessia, municipal",
     "SECAO": "H"
   },
   {
     "CNAE": "5091-2/02",
-    "DESCRIÇÃO": "Transporte por navegação de travessia, intermunicipal",
+    "DESCRIÇÃO": "Transporte por navegação de travessia intermunicipal, interestadual e internacional",
     "SECAO": "H"
   },
   {
@@ -4616,12 +4676,17 @@
   },
   {
     "CNAE": "5231-1/01",
-    "DESCRIÇÃO": "Administração da infra-estrutura portuária",
+    "DESCRIÇÃO": "Administração da infraestrutura portuária",
     "SECAO": "H"
   },
   {
     "CNAE": "5231-1/02",
-    "DESCRIÇÃO": "Operações de terminais",
+    "DESCRIÇÃO": "Atividades do operador portuário",
+    "SECAO": "H"
+  },
+  {
+    "CNAE": "5231-1/03",
+    "DESCRIÇÃO": "Gestão de terminais aquaviários",
     "SECAO": "H"
   },
   {
@@ -4630,7 +4695,12 @@
     "SECAO": "H"
   },
   {
-    "CNAE": "5239-7/00",
+    "CNAE": "5239-7/01",
+    "DESCRIÇÃO": "Serviços de praticagem",
+    "SECAO": "H"
+  },
+  {
+    "CNAE": "5239-7/99",
     "DESCRIÇÃO": "Atividades auxiliares dos transportes aquaviários não especificadas anteriormente",
     "SECAO": "H"
   },
@@ -4676,7 +4746,7 @@
   },
   {
     "CNAE": "5310-5/02",
-    "DESCRIÇÃO": "Atividades de franqueadas e permissionárias do Correio Nacional",
+    "DESCRIÇÃO": "Atividades de franqueadas do Correio Nacional",
     "SECAO": "H"
   },
   {
@@ -4730,13 +4800,18 @@
     "SECAO": "I"
   },
   {
-    "CNAE": "5611-2/02",
-    "DESCRIÇÃO": "Bares e outros estabelecimentos especializados em servir bebidas",
+    "CNAE": "5611-2/03",
+    "DESCRIÇÃO": "Lanchonetes, casas de chá, de sucos e similares",
     "SECAO": "I"
   },
   {
-    "CNAE": "5611-2/03",
-    "DESCRIÇÃO": "Lanchonetes, casas de chá, de sucos e similares",
+    "CNAE": "5611-2/04",
+    "DESCRIÇÃO": "Bares e outros estabelecimentos especializados em servir bebidas, sem entretenimento",
+    "SECAO": "I"
+  },
+  {
+    "CNAE": "5611-2/05",
+    "DESCRIÇÃO": "Bares e outros estabelecimentos especializados em servir bebidas, com entretenimento",
     "SECAO": "I"
   },
   {
@@ -4770,8 +4845,13 @@
     "SECAO": "J"
   },
   {
-    "CNAE": "5812-3/00",
-    "DESCRIÇÃO": "Edição de jornais",
+    "CNAE": "5812-3/01",
+    "DESCRIÇÃO": "Edição de jornais diários",
+    "SECAO": "J"
+  },
+  {
+    "CNAE": "5812-3/02",
+    "DESCRIÇÃO": "Edição de jornais não diários",
     "SECAO": "J"
   },
   {
@@ -4781,7 +4861,7 @@
   },
   {
     "CNAE": "5819-1/00",
-    "DESCRIÇÃO": "Edição de cadastros, listas e outros produtos gráficos",
+    "DESCRIÇÃO": "Edição de cadastros, listas e de outros produtos gráficos",
     "SECAO": "J"
   },
   {
@@ -4790,8 +4870,13 @@
     "SECAO": "J"
   },
   {
-    "CNAE": "5822-1/00",
-    "DESCRIÇÃO": "Edição integrada à impressão de jornais",
+    "CNAE": "5822-1/01",
+    "DESCRIÇÃO": "Edição integrada à impressão de jornais diários",
+    "SECAO": "J"
+  },
+  {
+    "CNAE": "5822-1/02",
+    "DESCRIÇÃO": "Edição integrada à impressão de jornais não diários",
     "SECAO": "J"
   },
   {
@@ -4801,7 +4886,7 @@
   },
   {
     "CNAE": "5829-8/00",
-    "DESCRIÇÃO": "Edição integrada à impressão de cadastros, listas e outros produtos gráficos",
+    "DESCRIÇÃO": "Edição integrada à impressão de cadastros, listas e de outros produtos gráficos",
     "SECAO": "J"
   },
   {
@@ -4876,7 +4961,7 @@
   },
   {
     "CNAE": "6110-8/02",
-    "DESCRIÇÃO": "Serviços de redes de transporte de telecomunicações - SRTT",
+    "DESCRIÇÃO": "Serviços de redes de transportes de telecomunicações - SRTT",
     "SECAO": "J"
   },
   {
@@ -4940,8 +5025,13 @@
     "SECAO": "J"
   },
   {
-    "CNAE": "6201-5/00",
+    "CNAE": "6201-5/01",
     "DESCRIÇÃO": "Desenvolvimento de programas de computador sob encomenda",
+    "SECAO": "J"
+  },
+  {
+    "CNAE": "6201-5/02",
+    "DESCRIÇÃO": "Web design",
     "SECAO": "J"
   },
   {
@@ -5076,7 +5166,7 @@
   },
   {
     "CNAE": "6438-7/99",
-    "DESCRIÇÃO": "Outras instituições de intermediação não-monetária não especificadas anteriormente",
+    "DESCRIÇÃO": "Outras instituições de intermediação não monetária",
     "SECAO": "K"
   },
   {
@@ -5166,7 +5256,7 @@
   },
   {
     "CNAE": "6511-1/01",
-    "DESCRIÇÃO": "Seguros de vida",
+    "DESCRIÇÃO": "Sociedade seguradora de seguros vida",
     "SECAO": "K"
   },
   {
@@ -5176,12 +5266,12 @@
   },
   {
     "CNAE": "6512-0/00",
-    "DESCRIÇÃO": "Seguros não-vida",
+    "DESCRIÇÃO": "Sociedade seguradora de seguros não vida",
     "SECAO": "K"
   },
   {
     "CNAE": "6520-1/00",
-    "DESCRIÇÃO": "Seguros-saúde",
+    "DESCRIÇÃO": "Sociedade seguradora de seguros saúde",
     "SECAO": "K"
   },
   {
@@ -5320,6 +5410,11 @@
     "SECAO": "L"
   },
   {
+    "CNAE": "6810-2/03",
+    "DESCRIÇÃO": "Loteamento de imóveis próprios",
+    "SECAO": "L"
+  },
+  {
     "CNAE": "6821-8/01",
     "DESCRIÇÃO": "Corretagem na compra e venda e avaliação de imóveis",
     "SECAO": "L"
@@ -5431,7 +5526,7 @@
   },
   {
     "CNAE": "7319-0/01",
-    "DESCRIÇÃO": "Criação de estandes para feiras e exposições",
+    "DESCRIÇÃO": "Criação estandes para feiras e exposições",
     "SECAO": "M"
   },
   {
@@ -5460,18 +5555,18 @@
     "SECAO": "M"
   },
   {
-    "CNAE": "7410-2/01",
-    "DESCRIÇÃO": "Design",
-    "SECAO": "M"
-  },
-  {
     "CNAE": "7410-2/02",
-    "DESCRIÇÃO": "Decoração de interiores",
+    "DESCRIÇÃO": "Design de interiores",
     "SECAO": "M"
   },
   {
     "CNAE": "7410-2/03",
     "DESCRIÇÃO": "Design de produto",
+    "SECAO": "M"
+  },
+  {
+    "CNAE": "7410-2/99",
+    "DESCRIÇÃO": "Atividades de design não especificadas anteriormente",
     "SECAO": "M"
   },
   {
@@ -5606,7 +5701,7 @@
   },
   {
     "CNAE": "7733-1/00",
-    "DESCRIÇÃO": "Aluguel de máquinas e equipamentos para escritório",
+    "DESCRIÇÃO": "Aluguel de máquinas e equipamentos para escritórios",
     "SECAO": "N"
   },
   {
@@ -5680,8 +5775,13 @@
     "SECAO": "N"
   },
   {
-    "CNAE": "8020-0/00",
-    "DESCRIÇÃO": "Atividades de monitoramento de sistemas de segurança",
+    "CNAE": "8020-0/01",
+    "DESCRIÇÃO": "Atividades de monitoramento de sistemas de segurança eletrônico",
+    "SECAO": "N"
+  },
+  {
+    "CNAE": "8020-0/02",
+    "DESCRIÇÃO": "Outras atividades de serviços de segurança",
     "SECAO": "N"
   },
   {
@@ -5751,7 +5851,7 @@
   },
   {
     "CNAE": "8291-1/00",
-    "DESCRIÇÃO": "Atividades de cobrança e informações cadastrais",
+    "DESCRIÇÃO": "Atividades de cobranças e informações cadastrais",
     "SECAO": "N"
   },
   {
@@ -5851,7 +5951,7 @@
   },
   {
     "CNAE": "8512-1/00",
-    "DESCRIÇÃO": "Educação infantil - pré-escola",
+    "DESCRIÇÃO": "Educação infantil - préescola",
     "SECAO": "P"
   },
   {
@@ -6081,7 +6181,7 @@
   },
   {
     "CNAE": "8640-2/13",
-    "DESCRIÇÃO": "Serviços de litotripsia",
+    "DESCRIÇÃO": "Serviços de litotripcia",
     "SECAO": "Q"
   },
   {
@@ -6146,12 +6246,17 @@
   },
   {
     "CNAE": "8690-9/02",
-    "DESCRIÇÃO": "Atividades de bancos de leite humano",
+    "DESCRIÇÃO": "Atividades de banco de leite humano",
     "SECAO": "Q"
   },
   {
     "CNAE": "8690-9/03",
     "DESCRIÇÃO": "Atividades de acupuntura",
+    "SECAO": "Q"
+  },
+  {
+    "CNAE": "8690-9/04",
+    "DESCRIÇÃO": "Atividades de podologia",
     "SECAO": "Q"
   },
   {
@@ -6186,7 +6291,7 @@
   },
   {
     "CNAE": "8712-3/00",
-    "DESCRIÇÃO": "Atividades de fornecimento de infra-estrutura de apoio e assistência a paciente no domicílio",
+    "DESCRIÇÃO": "Atividades de fornecimento de infraestrutura de apoio e assistência a paciente no domicílio",
     "SECAO": "Q"
   },
   {
@@ -6196,7 +6301,7 @@
   },
   {
     "CNAE": "8720-4/99",
-    "DESCRIÇÃO": "Atividades de assistência psicossocial e à saúde a portadores de distúrbios psíquicos, deficiência mental e dependência química não especificadas anteriormente",
+    "DESCRIÇÃO": "Atividades de assistência psicossocial e à saúde a portadores de distúrbios psíquicos, deficiência mental e dependência química e grupos similares não especificadas anteriormente",
     "SECAO": "Q"
   },
   {
@@ -6251,7 +6356,7 @@
   },
   {
     "CNAE": "9001-9/99",
-    "DESCRIÇÃO": "Artes cênicas, espetáculos e atividades complementares não especificados anteriormente",
+    "DESCRIÇÃO": "Artes cênicas, espetáculos e atividades complementares não especificadas anteriormente",
     "SECAO": "R"
   },
   {
@@ -6365,8 +6470,13 @@
     "SECAO": "S"
   },
   {
-    "CNAE": "9412-0/00",
-    "DESCRIÇÃO": "Atividades de organizações associativas profissionais",
+    "CNAE": "9412-0/01",
+    "DESCRIÇÃO": "Atividades de fiscalização profissional",
+    "SECAO": "S"
+  },
+  {
+    "CNAE": "9412-0/99",
+    "DESCRIÇÃO": "Outras atividades associativas profissionais",
     "SECAO": "S"
   },
   {
@@ -6381,7 +6491,7 @@
   },
   {
     "CNAE": "9491-0/00",
-    "DESCRIÇÃO": "Atividades de organizações religiosas",
+    "DESCRIÇÃO": "Atividades de organizações religiosas ou filosóficas",
     "SECAO": "S"
   },
   {
@@ -6416,7 +6526,7 @@
   },
   {
     "CNAE": "9529-1/01",
-    "DESCRIÇÃO": "Reparação de calçados, bolsas e artigos de viagem",
+    "DESCRIÇÃO": "Reparação de calçados, de bolsas e artigos de viagem",
     "SECAO": "S"
   },
   {
@@ -6466,12 +6576,12 @@
   },
   {
     "CNAE": "9602-5/01",
-    "DESCRIÇÃO": "Cabeleireiros",
+    "DESCRIÇÃO": "Cabeleireiros, manicure e pedicure",
     "SECAO": "S"
   },
   {
     "CNAE": "9602-5/02",
-    "DESCRIÇÃO": "Outras atividades de tratamento de beleza",
+    "DESCRIÇÃO": "Atividades de estética e outros serviços de cuidados com a beleza",
     "SECAO": "S"
   },
   {
@@ -6505,23 +6615,33 @@
     "SECAO": "S"
   },
   {
-    "CNAE": "9609-2/01",
-    "DESCRIÇÃO": "Clínicas de estética e similares",
-    "SECAO": "S"
-  },
-  {
     "CNAE": "9609-2/02",
     "DESCRIÇÃO": "Agências matrimoniais",
     "SECAO": "S"
   },
   {
-    "CNAE": "9609-2/03",
-    "DESCRIÇÃO": "Alojamento, higiene e embelezamento de animais",
+    "CNAE": "9609-2/04",
+    "DESCRIÇÃO": "Exploração de máquinas de serviços pessoais acionadas por moeda",
     "SECAO": "S"
   },
   {
-    "CNAE": "9609-2/04",
-    "DESCRIÇÃO": "Exploração de máquinas de serviços pessoais acionadas por moeda",
+    "CNAE": "9609-2/05",
+    "DESCRIÇÃO": "Atividades de sauna e banhos",
+    "SECAO": "S"
+  },
+  {
+    "CNAE": "9609-2/06",
+    "DESCRIÇÃO": "Serviços de tatuagem e colocação de piercing",
+    "SECAO": "S"
+  },
+  {
+    "CNAE": "9609-2/07",
+    "DESCRIÇÃO": "Alojamento de animais domésticos",
+    "SECAO": "S"
+  },
+  {
+    "CNAE": "9609-2/08",
+    "DESCRIÇÃO": "Higiene e embelezamento de animais domésticos",
     "SECAO": "S"
   },
   {

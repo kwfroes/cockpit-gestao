@@ -43,7 +43,7 @@ function initThemeSync() {
   document.documentElement.classList.toggle("dark", savedTheme === "dark");
 
   window.addEventListener("message", (e) => {
-    if (e.data && e.data.type === "THEME_CHANGE") {
+    if (e.origin===location.origin && e.source===parent && e.data && e.data.type === "THEME_CHANGE") {
       const isDark = e.data.theme === "dark";
       if (window.tailwind) window.tailwind.config.darkMode = 'class';
       document.documentElement.classList.toggle("dark", isDark);
@@ -287,7 +287,7 @@ function setupEvents() {
         if (chatMode === "direct") {
           await compartilharArquivoComUsuario(arquivoAnexado.id, targetUserId);
         } else if (escopoTipo === "geral") {
-          await supabaseClient.from("storage_arquivos").update({ is_public: true }).eq("id", arquivoAnexado.id);
+          const {error}=await supabaseClient.from("storage_arquivos").update({ is_public: true }).eq("id", arquivoAnexado.id);if(error)throw error;
         } else {
           await compartilharComEscopo(arquivoAnexado.id, escopoValor);
         }
@@ -351,6 +351,7 @@ async function toggleAnexoPicker() {
     .from("storage_arquivos")
     .select("id, nome, tamanho_bytes, storage_key, mime_type")
     .eq("user_id", currentUser.id)
+    .not("categoria", "in", "(pdf_assinatura,pdf_rubrica)")
     .is("excluido_em", null)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -396,7 +397,7 @@ async function compartilharArquivoComUsuario(arquivoId, userId) {
     .maybeSingle();
 
   if (!existente) {
-    await supabaseClient.from("storage_compartilhamentos").insert([{ arquivo_id: arquivoId, compartilhado_com: userId }]);
+    const {error}=await supabaseClient.from("storage_compartilhamentos").insert([{ arquivo_id: arquivoId, compartilhado_com: userId }]);if(error)throw error;
   }
 }
 
@@ -460,23 +461,7 @@ async function enviarArquivoNovoNoChat(file) {
   lista.innerHTML = `<p class="text-xs text-blue-500 italic px-2 py-2">Enviando "${escapeHtml(file.name)}"...</p>`;
 
   try {
-    await garantirPastaChat();
-
-    const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
-    const storageKey = `users/${currentUser.id}/${Date.now()}_${safeName}`;
-    await uploadToWorker(file, storageKey, () => {});
-
-    const { data: novoArquivo, error } = await supabaseClient.from("storage_arquivos").insert([{
-      user_id: currentUser.id,
-      autor_nome: getDisplayName(currentProfile),
-      nome: file.name,
-      storage_key: storageKey,
-      tamanho_bytes: file.size,
-      mime_type: file.type || "application/octet-stream",
-      caminho: "/Chat/"
-    }]).select().single();
-
-    if (error) throw error;
+    const novoArquivo = await CockpitStorage.upload(file,{nome:file.name,caminho:'/Chat/',categoria:'arquivo',appOrigem:'CHATSTORAGE'});
 
     selecionarAnexoObjeto(novoArquivo);
     await loadUserProfile();
@@ -505,7 +490,7 @@ async function copiarParaMeuDrive(storageKeyOrigem, nomeOriginal, mimeType) {
     if (!token) return showToast("Sessão expirada. Faça login novamente.");
 
     const safeName = nomeOriginal.replace(/[^a-zA-Z0-9.-]/g, "_");
-    const novaKey = `users/${currentUser.id}/${Date.now()}_${safeName}`;
+    const novaKey = `users/${currentUser.id}/${crypto.randomUUID()}_${safeName}`;
 
     const res = await fetch(`${WORKER_URL}/${novaKey}`, {
       method: "POST",
@@ -515,16 +500,10 @@ async function copiarParaMeuDrive(storageKeyOrigem, nomeOriginal, mimeType) {
     const resultado = await res.json();
     if (!res.ok) throw new Error(resultado.error || "Falha ao copiar");
 
-    await supabaseClient.from("storage_arquivos").insert([{
-      user_id: currentUser.id,
-      autor_nome: getDisplayName(currentProfile),
-      nome: nomeOriginal,
-      storage_key: novaKey,
-      tamanho_bytes: resultado.tamanho,
-      mime_type: mimeType || "application/octet-stream",
-      caminho: "/"
+    const {error}=await supabaseClient.from("storage_arquivos").insert([{
+      user_id:currentUser.id,autor_nome:getDisplayName(currentProfile),nome:nomeOriginal,storage_key:novaKey,tamanho_bytes:resultado.tamanho,mime_type:mimeType||'application/octet-stream',caminho:'/',categoria:'arquivo',app_origem:'CHATSTORAGE'
     }]);
-
+    if(error){const check=await supabaseClient.from('storage_arquivos').select('id').eq('storage_key',novaKey).maybeSingle();if(!check.error&&!check.data)await CockpitStorage.request(novaKey,{method:'DELETE'});throw error;}
     showToast(`"${nomeOriginal}" copiado para o seu Drive.`);
     await loadUserProfile();
     if (activeTab === "shared") await loadSharedContent(); else await loadStorageContent();
@@ -565,7 +544,7 @@ async function atualizarNotificacoes() {
 
   const total = (naoLidas || 0) + (novosCompartilhamentos || 0) + (cotaBaixa ? 1 : 0);
 
-  window.parent.postMessage({ type: "UPDATE_NOTIFICATIONS", appName: "drive", count: total }, "*");
+  window.parent.postMessage({ type: "UPDATE_NOTIFICATIONS", appName: "drive", count: total }, location.origin);
 }
 
 function marcarMensagensComoVistas() {
@@ -590,6 +569,7 @@ async function loadStorageContent() {
     .from("storage_pastas")
     .select("*")
     .eq("caminho_pai", currentPath)
+    .eq("user_id",currentUser.id)
     .is("excluido_em", null)
     .order("nome", { ascending: true });
 
@@ -657,7 +637,7 @@ function renderBreadcrumbs() {
   partes.forEach(parte => {
     pathAcumulado += parte + "/";
     const dest = pathAcumulado;
-    html += ` <span class="text-slate-400">/</span> <button onclick="navigateTo('${dest}')" class="hover:text-blue-500 font-medium">${parte}</button>`;
+    html += ` <span class="text-slate-400">/</span> <button onclick="navigateTo('${inlineArg(dest)}')" class="hover:text-blue-500 font-medium">${escapeHtml(parte)}</button>`;
   });
 
   container.innerHTML = html;
@@ -699,15 +679,15 @@ function renderContent() {
       ? `<button onclick="restaurarPasta('${pasta.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-600" title="Restaurar">
            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H9M3 10l4-4M3 10l4 4"/></svg>
          </button>
-         <button onclick="excluirPastaDefinitivo('${pasta.id}', '${pasta.nome}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Excluir definitivamente">
+         <button onclick="excluirPastaDefinitivo('${pasta.id}', '${inlineArg(pasta.nome)}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Excluir definitivamente">
            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
          </button>`
-      : (isOwner ? `<button onclick="deleteFolder('${pasta.id}', '${escapeHtml(pasta.nome).replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Mover para a lixeira">
+      : (isOwner ? `<button onclick="deleteFolder('${pasta.id}', '${inlineArg(pasta.nome)}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Mover para a lixeira">
            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
          </button>` : '');
 
     return `
-      <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition ${ehLixeira ? '' : 'cursor-pointer'}" ${ehLixeira ? '' : `onclick="navigateTo('${targetPath}')"`}>
+      <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition ${ehLixeira ? '' : 'cursor-pointer'}" ${ehLixeira ? '' : `onclick="navigateTo('${inlineArg(targetPath)}')"`}>
         <td class="py-3 px-4 flex items-center gap-3 font-semibold text-slate-700 dark:text-slate-200">
           <span class="text-xl">📁</span>
           <span>${nomeSeguro}</span>
@@ -726,36 +706,38 @@ function renderContent() {
     const dataRef = ehLixeira ? file.excluido_em : file.created_at;
     const date = new Date(dataRef).toLocaleDateString('pt-BR');
     const nomeSeguro = escapeHtml(file.nome);
-    const nomeJs = file.nome.replace(/'/g, "\\'");
+    const privado = CockpitStorage.privateCategory(file.categoria);
+    const nomeJs = inlineArg(file.nome);
 
     const acoes = ehLixeira
       ? `<button onclick="restaurarArquivo('${file.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-600" title="Restaurar">
            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H9M3 10l4-4M3 10l4 4"/></svg>
          </button>
-         <button onclick="excluirArquivoDefinitivo('${file.id}', '${file.storage_key}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Excluir definitivamente">
+         <button onclick="excluirArquivoDefinitivo('${file.id}', '${inlineArg(file.storage_key)}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Excluir definitivamente">
            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
          </button>`
-      : `<button onclick="previewFile('${file.storage_key}', '${nomeJs}', '${file.mime_type || ''}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Visualizar">
+      : `<button onclick="previewFile('${inlineArg(file.storage_key)}', '${nomeJs}', '${inlineArg(file.mime_type || '')}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Visualizar">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             </button>
-            <button onclick="downloadFile('${file.storage_key}', '${nomeJs}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-blue-600 dark:text-blue-400" title="Baixar">
+            <button onclick="downloadFile('${inlineArg(file.storage_key)}', '${nomeJs}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-blue-600 dark:text-blue-400" title="Baixar">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             </button>
+            ${file.mime_type==='application/pdf' ? `<button onclick="openInPDF('${file.id}')" class="p-1.5 text-blue-600" title="Abrir na Central PDF">PDF ↗</button>`:''}
             ${isOwner ? `
-                <button onclick="openShareModal('${file.id}', '${nomeJs}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Compartilhar">
+                ${privado ? "" : `<button onclick="openShareModal('${file.id}', '${nomeJs}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Compartilhar">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                </button>
-                <button onclick="deleteFile('${file.id}', '${file.storage_key}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Mover para a lixeira">
+                </button>`}
+                <button onclick="deleteFile('${file.id}', '${inlineArg(file.storage_key)}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-500" title="Mover para a lixeira">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
             ` : `
-                <button onclick="copiarParaMeuDrive('${file.storage_key}', '${nomeJs}', '${file.mime_type || ''}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-600" title="Copiar para o meu Drive (fica independente se o dono apagar)">
+                <button onclick="copiarParaMeuDrive('${inlineArg(file.storage_key)}', '${nomeJs}', '${inlineArg(file.mime_type || '')}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-emerald-600" title="Copiar para o meu Drive (fica independente se o dono apagar)">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                 </button>
             `}`;
 
     return `
-      <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition" ${ehLixeira ? '' : `ondblclick="previewFile('${file.storage_key}', '${nomeJs}', '${file.mime_type || ''}')"`}>
+      <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition" ${ehLixeira ? '' : `ondblclick="previewFile('${inlineArg(file.storage_key)}', '${nomeJs}', '${inlineArg(file.mime_type || '')}')"`}>
         <td class="py-3 px-4 flex items-center gap-3">
           <span class="text-xl">📄</span>
           <span class="font-medium truncate max-w-xs md:max-w-md">${nomeSeguro}</span>
@@ -782,7 +764,7 @@ async function handleFilesUpload(filesList) {
 
   for (const file of files) {
     const used = currentProfile?.storage_used_bytes || 0;
-    const quota = currentProfile?.storage_quota_bytes || 524288000;
+    const quota = currentProfile?.storage_quota_bytes ?? 524288000;
     if (used + file.size > quota) {
       showToast(`Espaço insuficiente para "${file.name}"!`);
       continue;
@@ -795,7 +777,7 @@ async function handleFilesUpload(filesList) {
     itemEl.className = "flex flex-col gap-1 text-xs border-b border-slate-100 dark:border-slate-700/50 pb-2";
     itemEl.innerHTML = `
       <div class="flex justify-between font-medium">
-        <span class="truncate max-w-[200px]">${file.name}</span>
+        <span class="truncate max-w-[200px]">${escapeHtml(file.name)}</span>
         <span class="pct-label">0%</span>
       </div>
       <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
@@ -805,21 +787,11 @@ async function handleFilesUpload(filesList) {
     queueItems.appendChild(itemEl);
 
     try {
-      await uploadToWorker(file, storageKey, (pct) => {
-        itemEl.querySelector(".pct-label").textContent = `${pct}%`;
-        itemEl.querySelector(".bar-progress").style.width = `${pct}%`;
-      });
-
-      await supabaseClient.from("storage_arquivos").insert([{
-        user_id: currentUser.id,
-        autor_nome: getDisplayName(currentProfile),
-        nome: file.name,
-        storage_key: storageKey,
-        tamanho_bytes: file.size,
-        mime_type: file.type || "application/octet-stream",
-        caminho: currentPath
-      }]);
-
+      await CockpitStorage.upload(file,{nome:file.name,caminho:currentPath,categoria:'arquivo',appOrigem:'CHATSTORAGE',onProgress:pct=>{
+        itemEl.querySelector('.pct-label').textContent=`${pct}%`;
+        itemEl.querySelector('.bar-progress').style.width=`${pct}%`;
+      }});
+      await loadUserProfile();
       showToast(`"${file.name}" enviado com sucesso!`);
       itemEl.remove();
     } catch (err) {
@@ -858,7 +830,7 @@ function uploadToWorker(file, key, onProgress) {
 // Mover para a lixeira (não toca no R2 — só marca excluido_em; some do uso mas não da cota
 // até ser esvaziada de verdade, já que o arquivo continua ocupando espaço no R2).
 async function deleteFile(id, storageKey) {
-  if (!confirm("Mover este arquivo para a lixeira?")) return;
+  if (!await CockpitDialogs.ask("Mover este arquivo para a lixeira?")) return;
   const { error } = await supabaseClient.from("storage_arquivos").update({ excluido_em: new Date().toISOString() }).eq("id", id);
   if (error) { showToast("Erro ao mover para a lixeira."); return; }
   showToast("Arquivo movido para a lixeira.");
@@ -867,15 +839,15 @@ async function deleteFile(id, storageKey) {
 
 // Move a pasta E tudo que está dentro dela (recursivamente, por prefixo de caminho)
 async function deleteFolder(folderId, folderName) {
-  if (!confirm(`Mover a pasta "${folderName}" (e tudo dentro dela) para a lixeira?`)) return;
+  if (!await CockpitDialogs.ask(`Mover a pasta "${folderName}" (e tudo dentro dela) para a lixeira?`)) return;
 
   const prefixo = `${currentPath}${folderName}/`;
   const agora = new Date().toISOString();
 
   await supabaseClient.from("storage_pastas").update({ excluido_em: agora }).eq("id", folderId);
-  await supabaseClient.from("storage_pastas").update({ excluido_em: agora }).like("caminho_pai", `${prefixo}%`);
-  await supabaseClient.from("storage_arquivos").update({ excluido_em: agora }).eq("caminho", prefixo);
-  await supabaseClient.from("storage_arquivos").update({ excluido_em: agora }).like("caminho", `${prefixo}%`);
+  await supabaseClient.from("storage_pastas").update({ excluido_em: agora }).eq("user_id",currentUser.id).like("caminho_pai", `${prefixo}%`);
+  await supabaseClient.from("storage_arquivos").update({ excluido_em: agora }).eq("user_id",currentUser.id).eq("caminho", prefixo);
+  await supabaseClient.from("storage_arquivos").update({ excluido_em: agora }).eq("user_id",currentUser.id).like("caminho", `${prefixo}%`);
 
   showToast("Pasta movida para a lixeira.");
   await loadStorageContent();
@@ -895,9 +867,9 @@ async function restaurarPasta(folderId) {
   const prefixo = `${pasta.caminho_pai}${pasta.nome}/`;
 
   await supabaseClient.from("storage_pastas").update({ excluido_em: null }).eq("id", folderId);
-  await supabaseClient.from("storage_pastas").update({ excluido_em: null }).like("caminho_pai", `${prefixo}%`);
-  await supabaseClient.from("storage_arquivos").update({ excluido_em: null }).eq("caminho", prefixo);
-  await supabaseClient.from("storage_arquivos").update({ excluido_em: null }).like("caminho", `${prefixo}%`);
+  await supabaseClient.from("storage_pastas").update({ excluido_em: null }).eq("user_id",currentUser.id).like("caminho_pai", `${prefixo}%`);
+  await supabaseClient.from("storage_arquivos").update({ excluido_em: null }).eq("user_id",currentUser.id).eq("caminho", prefixo);
+  await supabaseClient.from("storage_arquivos").update({ excluido_em: null }).eq("user_id",currentUser.id).like("caminho", `${prefixo}%`);
 
   showToast("Pasta restaurada.");
   await loadLixeira();
@@ -905,11 +877,11 @@ async function restaurarPasta(folderId) {
 
 // Exclusão de verdade: some do R2 e do banco. Só chamado de dentro da lixeira.
 async function excluirArquivoDefinitivo(id, storageKey) {
-  if (!confirm("Excluir este arquivo definitivamente? Essa ação não pode ser desfeita.")) return;
+  if (!await CockpitDialogs.ask("Excluir este arquivo definitivamente? Essa ação não pode ser desfeita.")) return;
   try {
     const token = await getAuthToken();
-    await fetch(`${WORKER_URL}/${storageKey}`, { method: "DELETE", headers: { "Authorization": `Bearer ${token}` } });
-    await supabaseClient.from("storage_arquivos").delete().eq("id", id);
+    await CockpitStorage.request(storageKey,{method:"DELETE"});
+    const {error}=await supabaseClient.from("storage_arquivos").delete().eq("id", id);if(error)throw error;
     showToast("Arquivo excluído definitivamente.");
     await loadUserProfile();
     await loadLixeira();
@@ -919,7 +891,7 @@ async function excluirArquivoDefinitivo(id, storageKey) {
 }
 
 async function excluirPastaDefinitivo(folderId, folderName) {
-  if (!confirm(`Excluir a pasta "${folderName}" e tudo dentro dela definitivamente? Essa ação não pode ser desfeita.`)) return;
+  if (!await CockpitDialogs.ask(`Excluir a pasta "${folderName}" e tudo dentro dela definitivamente? Essa ação não pode ser desfeita.`)) return;
 
   const pasta = foldersData.find(f => f.id === folderId);
   if (!pasta) { showToast("Não foi possível localizar a pasta."); return; }
@@ -932,10 +904,10 @@ async function excluirPastaDefinitivo(folderId, folderName) {
     .not("excluido_em", "is", null)
     .or(`caminho.eq.${prefixo},caminho.like.${prefixo}%`);
 
-  await excluirArquivosDoR2(arquivosDaPasta || []);
+  try{await excluirArquivosDoR2(arquivosDaPasta || []);for(const f of (arquivosDaPasta||[])){const {error}=await supabaseClient.from('storage_arquivos').delete().eq('id',f.id);if(error)throw error}}catch(e){showToast("Exclusão parcial: tente novamente.");return}
 
   await supabaseClient.from("storage_pastas").delete().eq("id", folderId);
-  await supabaseClient.from("storage_pastas").delete().like("caminho_pai", `${prefixo}%`);
+  await supabaseClient.from("storage_pastas").delete().eq("user_id",currentUser.id).like("caminho_pai", `${prefixo}%`);
 
   showToast("Pasta excluída definitivamente.");
   await loadUserProfile();
@@ -944,7 +916,7 @@ async function excluirPastaDefinitivo(folderId, folderName) {
 
 // Esvazia toda a lixeira do usuário de uma vez (arquivos + pastas)
 async function esvaziarLixeira() {
-  if (!confirm("Excluir definitivamente TUDO que está na lixeira? Essa ação não pode ser desfeita.")) return;
+  if (!await CockpitDialogs.ask("Excluir definitivamente TUDO que está na lixeira? Essa ação não pode ser desfeita.")) return;
 
   const { data: arquivos } = await supabaseClient
     .from("storage_arquivos")
@@ -952,9 +924,9 @@ async function esvaziarLixeira() {
     .eq("user_id", currentUser.id)
     .not("excluido_em", "is", null);
 
-  await excluirArquivosDoR2(arquivos || []);
+  try{await excluirArquivosDoR2(arquivos || [])}catch(e){showToast("Exclusão parcial: tente novamente.");return}
 
-  await supabaseClient.from("storage_arquivos").delete().eq("user_id", currentUser.id).not("excluido_em", "is", null);
+  const {error:deleteError}=await supabaseClient.from("storage_arquivos").delete().eq("user_id", currentUser.id).not("excluido_em", "is", null);if(deleteError){showToast("Falha ao atualizar a lixeira; tente novamente.");return;}
   await supabaseClient.from("storage_pastas").delete().eq("user_id", currentUser.id).not("excluido_em", "is", null);
 
   showToast("Lixeira esvaziada.");
@@ -967,9 +939,9 @@ async function excluirArquivosDoR2(lista) {
   const token = await getAuthToken();
   for (const arquivo of lista) {
     try {
-      await fetch(`${WORKER_URL}/${arquivo.storage_key}`, { method: "DELETE", headers: { "Authorization": `Bearer ${token}` } });
+      await CockpitStorage.request(arquivo.storage_key,{method:"DELETE"});
     } catch (err) {
-      console.error("Erro ao excluir do R2:", arquivo.storage_key, err);
+      console.error("Erro ao excluir do R2:",err);throw err;
     }
   }
 }
@@ -1009,7 +981,7 @@ function renderMessages(msgs) {
     let blocoAnexo = "";
     if (m.arquivo_id) {
       if (arquivo) {
-        const nomeJs = arquivo.nome.replace(/'/g, "\\'");
+        const nomeJs = inlineArg(arquivo.nome);
         const tamanho = (arquivo.tamanho_bytes / (1024 * 1024)).toFixed(2) + " MB";
         blocoAnexo = `
           <div class="mt-1.5 p-2.5 rounded-xl border ${isMe ? 'border-blue-400/40 bg-blue-500/20' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'} flex items-center gap-2">
@@ -1018,10 +990,10 @@ function renderMessages(msgs) {
               <span class="block text-[11px] font-bold truncate ${isMe ? 'text-white' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(arquivo.nome)}</span>
               <span class="block text-[10px] ${isMe ? 'text-blue-100' : 'text-slate-400'}">${tamanho}</span>
             </span>
-            <button type="button" onclick="previewFile('${arquivo.storage_key}', '${nomeJs}', '${arquivo.mime_type || ''}')" class="p-1 rounded-md ${isMe ? 'hover:bg-white/20 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'}" title="Visualizar">
+            <button type="button" onclick="previewFile('${inlineArg(arquivo.storage_key)}', '${nomeJs}', '${inlineArg(arquivo.mime_type || '')}')" class="p-1 rounded-md ${isMe ? 'hover:bg-white/20 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'}" title="Visualizar">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             </button>
-            <button type="button" onclick="downloadFile('${arquivo.storage_key}', '${nomeJs}')" class="p-1 rounded-md ${isMe ? 'hover:bg-white/20 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'}" title="Baixar">
+            <button type="button" onclick="downloadFile('${inlineArg(arquivo.storage_key)}', '${nomeJs}')" class="p-1 rounded-md ${isMe ? 'hover:bg-white/20 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'}" title="Baixar">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             </button>
           </div>`;
@@ -1152,14 +1124,19 @@ async function previewFile(storageKey, fileName, mimeType) {
     if (!token) throw new Error("Sessão expirada. Faça login novamente.");
 
     // URL autenticada de streaming direto
-    const streamUrl = `${WORKER_URL}/${storageKey}?token=${encodeURIComponent(token)}`;
+    let streamUrl;
+    if(!['mp4','webm','ogg','mov','mp3','wav','aac'].includes(ext)||storageKey.split('/')[2]==='private-pdf'){
+      const blob=await (await CockpitStorage.request(storageKey)).blob();
+      if(currentPreviewBlobUrl) URL.revokeObjectURL(currentPreviewBlobUrl);
+      currentPreviewBlobUrl=URL.createObjectURL(blob);streamUrl=currentPreviewBlobUrl;
+    }else streamUrl = `${WORKER_URL}/${storageKey}?token=${encodeURIComponent(token)}`;
 
     // 1. VÍDEO (.mp4, .webm, etc.) - Toca na hora por streaming
     if (["mp4", "webm", "ogg", "mov"].includes(ext)) {
       icon.textContent = "🎬";
       body.innerHTML = `
         <video controls autoplay playsinline class="max-h-full max-w-full rounded-lg shadow-2xl bg-black">
-          <source src="${streamUrl}" type="video/mp4">
+          <source src="${escapeHtml(streamUrl)}" type="video/mp4">
           Seu navegador não suporta a tag de vídeo.
         </video>
       `;
@@ -1171,7 +1148,7 @@ async function previewFile(storageKey, fileName, mimeType) {
         <div class="flex flex-col items-center gap-4 bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700">
           <span class="text-5xl">🎧</span>
           <audio controls autoplay class="w-72">
-            <source src="${streamUrl}">
+            <source src="${escapeHtml(streamUrl)}">
           </audio>
         </div>
       `;
@@ -1179,12 +1156,12 @@ async function previewFile(storageKey, fileName, mimeType) {
     // 3. IMAGENS (.png, .jpg, etc.)
     else if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) {
       icon.textContent = "🖼️";
-      body.innerHTML = `<img src="${streamUrl}" class="max-h-full max-w-full object-contain rounded-lg shadow">`;
+      body.innerHTML = `<img src="${escapeHtml(streamUrl)}" class="max-h-full max-w-full object-contain rounded-lg shadow">`;
     }
     // 4. PDF (Leitor nativo do browser)
     else if (ext === "pdf") {
       icon.textContent = "📕";
-      body.innerHTML = `<iframe src="${streamUrl}#toolbar=1" class="w-full h-full rounded-lg border-0 bg-white"></iframe>`;
+      body.innerHTML = `<iframe src="${escapeHtml(streamUrl)}#toolbar=1" class="w-full h-full rounded-lg border-0 bg-white"></iframe>`;
     }
     // 5. TEXTO PLANO / LINKS (.txt, .json, .csv, .md, .log)
     else if (["txt", "json", "csv", "md", "log", "js", "html", "css", "sql"].includes(ext)) {
@@ -1217,14 +1194,14 @@ async function previewFile(storageKey, fileName, mimeType) {
           <span class="text-5xl">${ext === "pptx" ? "📊" : "📁"}</span>
           <p class="font-bold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(fileName)}</p>
           <p class="text-xs text-slate-400">Visualização de apresentações e planilhas é otimizada via download para manter a velocidade do Cockpit.</p>
-          <button onclick="downloadFile('${storageKey}', '${fileName.replace(/'/g, "\\'")}')" class="mt-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-lg flex items-center gap-2">
+          <button onclick="downloadFile('${inlineArg(storageKey)}', '${inlineArg(fileName)}')" class="mt-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-lg flex items-center gap-2">
             <span>📥</span> Baixar Arquivo
           </button>
         </div>
       `;
     }
   } catch (err) {
-    body.innerHTML = `<p class="text-rose-500 text-sm font-semibold p-4 text-center">Erro ao carregar o arquivo: ${err.message}</p>`;
+    body.innerHTML = `<p class="text-rose-500 text-sm font-semibold p-4 text-center">Erro ao carregar o arquivo: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -1238,7 +1215,8 @@ async function downloadFile(storageKey, fileName) {
     // o atributo `download` do <a> é ignorado pelo navegador quando o link é cross-origin
     // (o Worker fica num domínio diferente do Cockpit), então sem isso o arquivo abriria
     // inline na aba em vez de baixar.
-    const downloadUrl = `${WORKER_URL}/${storageKey}?token=${encodeURIComponent(token)}&dl=1&nome=${encodeURIComponent(fileName)}`;
+    const downloadUrl=URL.createObjectURL(await (await CockpitStorage.request(storageKey)).blob());
+    setTimeout(()=>URL.revokeObjectURL(downloadUrl),30000);
     const a = document.createElement("a");
     a.href = downloadUrl;
     a.download = fileName;
@@ -1261,6 +1239,7 @@ function closePreviewModal() {
   }
 }
 
-function escapeHtml(str) {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
+function escapeHtml(str) { return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function inlineArg(value){return escapeHtml(JSON.stringify(String(value??'')).slice(1,-1).replace(/'/g,"\\u0027"));}
+function openInPDF(id){window.parent.postMessage({type:'PDF_OPEN_FILE',id},location.origin)}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='STORAGE_CHANGED'&&currentUser){loadUserProfile();if(activeTab==='shared')loadSharedContent();else if(activeTab==='lixeira')loadLixeira();else loadStorageContent()}});

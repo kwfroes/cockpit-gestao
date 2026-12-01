@@ -108,6 +108,7 @@ async function generateCaptcha() {
   // =========================================================
   const appContainer = document.getElementById("appContainer");
   const tabBar = document.getElementById("tabBar");
+  let pdfPendingId=null;
   const openFrames = {}; // Guarda os iframes abertos: { "#dashboard": iframeElement }
 
   function renderTabs() {
@@ -164,10 +165,12 @@ async function generateCaptcha() {
     });
   }
 
-  function closeTab(hash) {
+  async function closeTab(hash) {
+      if (hash === "#pdf" && openFrames[hash]?.contentWindow?.pdfHasUnsavedChanges?.() && !await CockpitDialogs.ask("Descartar alterações da Central PDF?")) return;
       if (openFrames[hash]) {
           appContainer.removeChild(openFrames[hash]);
           delete openFrames[hash];
+          if(hash==="#pdf")pdfPendingId=null;
       }
       
       const remainingHashes = Object.keys(openFrames).filter(h => h !== "#home");
@@ -185,6 +188,7 @@ async function generateCaptcha() {
 
   // Função utilitária para limpar tudo ao deslogar
   function clearAllApps() {
+      pdfPendingId=null;
       if (appContainer) appContainer.innerHTML = "";
       for (let key in openFrames) delete openFrames[key];
       renderTabs();
@@ -607,7 +611,7 @@ if (loginForm) {
       }, 10);
     } else {
       // Fallback caso esqueça de colocar o HTML
-      alert(msg);
+      void CockpitDialogs.info(msg);
     }
 
     // Vibração no celular
@@ -684,6 +688,7 @@ if (loginForm) {
     "#gerador": "apps/gerador/index.html",
     "#contratos": "apps/contratos/index.html",
     "#conversor": "apps/conversor/index.html",
+    "#pdf": "apps/pdf/index.html",
     "#legislacao": "apps/legislacao/index.html",
     "#demandas": "apps/demandas/index.html",
     "#qualificacao": "apps/qualificacao/index.html",
@@ -878,6 +883,30 @@ if (loginForm) {
     history.pushState(null, null, hash);
     navigate(hash);
   };
+
+  // Ponte de armazenamento: somente iframes conhecidos, mesma origem e ID validado.
+  window.addEventListener('message', async event=>{
+    if(!isTrustedMessage(event)) return;
+    const data=event.data;
+    if(data?.type==='PDF_OPEN_FILE' && event.source===openFrames['#chatstorage']?.contentWindow){
+      if(typeof data.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.id))return;
+      try{
+        const {data:{user},error}=await supabase.auth.getUser();
+        if(error||!user)throw Error('Sessão inválida.');
+        const {data:p,error:pe}=await supabase.from('profiles').select('role,status,allowed_apps,precisa_trocar_senha').eq('id',user.id).single();
+        if(pe||!p||p.status==='inativo'||p.precisa_trocar_senha||(p.role!=='admin'&&!p.allowed_apps?.includes('#pdf')))throw Error('Sem permissão para Central PDF.');
+        pdfPendingId=data.id;
+        window.appNavigate('#pdf');
+        const f=openFrames['#pdf'];
+        if(f?.dataset.pdfReady==='true'){f.contentWindow.postMessage({type:'PDF_OPEN_FILE',id:pdfPendingId},location.origin);pdfPendingId=null;}
+      }catch(e){showError(e.message);}
+    }else if(data?.type==='PDF_READY'&&event.source===openFrames['#pdf']?.contentWindow){
+      openFrames['#pdf'].dataset.pdfReady='true';
+      if(pdfPendingId){event.source.postMessage({type:'PDF_OPEN_FILE',id:pdfPendingId},location.origin);pdfPendingId=null;}
+    }else if(data?.type==='PDF_STORAGE_CHANGED'&&event.source===openFrames['#pdf']?.contentWindow){
+      openFrames['#chatstorage']?.contentWindow?.postMessage({type:'STORAGE_CHANGED'},location.origin);
+    }
+  });
 
   // Painel Admin (opção do menu do usuário): fecha o menu e navega
   window.abrirPainelAdmin = function () {
@@ -1783,6 +1812,7 @@ async function performLogout() {
       { element: document.querySelector('a[href="#regmap"]'), route: "#regmap" },
       { element: document.querySelector('a[href="#demandas"]'), route: "#demandas" },
       { element: document.querySelector('a[href="#conversor"]'), route: "#conversor" },
+      { element: document.querySelector('a[href="#pdf"]'), route: "#pdf" },
       { element: document.querySelector('a[href="#usuarios"]'), route: "#usuarios" },
       { element: document.querySelector('a[href="#vistoria"]'), route: "#vistoria" },
       { element: document.querySelector('a[href="#quiz"]'), route: "#quiz" },
@@ -1839,7 +1869,7 @@ async function performLogout() {
         }
       }, 10);
     } else {
-      alert(msg); // Fallback
+      void CockpitDialogs.info(msg); // Fallback
     }
     if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
   }
