@@ -279,3 +279,21 @@
   .qt-mobile :is(#modal-validar-documento,#modal-confirmar-exclusao-documento,#modal-rejeitar-alteracao)>div>div:last-child {grid-template-columns:minmax(0,1fr);}
  }
 }
+
+/* 1.0.6 — compact internal actions; retain 44px actual touch targets. */
+@media (max-width:850px) {
+ .qt-mobile body > .fixed.inset-0 div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]),
+ .qt-mobile body > .fixed.inset-0 div:has(>button[onclick^="vincularFamiliaAoCnaeIbge"]),
+ .qt-mobile body > .fixed.inset-0 div:has(>button[onclick^="vincularCandidatoModal"]) {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px;align-items:start;}
+ .qt-mobile body > .fixed.inset-0 :is(button[onclick^="vincularFamiliaAoCnaeCatalogo"],button[onclick^="vincularFamiliaAoCnaeIbge"],button[onclick^="vincularCandidatoModal"],button[onclick^="processarSugestao"],button[onclick^="removerFamiliaDoCnaeCatalogo"],button[onclick^="cancelarRemocaoFamiliaCatalogo"],button[onclick^="confirmarRemocaoCnaeReanalise"],button[onclick^="pedirRemocaoCnaeReanalise"]) {width:auto;min-height:44px;min-width:44px;padding:4px 10px;font-size:11px;line-height:1.25;letter-spacing:0;white-space:normal;box-shadow:none;}
+ .qt-mobile body > .fixed.inset-0 :is(button[onclick^="vincularFamiliaAoCnaeCatalogo"],button[onclick^="vincularFamiliaAoCnaeIbge"],button[onclick^="vincularCandidatoModal"]) {justify-self:end;align-self:center;text-transform:none;background-clip:padding-box;border:5px solid transparent;}
+ .qt-mobile :is(#catalogo-vinculo-resultados,#catalogo-vinculo-sugestoes) div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]) > div {display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;line-height:1.4;}
+ .qt-mobile :is(#catalogo-vinculo-resultados,#catalogo-vinculo-sugestoes) div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]) > div > span.font-mono {order:0;}
+ .qt-mobile :is(#catalogo-vinculo-resultados,#catalogo-vinculo-sugestoes) div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]) > div > span.text-slate-700 {order:1;flex:0 0 100%;overflow-wrap:break-word;}
+ .qt-mobile :is(#catalogo-vinculo-resultados,#catalogo-vinculo-sugestoes) div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]) > div > span.cursor-help {order:3;font-size:10px;line-height:1.3;}
+ .qt-mobile :is(#catalogo-vinculo-resultados,#catalogo-vinculo-sugestoes) div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]) > div > span.text-slate-400 {order:2;font-size:11px;}
+ .qt-mobile :is(#catalogo-vinculo-resultados,#catalogo-vinculo-sugestoes) div:has(>button[onclick^="vincularFamiliaAoCnaeCatalogo"]) > div > p {order:4;flex-basis:100%;}
+ .qt-mobile #catalogo-vinculo-lista > div {padding:6px 8px;gap:4px;}
+ .qt-mobile :is(#catalogo-vinculo-lista,#container-familias-vinculadas-ibge,#gerenciar-documentos-lista,#family-form #cnae-rows-container) button:has(>svg:only-child) {min-width:44px;min-height:44px;padding:6px;}
+ .qt-mobile #catalogo-vinculo-busca {width:100%;}
+}

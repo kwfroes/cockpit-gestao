@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.5, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.5 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.6, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.6 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -175,3 +175,23 @@ Manter este README junto ao código e atualizar contratos, dependências, decis�
 - Validação local: sintaxe JS, integridade ZIP e comparação de HTML com 1.0.4 (somente versão). Homologação visual e funcional em navegador real, com autenticação, ainda necessária.
 - Checklist: testar 320/360/390/430/850 px e desktop acima de 850 px; temas claro/escuro; teclado aberto; dropdown de status; editar família com e sem CNAEs, adicionar/remover manualmente, autocomplete, salvar/cancelar; validar/excluir/rejeitar em ambiente de teste; exportar e alternar orientação. Conferir rolagem e ausência de sobreposição. Não executar operações destrutivas na base de produção para homologar.
 - Publicação: substituir os quatro arquivos em `apps/qualificacao/`; rollback para os quatro arquivos da versão 1.0.4. Manter demais arquivos existentes.
+
+## Versão 1.0.6 — ações internas compactas
+
+- Catálogo: sugestões e resultados de pesquisa com descrição separada dos indicadores, ação Vincular à direita e fundo visual compacto.
+- Mesmo tratamento nas sugestões da consulta IBGE e nos candidatos de CNAE por família. Aprovação/rejeição e confirmações de remoção recebem padding e tipografia compactos.
+- Área real de toque mínima de 44 CSS px; fundo do botão Vincular reduzido por borda transparente de 5 px. Ações principais e rodapés não foram reduzidos.
+- Regras exclusivamente em `mobile.css`, sob `.qt-mobile` e media query até 850 px. Nenhum handler, algoritmo de similaridade ou JSON alterado. `mobile.js` permanece idêntico ao da 1.0.5.
+- Homologar: vincular/desvincular, sugestões, confirmação, estados desabilitados, tema claro/escuro, larguras 320–850 px e desktop. A validação visual em navegador autenticado permanece pendente.
+
+### Inventário complementar de APIs
+
+| Serviço | Endpoint / operação | Consumidor |
+|---|---|---|
+| IBGE | GET `https://servicodados.ibge.gov.br/api/v2/cnae/subclasses` e `.../subclasses/{codigo}` | script.js |
+| BrasilAPI | GET `https://brasilapi.com.br/api/cnpj/v1/{cnpj}` | script.js, consultarCnpjEmFontesPublicas |
+| Minha Receita | GET `https://minhareceita.org/{cnpj}` | script.js, fallback de CNPJ |
+| Supabase | functions.invoke: `analisar-afinidade-cnae` | script.js |
+| Supabase | functions.invoke: `gerar-base-legal-documento`, `gerar-fundamentacao-legal` | script_reanalise_juridica.js |
+
+As consultas públicas acima não enviam credenciais explícitas no código. CNPJ: limite local de cinco consultas por minuto, timeout de 12 segundos por fonte, fallback BrasilAPI → Minha Receita em falhas transitórias; 400 e 404 encerram a tentativa. Alternativa: anexar comprovante PDF/HTML. O limite local não representa a cota oficial dos provedores. Documentação de referência: https://brasilapi.com.br/docs e https://servicodados.ibge.gov.br/api/docs/cnae. Custos, cotas externas, SLA, modelos de IA e implementação das Edge Functions não foram verificados; não presumir gratuidade contratual ou disponibilidade. Inventário baseado no snapshot original dos scripts, sem inspeção do backend.
