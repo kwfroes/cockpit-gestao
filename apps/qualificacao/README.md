@@ -1,0 +1,131 @@
+# Qualificação Técnica — Cockpit Gestão
+
+**Entrega:** adaptação mobile de 02/12/2026, baseada no snapshot fornecido do módulo. Não foi atribuída uma versão sem conhecer a convenção de releases deste aplicativo. Homologação em produção pendente.
+
+## 1. Finalidade
+
+Consulta e gestão de famílias de materiais e serviços, requisitos documentais e vínculos CNAE. O módulo também oferece análise de fornecedor, pesquisa de atividades econômicas, sugestões de vínculos e reanálise jurídica. A interface auxilia a análise administrativa; não substitui a decisão do responsável nem constitui parecer jurídico automático.
+
+## 2. Funcionalidades
+
+| Área | Recursos |
+|---|---|
+| Famílias | Busca por código, descrição ou documento; filtros de tipo, quantidade de CNAEs, terceirização e pendências; seis famílias por página. |
+| Detalhes | Documentos obrigatórios/elegíveis, ramo, CNAEs, itens da família, resumo para WhatsApp. |
+| Gestão | Formulário de família, documentos, vínculos e replicação de CNAEs para famílias selecionadas. |
+| Fornecedor | Importação de cartão CNPJ em PDF ou HTML, pré-análise e apresentação de famílias relacionadas. |
+| CNAE | Consulta manual, catálogo, pesquisa textual, vínculos, consulta IBGE, identificação e reanálise de códigos extintos. |
+| Sugestões | Proposição, validação e análise de afinidade; motor de auditoria e sugestões em lote. |
+| Reanálise jurídica | Fila, filtros, histórico, fundamentação sugerida por IA, validação de documentos, ciência de alterações e gestão de bases legais. |
+| Exportações | JSON por ramo/backup, CSV do catálogo, Excel da qualificação; recursos de geração de documentos conforme os fluxos existentes. |
+
+## 3. Estrutura e responsabilidades
+
+```text
+apps/qualificacao/
+  index.html                    # estrutura, modais estáticos, Tailwind e dependências
+  script.js                     # estado principal, famílias, catálogo e integração
+  analisador_cnpj.js             # leitura e análise de documentos de fornecedor
+  cnae_busca.js                  # índice textual, normalização e ranqueamento
+  motor_cnae.js                  # regras de sugestão e auditoria
+  script_reanalise_juridica.js    # fila, fundamentação, validação e histórico
+  mobile.css                    # apresentação exclusiva mobile
+  mobile.js                     # adaptação reversível do DOM e modo imersivo
+  cnae.json
+  subclasses.json
+  qualificacao_tecnica.json
+  relacionados_dictionary.json
+  archives/                     # dicionários auxiliares e icons.js
+  README.md
+```
+
+Os JSONs foram preservados sem inspeção de registros. A descrição de seu uso decorre das referências no JavaScript, não de auditoria do conteúdo.
+
+### Dependências
+
+- Tailwind via CDN, fontes Inter e Merriweather; tema escuro por classe `dark`.
+- Supabase JS v2, `../../assets/auth.js`, `window.supabaseClient`; motor também importa cliente via esm.sh.
+- PDF.js 2.16.105, jsPDF 2.5.1, html2pdf.js 0.10.1, JSZip 3.10.1 e XLSX 0.18.5.
+- `../gerador/docs-qual-tec.json` para documentos válidos; não incluído no snapshot.
+- API IBGE `https://servicodados.ibge.gov.br/api/v2/cnae/subclasses` e consulta individual por código.
+- Executar por HTTP(S), não por file://, devido a módulos ES e fetch.
+
+## 4. Estado e fluxo principal
+
+`initApp()` busca `qualificacao_tecnica` em páginas de 1000 registros e carrega dicionários em paralelo. Mapeia as colunas do banco para `familyData`; `filteredData`, `currentPage` e `itemsPerPage` controlam a grade. `applyFilters()` e `renderGrid()` mantêm filtros e paginação. `openFamilyForm()` abre edição; a persistência existente usa upsert. `abrirModalDetalheFamilia()` gera detalhe dinamicamente. Não duplicar esses estados em interfaces alternativas.
+
+`atualizarPendenciasCienciaGrid()` e `sincronizarDocumentosFamiliaPrincipal()` são pontes para atualizar a grade após alterações da reanálise sem recarregar a página. Preservar IDs e handlers inline, pois os módulos os utilizam diretamente.
+
+### Pesquisa e análise CNAE
+
+`cnae_busca.js`: `carregarSubclasses`, `construirIndice`, `buscarPorTexto`, `explicarCasamento`, `sugerirCnaesParaFamilia`, `sugerirFamiliasParaCnae`. Normalização e ranqueamento são compartilhados. `motor_cnae.js`: `rodarRegra1` a `rodarRegra4`, `calcularFamiliasParaCnae`, `rodarMotorCNAE`. Sugestões não devem ser confundidas com vínculo validado. Não alterar pesos, regras ou fontes em uma mudança de layout.
+
+## 5. Integrações e persistência
+
+Referências observadas no código (não representam inventário completo do esquema SQL):
+
+| Recurso Supabase | Uso |
+|---|---|
+| `qualificacao_tecnica` | famílias, documentos e CNAEs |
+| `cnae_catalogo` | catálogo |
+| `itens_por_familia` | consulta de itens |
+| `sugestoes_cnae_familia` | sugestões e status |
+| `base_legal_documento`, `base_legal_documento_historico` | base legal e histórico |
+| `qualificacao_reanalise_juridica`, `qualificacao_reanalise_historico` | reanálise e eventos |
+| `qualificacao_documento_alteracoes` | alterações e ciência |
+| `vw_fila_reanalise`, `vw_documento_alteracoes_pendentes` | consultas consolidadas |
+
+Edge Functions chamadas: `analisar-afinidade-cnae`, `gerar-base-legal-documento`, `gerar-fundamentacao-legal`. Contratos internos, políticas RLS, migrations e segredos não vieram no ZIP. Não presumir autorização pelo frontend.
+
+Integração com Cockpit: sessão `cockpit_auth_token`, tema `cockpit_theme`, mensagem `THEME_CHANGE`, envio de `STATS_RESPONSE` e `REGISTRAR_LOG` ao pai. O código de autenticação compartilhado e o host não foram alterados.
+
+## 6. Permissões e segurança
+
+`applyFamilyRoleRestrictions()` oculta `.admin-only` para não administradores e `.cgcf-manager-only` para quem não é admin nem responsável de coordenação contendo CGCF. Usa `cockpit_user_role`, `cockpit_user_coordenacao`, `cockpit_user_responsavel`. As classes são mantidas nos controles originais inclusive no mobile. Ocultação de UI não é autorização: conferir RLS e funções no backend em ambiente de homologação. Não inserir chaves privilegiadas no frontend. Não expor cartões CNPJ ou dados de fornecedor em logs de diagnóstico. Não introduzir alert/confirm/prompt nativos; utilizar os diálogos existentes.
+
+## 7. Responsividade — padrão Cockpit Gestão
+
+### Arquitetura
+
+O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media query de até 850 CSS px e seletores sob `.qt-mobile`; `mobile.js` usa o mesmo `matchMedia`. O breakpoint acompanha a Central PDF e considera a largura do iframe, não a identidade do dispositivo. Não há mudança no motor de negócio.
+
+### Experiência mobile
+
+- Cabeçalho compacto com busca e botão de filtros. Os filtros originais são recolhíveis, preservando valores e listeners.
+- Grade de famílias em uma coluna, espaçamento menor, títulos legíveis e ações com áreas de toque maiores.
+- Rodapé com paginação existente e navegação inferior: Analisar CNPJ, Consultar CNAEs e Mais opções (conforme perfil).
+- Menu administrativo original abre acima do rodapé. Não há atalhos duplicados nem bypass de permissão.
+- Modais estáticos e dinâmicos recebem limites de altura, rolagem interna, campos maiores e reorganização de grades. Tabela de catálogo mantém rolagem horizontal local para preservar colunas.
+- Modo imersivo ao abrir overlays: eleva o iframe de mesma origem acima da interface do host; ao fechar todos os overlays, retorna ao layout normal. Não muda o documento pai permanentemente. Se o host não permitir acesso, mantém layout local.
+- Tema claro/escuro original, área segura inferior e toasts acima da navegação.
+
+### Implementação e reversibilidade
+
+`enable()` move os próprios nós DOM para o painel de filtros e a navegação, guardando comentários marcadores na posição original. Não clona IDs nem substitui handlers. `disable()` remove elementos auxiliares, restaura nós em ordem inversa e remove classes e estilo temporário do host. `MutationObserver` acompanha modais dinâmicos; `requestAnimationFrame` agrupa atualizações. `pagehide` restaura o host; `pageshow` reavalia o estado. O menu é fechado ao sair do modo mobile para não manter posicionamento antigo.
+
+### Reutilização em outros módulos
+
+1. Inventariar ações, IDs, permissões e estados antes de alterar layout.
+2. Manter motor e desktop intactos; adicionar CSS e JS mobile independentes.
+3. Reutilizar controles reais, sem duplicar lógica ou dados.
+4. Aplicar breakpoint consistente, alvos de toque de aproximadamente 44 px, navegação inferior quando útil e painéis contextuais.
+5. Usar modo imersivo somente quando a tarefa exige espaço; restaurar host e DOM ao sair.
+6. Testar mudança de orientação, teclado virtual, tema, perfis e modais sobrepostos. Não forçar fechamento por gesto em formulários com alterações pendentes.
+
+## 8. Publicação e rollback
+
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML original recebeu duas referências adicionais, com cache busting. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+
+## 9. Homologação e manutenção
+
+- Desktop: comparar grade, filtros, paginação, formulários e todos os modais com versão anterior; testar largura superior a 850 px e redimensionamento durante edição.
+- Mobile: 320, 360, 390, 430 e 850 px; retrato/paisagem, teclado, rolagem, menu, filtros, troca de tema, toasts, fechamento e retorno do iframe.
+- Perfis: usuário comum, gestor CGCF e admin; verificar visibilidade e autorização real no backend.
+- Operações: consulta, edição de família, replicação, análise PDF/HTML, sugestões, catálogo, CNAE extinto, fila jurídica, ciência, histórico, exportações e erros de rede.
+- Se faltar dado, verificar console/rede, sessão, dependências externas e RLS. Se faltar controle mobile, conferir seletores de `mobile.js`, classes de permissão e DOM original. Se houver sobreposição, verificar z-index e ancestrais do iframe no host.
+
+## 10. Limitações e histórico
+
+02/12/2026: primeira adaptação mobile isolada. A verificação local confirma sintaxe do adaptador e preservação dos arquivos originais, não homologação visual ou funcional em navegador autenticado. O host não foi fornecido; modo imersivo depende de sua estrutura. Modais complexos e teclado virtual podem exigir refinamentos após capturas reais. Não foi implementado fechamento por gesto, pois vários fluxos editam dados e precisam respeitar seus controles de saída. Nenhum conteúdo JSON foi analisado, nenhuma política de backend foi auditada e nenhuma alteração foi publicada diretamente.
+
+Manter este README junto ao código e atualizar contratos, dependências, decisões, testes e limitações a cada mudança relevante.
