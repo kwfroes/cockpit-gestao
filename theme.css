@@ -134,3 +134,23 @@ iframe {
   border-color: var(--primary-500);
   box-shadow: 0 0 0 2px var(--primary-500);
 }
+
+
+/* Sr. Cockpit: ajustes exclusivos para smartphones. */
+@media (max-width: 639.98px) {
+  #srCockpitModule { top: var(--bot-y, 65vh) !important; bottom: auto !important; right: 8px !important; left: auto !important; transform: translateY(-50%); transition: none !important; }
+  #srCockpitModule[data-bot-side="left"] { left: 8px !important; right: auto !important; align-items: flex-start; }
+  #srCockpitModule[data-bot-dock="true"] { right: -12px !important; }
+  #srCockpitModule[data-bot-side="left"][data-bot-dock="true"] { left: -12px !important; right: auto !important; }
+  #srCockpitModule[data-bot-dragging="true"] { left: var(--bot-x) !important; right: auto !important; transform: translate(-50%, -50%); }
+  #srCockpitTrigger { width: 44px; height: 44px; touch-action: none; transform: none !important; }
+  #srCockpitTrigger > div { animation: none !important; }
+  #srCockpitMainIcon { width: 44px; height: 44px; }
+  #srCockpitBadge { right: 2px; top: 0; }
+  #srCockpitBolha { position: absolute; bottom: 48px; right: 0; width: min(260px, 75vw); }
+  #srCockpitModule[data-bot-side="left"] #srCockpitBolha { left: 0; right: auto; }
+  #srCockpitModule:has(#cockpitChatWindow:not(.hidden)) { top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; left: 8px !important; right: 8px !important; transform: none; align-items: flex-end; }
+  #cockpitChatWindow { width: 100% !important; max-width: 100%; max-height: calc(100dvh - 84px) !important; margin-bottom: 8px; }
+  #cockpitChatWindow:not(.hidden) ~ #srCockpitTrigger { touch-action: manipulation; }
+  #cockpitInput { font-size: 16px; }
+}
