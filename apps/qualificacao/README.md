@@ -1,6 +1,6 @@
 # Qualificação Técnica — Cockpit Gestão
 
-**Entrega:** adaptação mobile de 02/12/2026, baseada no snapshot fornecido do módulo. Não foi atribuída uma versão sem conhecer a convenção de releases deste aplicativo. Homologação em produção pendente.
+**Entrega:** adaptação mobile de 02/12/2026, baseada no snapshot fornecido do módulo. Versão 1.0.0: marco inicial do versionamento formal. Homologação em produção pendente.
 
 ## 1. Finalidade
 
@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML original recebeu duas referências adicionais, com cache busting. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.1, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.1 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -129,3 +129,13 @@ Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/
 02/12/2026: primeira adaptação mobile isolada. A verificação local confirma sintaxe do adaptador e preservação dos arquivos originais, não homologação visual ou funcional em navegador autenticado. O host não foi fornecido; modo imersivo depende de sua estrutura. Modais complexos e teclado virtual podem exigir refinamentos após capturas reais. Não foi implementado fechamento por gesto, pois vários fluxos editam dados e precisam respeitar seus controles de saída. Nenhum conteúdo JSON foi analisado, nenhuma política de backend foi auditada e nenhuma alteração foi publicada diretamente.
 
 Manter este README junto ao código e atualizar contratos, dependências, decisões, testes e limitações a cada mudança relevante.
+
+
+## Versão 1.0.1 — refinamento mobile
+
+- Lista de famílias com rolagem independente dentro de `#family-grid`, usando altura disponível do iframe, flex e `min-height:0`. O bloqueio legado do body deixa de impedir a lista; modais visíveis bloqueiam a lista separadamente. Não altera a função legada de rolagem no desktop.
+- Cabeçalho, paginação, cards e navegação compactados; filtros com indicador e ação de recolher.
+- Catálogo: indicadores e ações recolhíveis; tabela original apresentada como cards via CSS, mantendo todas as células e ações.
+- Menu Mais opções com fechamento explícito e modo imersivo; restauração ao fechar.
+- Testar em aparelho real: rolar até a sexta família, abrir/fechar modais, filtros, paginação, catálogo, permissões, tema claro/escuro e retorno ao desktop. A causa exata do bloqueio anterior ainda requer confirmação em produção.
+- Publicação incremental dos quatro arquivos; nenhum JSON ou motor funcional alterado.
