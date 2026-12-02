@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.2, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.2 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.3, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.3 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -150,3 +150,10 @@ Manter este README junto ao código e atualizar contratos, dependências, decis�
 - Alterações restritas ao breakpoint de 850 px. Testar em navegador real: sobreposição, rolagem, filtros, ações administrativas, teclado, tema e desktop.
 - A posição do assistente flutuante na tela principal depende do host e não foi alterada nesta versão.
 - Nenhum JSON ou motor funcional modificado. Validação estática não equivale a homologação.
+
+## Versão 1.0.3 — consultas mobile
+
+- Análise CNPJ: abas Famílias e CNAEs; solicitação oculta somente até 850 px. Dados cadastrais recolhíveis, indicador de relacionamento e rodapé compacto com relatórios agrupados. Novo PDF mantém o seletor original; Filtrar lista mantém a ação original.
+- Consulta IBGE: código formatado apenas na apresentação, hierarquia recolhível, abas compactas e rolagem do corpo. Notas preserva o conteúdo de Observações.
+- Adaptador observa a criação dinâmica dos resultados, preserva os controles originais e restaura os rótulos e posições ao sair do breakpoint. Nenhum JSON ou motor alterado.
+- Homologar consultas por PDF/API/manual, abas, relatórios, filtros, vínculos, pesquisas sucessivas, temas e transição desktop/mobile. Testes de sintaxe não substituem homologação autenticada.

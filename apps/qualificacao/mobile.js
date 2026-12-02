@@ -49,3 +49,31 @@
  function change(){mq.matches?enable():disable();}
  mq.addEventListener('change',change);window.addEventListener('pagehide',()=>immersive(false));window.addEventListener('pageshow',()=>{change();queue();});change();
 })();
+
+/* 1.0.3: reversible adapters for dynamically rendered consultation results. */
+(() => {
+ const mq=matchMedia('(max-width:850px)');
+ const undo=new Map(); let observer, pending=false;
+ function adapt(key,fn){if(!key||undo.has(key))return;const restores=[];undo.set(key,restores);fn((f)=>restores.push(f));}
+ function label(el,value,restore){if(!el)return;const n=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!n)return;const old=n.textContent;n.textContent=value;restore(()=>n.textContent=old);}
+ function fold(target,title,restore){if(!target)return;const b=document.createElement('button');b.type='button';b.className='qt-result-fold';b.textContent=title+' ▾';b.setAttribute('aria-expanded','false');target.before(b);target.classList.add('qt-result-collapsed');b.onclick=()=>{const closed=target.classList.toggle('qt-result-collapsed');b.textContent=title+(closed?' ▾':' ▴');b.setAttribute('aria-expanded',String(!closed));};restore(()=>{b.remove();target.classList.remove('qt-result-collapsed');});}
+ function scan(){pending=false;if(!mq.matches)return;for(const [key] of undo)if(!key.isConnected)undo.delete(key);
+ const modal=document.getElementById('modal-analise-cnpj');
+ adapt(modal,restore=>{const shell=modal.firstElementChild, body=shell.children[1], footer=shell.lastElementChild, summary=body.firstElementChild;
+ label(shell.querySelector('h3'),shell.querySelector('h3').textContent.includes('Múltiplos')?'Análise de CNAEs':'Análise de CNPJ',restore);
+ const search=modal.querySelector('#modal-search');if(search){const old=search.placeholder;search.placeholder='Buscar família ou CNAE';restore(()=>search.placeholder=old);}
+ for(const [id,name] of [['familias','Famílias'],['cnaes','CNAEs']]){const b=modal.querySelector('#tab-btn-'+id);if(b)label(b,name+' '+(b.textContent.match(/\(\d+\)/)||[''])[0],restore);}
+ const request=modal.querySelector('#tab-content-solicitacao');if(request&&!request.classList.contains('hidden'))modal.querySelector('#tab-btn-familias')?.click();
+ const stats=summary.lastElementChild;const percent=stats?.lastElementChild?.textContent.match(/(\d+)%/);if(percent){const progress=document.createElement('progress');progress.className='qt-match-progress';progress.max=100;progress.value=Number(percent[1]);progress.setAttribute('aria-label','Taxa de relacionamento');stats.after(progress);restore(()=>progress.remove());}
+ const details=summary.querySelector('.grid');if(details)fold(details,'Dados da empresa',restore);
+ const next=footer.querySelector('button[onclick*="upload-cnpj"]');label(next,'Novo PDF',restore);
+ const filter=footer.querySelector('button[onclick^="aplicarFiltroDeAnalise"]');label(filter,'Filtrar lista',restore);
+ const reports=[...footer.querySelectorAll('button[onclick^="gerarRelatorioPDF"]')];if(reports.length){const group=document.createElement('div');group.className='qt-report-group';const toggle=document.createElement('button');toggle.type='button';toggle.className='qt-report-toggle';toggle.textContent='Relatórios ▾';toggle.setAttribute('aria-expanded','false');const list=document.createElement('div');list.className='qt-report-list';list.hidden=true;group.append(toggle,list);reports[0].before(group);for(const b of reports){const mark=document.createComment('qt-report');b.before(mark);list.append(b);restore(()=>mark.replaceWith(b));}toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden));};restore(()=>group.remove());}
+ });
+ const ibge=document.getElementById('modal-busca-cnae');adapt(ibge,restore=>label(ibge.querySelector('h3'),'Consultar CNAE · IBGE',restore));
+ const result=document.querySelector('#ibge-cnae-result > div:has(#aba-ibge-atividades)');adapt(result,restore=>{const code=result.firstElementChild;const digits=code.textContent.trim();if(/^\d{7}$/.test(digits))label(code,digits.replace(/^(\d{4})(\d)(\d{2})$/,'$1-$2/$3'),restore);const hierarchy=result.querySelector('h3')?.nextElementSibling;fold(hierarchy,'Classificação hierárquica',restore);const notes=result.querySelector('#aba-ibge-observacoes');if(notes)label(notes,notes.textContent.replace('Observações','Notas').trim(),restore);});
+ }
+ function queue(){if(!pending){pending=true;requestAnimationFrame(scan);}}
+ function change(){if(mq.matches){observer?.disconnect();observer=new MutationObserver(queue);observer.observe(document.body,{childList:true,subtree:true});scan();}else{observer?.disconnect();for(const restores of undo.values())for(const f of restores)f();undo.clear();}}
+ mq.addEventListener('change',change);change();
+})();
