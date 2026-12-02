@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.4, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.4 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.5, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.5 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -164,3 +164,14 @@ Manter este README junto ao código e atualizar contratos, dependências, decis�
 - Compacta títulos, códigos, etiquetas e espaçamentos dos cards; preserva alvos de toque de 44 px nas ações principais. Melhora o contraste de Relatórios no tema escuro.
 - Ajusta a tipografia da abertura da análise documental. Alterações exclusivamente CSS mobile (até 850 px); JavaScript funcional e dados intactos. Atualiza referências de cache para 1.0.4.
 - Homologar no celular: rolar ambas as abas, conferir ausência de texto acima da pesquisa, expandir compatibilidades, selecionar CNAEs, abrir relatórios e conferir ambos os temas. Verificar desktop sem regressão. Rollback: restaurar os quatro arquivos da versão 1.0.3.
+
+## Versão 1.0.5 — refinamento transversal mobile
+
+- Breakpoint mantido em 850 px. Cabeçalhos com título flexível e fechamento à direita; ações de confirmação lado a lado, com fallback em telas muito estreitas. Áreas de toque de 44 px e campos editáveis de 16 px, com rolagem independente nos modais de confirmação.
+- Fila de trabalho: filtros de largura uniforme, ações em duas colunas, dropdown de status no fluxo para evitar recorte. Filtros inicialmente recolhidos conforme adaptador existente.
+- Gerenciamento de documentos: resumo de novo documento compacto, ações distribuídas, títulos menores. Consulta IBGE: vínculos em linha e busca com placeholder curto.
+- Formulário de família: código e remoção do CNAE na mesma linha, descrição abaixo, autocomplete com quebra de texto. A função original `openFamilyForm` adiciona uma linha vazia após os vínculos existentes; o adaptador mobile remove somente essa linha automática quando há outras linhas, sem remover linhas preenchidas nem impedir a inclusão manual. Nova família mantém a linha inicial. O wrapper é restaurado ao sair do breakpoint; uma edição já aberta mantém seu estado.
+- Revisão adicional de exclusão, rejeição, sugestões, exportação e pesquisa manual. Nenhum JSON, API, permissão ou script de domínio alterado. Não foram introduzidos diálogos nativos.
+- Validação local: sintaxe JS, integridade ZIP e comparação de HTML com 1.0.4 (somente versão). Homologação visual e funcional em navegador real, com autenticação, ainda necessária.
+- Checklist: testar 320/360/390/430/850 px e desktop acima de 850 px; temas claro/escuro; teclado aberto; dropdown de status; editar família com e sem CNAEs, adicionar/remover manualmente, autocomplete, salvar/cancelar; validar/excluir/rejeitar em ambiente de teste; exportar e alternar orientação. Conferir rolagem e ausência de sobreposição. Não executar operações destrutivas na base de produção para homologar.
+- Publicação: substituir os quatro arquivos em `apps/qualificacao/`; rollback para os quatro arquivos da versão 1.0.4. Manter demais arquivos existentes.

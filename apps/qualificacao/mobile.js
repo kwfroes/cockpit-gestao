@@ -77,3 +77,24 @@
  function change(){if(mq.matches){observer?.disconnect();observer=new MutationObserver(queue);observer.observe(document.body,{childList:true,subtree:true});scan();}else{observer?.disconnect();for(const restores of undo.values())for(const f of restores)f();undo.clear();}}
  mq.addEventListener('change',change);change();
 })();
+
+/* 1.0.5 — reversible labels and removal of the automatic empty edit row. */
+(() => {
+ const mq=matchMedia('(max-width:850px)');
+ const originals=new Map(); let observer, queued=false, wrapped, originalOpen;
+ function replaceText(el,value){if(!el||originals.has(el))return;const n=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!n)return;const old=n.textContent;originals.set(el,()=>n.textContent=old);n.textContent=value;}
+ function placeholder(el,value){if(!el||originals.has(el))return;const old=el.placeholder;originals.set(el,()=>el.placeholder=old);el.placeholder=value;}
+ function scan(){queued=false;if(!mq.matches)return;
+  for(const [el] of originals)if(!el.isConnected)originals.delete(el);
+  replaceText(document.querySelector('#modal-reanalise-juridica h3'),'Fila de trabalho');
+  for(const [id,value] of [['input-incluir-familia-ibge','Buscar família...'],['catalogo-cnaes-busca','Buscar CNAE ou atividade...'],['export-json-search','Buscar ramo...'],['novo-documento-nome','Nome do documento']])placeholder(document.getElementById(id),value);
+  if(!wrapped&&typeof window.openFamilyForm==='function'){
+   originalOpen=window.openFamilyForm;
+   wrapped=function(...args){const result=originalOpen.apply(this,args);if(mq.matches&&args[0]!=null){const rows=document.getElementById('cnae-rows-container');const first=rows?.firstElementChild;const code=first?.querySelector('.cnae-code');const desc=first?.querySelector('.cnae-desc');if(rows?.children.length>1&&code&&desc&&!code.value.trim()&&!desc.value.trim())first.remove();}return result;};
+   window.openFamilyForm=wrapped;
+  }
+ }
+ function queue(){if(!queued){queued=true;requestAnimationFrame(scan);}}
+ function change(){if(mq.matches){observer?.disconnect();observer=new MutationObserver(queue);observer.observe(document.body,{childList:true,subtree:true});scan();}else{observer?.disconnect();for(const restore of originals.values())restore();originals.clear();if(wrapped&&window.openFamilyForm===wrapped)window.openFamilyForm=originalOpen;wrapped=null;}}
+ mq.addEventListener('change',change);window.addEventListener('load',queue);change();
+})();
