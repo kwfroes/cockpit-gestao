@@ -989,9 +989,67 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Na Home o botão de apps (canto inferior direito, dentro do iframe) ficava coberto pelo bot
+  // Posicionamento móvel independente dos módulos internos.
+  const botMobile = window.matchMedia('(max-width: 639.98px)');
+  const botModulo = document.getElementById('srCockpitModule');
+  const botPosKey = 'cockpit_bot_mobile_position_v1';
+  let botPos = null;
+  let botDrag = null;
+  let botBloquearClique = false;
+  try { botPos = JSON.parse(localStorage.getItem(botPosKey)); } catch (_) {}
+  function posicionarBotMobile() {
+    if (!botModulo || !botMobile.matches) return;
+    const h = window.innerHeight;
+    const min = 112, max = Math.max(min, h - 150);
+    const y = botPos && Number.isFinite(botPos.y) ? Math.max(min, Math.min(max, botPos.y * h)) : max;
+    const lado = botPos?.lado === 'left' ? 'left' : 'right';
+    botModulo.style.setProperty('--bot-y', y + 'px');
+    botModulo.dataset.botSide = lado;
+    botModulo.dataset.botDock = botPos?.dock ? 'true' : 'false';
+  }
+  if (triggerBtn && botModulo) {
+    triggerBtn.addEventListener('pointerdown', e => {
+      if (!botMobile.matches || !chatWindow.classList.contains('hidden') || !e.isPrimary || e.button !== 0) return;
+      botBloquearClique = false;
+      botDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+      triggerBtn.setPointerCapture(e.pointerId);
+    });
+    triggerBtn.addEventListener('pointermove', e => {
+      if (!botDrag || botDrag.id !== e.pointerId) return;
+      if (!botDrag.moved && Math.hypot(e.clientX-botDrag.x,e.clientY-botDrag.y)<8) return;
+      botDrag.moved = true;
+      botModulo.dataset.botDragging = 'true';
+      botModulo.dataset.botDock = 'false';
+      botModulo.style.setProperty('--bot-x', Math.max(22,Math.min(window.innerWidth-22,e.clientX))+'px');
+      botModulo.style.setProperty('--bot-y', Math.max(112,Math.min(Math.max(112,window.innerHeight-150),e.clientY))+'px');
+    });
+    function terminarArrasto(e) {
+      if (!botDrag || botDrag.id !== e.pointerId) return;
+      if (botDrag.moved) {
+        botBloquearClique = true;
+        if (e.type !== 'pointercancel') {
+          botPos = { lado: e.clientX < window.innerWidth/2 ? 'left' : 'right', y: e.clientY/window.innerHeight, dock: e.clientX < 38 || e.clientX > window.innerWidth-38 };
+          try { localStorage.setItem(botPosKey, JSON.stringify(botPos)); } catch (_) {}
+        }
+      }
+      botDrag = null;
+      delete botModulo.dataset.botDragging;
+      posicionarBotMobile();
+    }
+    triggerBtn.addEventListener('pointerup', terminarArrasto);
+    triggerBtn.addEventListener('pointercancel', terminarArrasto);
+    triggerBtn.addEventListener('click', e => {
+      if (botBloquearClique && e.detail !== 0) { e.preventDefault(); e.stopImmediatePropagation(); botBloquearClique = false; }
+    }, true);
+    window.addEventListener('resize', posicionarBotMobile);
+    botMobile.addEventListener('change', aplicarPosicaoBot);
+    posicionarBotMobile();
+  }
+
   function aplicarPosicaoBot() {
     const mod = document.getElementById('srCockpitModule');
     if (!mod) return;
+    if (botMobile.matches) { posicionarBotMobile(); return; }
     mod.style.transition = 'bottom 300ms ease, right 300ms ease';
     const naHome = estaNaHome() && POSICAO_NA_HOME !== 'nenhuma';
     mod.style.bottom = naHome && POSICAO_NA_HOME === 'acima' ? DISTANCIA_BOTAO_APPS : '';
