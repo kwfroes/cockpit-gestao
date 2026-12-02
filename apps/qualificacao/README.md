@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.6, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.6 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.7, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.7 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -195,3 +195,23 @@ Manter este README junto ao código e atualizar contratos, dependências, decis�
 | Supabase | functions.invoke: `gerar-base-legal-documento`, `gerar-fundamentacao-legal` | script_reanalise_juridica.js |
 
 As consultas públicas acima não enviam credenciais explícitas no código. CNPJ: limite local de cinco consultas por minuto, timeout de 12 segundos por fonte, fallback BrasilAPI → Minha Receita em falhas transitórias; 400 e 404 encerram a tentativa. Alternativa: anexar comprovante PDF/HTML. O limite local não representa a cota oficial dos provedores. Documentação de referência: https://brasilapi.com.br/docs e https://servicodados.ibge.gov.br/api/docs/cnae. Custos, cotas externas, SLA, modelos de IA e implementação das Edge Functions não foram verificados; não presumir gratuidade contratual ou disponibilidade. Inventário baseado no snapshot original dos scripts, sem inspeção do backend.
+
+
+## Versão 1.0.7 — telas secundárias e catálogo
+
+- Catálogo: seletor de situação em largura total, botões Indicadores/Ações compactos, cartões com metadados alinhados e áreas de toque de 44 px; alertas e indicadores expandidos têm rolagem quando necessário.
+- Itens de compra por família: busca e paginação preservadas, lista com altura flexível e rolagem própria.
+- Reanálise de CNAEs extintos: instruções, candidatos, busca, substituição e remoção preservados; ações organizadas e área de leitura independente.
+- Validação de sugestões: cabeçalhos e ações compactos; IA, aprovação e rejeição continuam sob controle das funções e permissões originais.
+- Exportação por ramo: pesquisa, tamanho da fatia, ranking e botões JSON/ZIP adaptados; nenhuma alteração na exportação.
+- Parecer técnico, descrição de ramo, sugestão de CNAE e vínculo em lote: cabeçalhos, conteúdo e rodapés ajustados.
+- Detalhe de reanálise jurídica: conteúdo rolável, ações de sugerir fundamentação e validar preservadas.
+- Motor de CNAE: apresentação do progresso e do resumo compactada, sem alterar execução ou fechamento automático.
+
+Todas as novas regras estão sob `@media (max-width:850px)` e `.qt-mobile`. A única mudança em JS é o rótulo mobile do botão Ações. Nenhum JSON ou script funcional foi incluído no pacote.
+
+### Homologação adicional
+
+Testar em 320, 360, 390 e 850 px, orientação vertical/horizontal, tema claro/escuro; confirmar pesquisa, paginação e últimos registros de itens; expandir indicadores e ações do catálogo; verificar textos longos, estados vazios, erros, botões desabilitados, permissões de usuário/gestor e modais aninhados. Validar operações administrativas apenas em ambiente de teste. Testar também desktop acima de 850 px e retorno após redimensionamento.
+
+Rollback desta atualização: restaurar os quatro arquivos da 1.0.6 (não remover os adaptadores mobile).
