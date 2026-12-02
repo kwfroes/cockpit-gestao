@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.1, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.1 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.2, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.2 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -139,3 +139,14 @@ Manter este README junto ao código e atualizar contratos, dependências, decis�
 - Menu Mais opções com fechamento explícito e modo imersivo; restauração ao fechar.
 - Testar em aparelho real: rolar até a sexta família, abrir/fechar modais, filtros, paginação, catálogo, permissões, tema claro/escuro e retorno ao desktop. A causa exata do bloqueio anterior ainda requer confirmação em produção.
 - Publicação incremental dos quatro arquivos; nenhum JSON ou motor funcional alterado.
+
+
+## Versão 1.0.2 — correção de sobreposição
+
+- Grid mobile com linhas de altura intrínseca (`grid-auto-rows: max-content`) e cards sem altura percentual. Preserva rolagem independente e conteúdo integral.
+- Cabeçalhos de modais sem quebra do botão de fechar; menu Mais opções com título e fechamento compacto.
+- Fila de trabalho com filtros, ações e indicadores recolhíveis, mantendo controles originais e permissões.
+- Formulário de família mais compacto, ações sticky ao alcançar o rodapé; gerenciamento de documentos com contraste e espaçamento ajustados; catálogo mais compacto.
+- Alterações restritas ao breakpoint de 850 px. Testar em navegador real: sobreposição, rolagem, filtros, ações administrativas, teclado, tema e desktop.
+- A posição do assistente flutuante na tela principal depende do host e não foi alterada nesta versão.
+- Nenhum JSON ou motor funcional modificado. Validação estática não equivale a homologação.
