@@ -914,6 +914,7 @@ async function initApp() {
         updateDatalist(); 
         checkWelcomeModal();
         enviarStatsParaHome();
+        window.qtCnaeAdvancedReady = true;
 
     } catch (err) {
         console.error("Erro crítico na inicialização:", err);
@@ -6485,3 +6486,11 @@ gerenciarRolagemDoFundo();
 
 // Inicia o App
 initApp();
+// Busca avançada 1.1.0: leitura do catálogo atual, sem mutações ou novas consultas.
+window.qtCnaeAdvancedSnapshot = () => {
+    if (!window.qtCnaeAdvancedReady) return null;
+    return construirCatalogoCnaes().lista.filter(e => !e.placeholder).map(e => ({
+        dig: e.dig, descricao: e.descricao, secao: e.secao, situacao: e.situacao,
+        divergente: e.divergente, familias: e.familias.map(f => ({codigo: f.codigo, descricao: f.descricao}))
+    }));
+};

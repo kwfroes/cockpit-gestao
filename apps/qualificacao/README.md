@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.7, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.7 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Para a versão 1.1.0 publicar `index.html`, `mobile.css`, `mobile.js`, `script.js`, `cnae_avancado.js`, `cnae_avancado.css` e `README.md` em `apps/qualificacao/`. O `script.js` deriva do ZIP original enviado; antes de substituir, conferir se o repositório não contém alterações posteriores. O diff funcional previsto está no arquivo `script-1.1.0.patch` (referência, não publicar; alternativamente aplicar o patch ao script atual e não substituir o script inteiro). Versionamento e cache: `?v=1.1.0`. Rollback para 1.0.7: restaurar HTML, script, CSS/JS mobile e README da versão anterior; remover os dois novos arquivos. Não alterar JSONs nem executar migrações.
 
 ## 9. Homologação e manutenção
 
@@ -215,3 +215,17 @@ Todas as novas regras estão sob `@media (max-width:850px)` e `.qt-mobile`. A ú
 Testar em 320, 360, 390 e 850 px, orientação vertical/horizontal, tema claro/escuro; confirmar pesquisa, paginação e últimos registros de itens; expandir indicadores e ações do catálogo; verificar textos longos, estados vazios, erros, botões desabilitados, permissões de usuário/gestor e modais aninhados. Validar operações administrativas apenas em ambiente de teste. Testar também desktop acima de 850 px e retorno após redimensionamento.
 
 Rollback desta atualização: restaurar os quatro arquivos da 1.0.6 (não remover os adaptadores mobile).
+
+
+## Versão 1.1.0 — Busca avançada de CNAEs
+
+- Entrada: Consultar CNAEs → Busca avançada; a pesquisa rápida, importação CSV e consulta individual originais permanecem.
+- `cnae_avancado.js`: carrega `subclasses.json` sob demanda (uma carga própria em memória durante a sessão), normaliza códigos e texto, usa `separarObservacoes` de `cnae_busca.js`, combina os filtros e apresenta lista paginada (40 por lote) ou árvore por seção, divisão, grupo, classe e subclasse.
+- Base original verificada: 1.332 subclasses únicas, 671 classes. A ausência de um código no JSON não comprova extinção. Extras do catálogo aparecem sem hierarquia oficial confirmada; filtros hierárquicos excluem esses extras.
+- `script.js`: indicador de inicialização bem-sucedida e ponte `qtCnaeAdvancedSnapshot()` para leitura de `construirCatalogoCnaes()`; não cria API, não escreve no banco nem modifica os vínculos. A atualização dos vínculos consulta o estado já carregado pelo módulo, não força sincronização remota. Se indisponível, não tratar vínculos como zero; filtro de vínculos desativado.
+- Pesquisa textual ignora acentos e combina termos; notas de exclusão só são pesquisadas na opção explícita. Não representa análise automática de compatibilidade técnica.
+- Seleção múltipla permanece durante a sessão da tela, inclusive fora do filtro; limpar seleção explicitamente. Exportação CSV ou cópia usa os selecionados ou todos os resultados filtrados se não houver seleção. Sem histórico persistente ou vinculação em lote nesta entrega.
+- Consulta individual reutiliza `reabrirBuscaIbgeDireto`, inclusive para extras; essa ação pode utilizar API externa conforme o fluxo antigo.
+- `cnae_avancado.css`: escopo próprio, desktop com painel lateral e linhas em colunas; mobile até 850 px com filtros recolhíveis, cards, áreas de toque de 44 px e rolagem independente. O modal usa a estrutura `.fixed.inset-0` detectada pelo modo imersivo existente e z-index 155, abaixo da consulta individual (160).
+- Homologar: filtros independentes e encadeados, arroz/milho/trigo na classe 01113, notas negativas, extras e falha de carga, vínculos, árvore, CSV, seleção, retorno de detalhes, tema e redimensionamento, permissões e regressão do desktop.
+- Teste de navegador local bloqueado pela política do ambiente (ERR_BLOCKED_BY_ADMINISTRATOR); testes de sintaxe e dados não substituem homologação autenticada. Repositório remoto não acessível para conferir alterações posteriores ao ZIP.
