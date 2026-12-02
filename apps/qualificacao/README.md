@@ -114,7 +114,7 @@ O desktop continua usando o HTML e Tailwind originais. `mobile.css` tem media qu
 
 ## 8. Publicação e rollback
 
-Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.3, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.3 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
+Publicar somente `index.html`, `mobile.css`, `mobile.js` e `README.md` em `apps/qualificacao/`. O ZIP de atualização contém apenas esses arquivos; manter os demais no repositório. O HTML contém referências mobile com ?v=1.0.4, meta app-version e indicador visual exclusivo do mobile. Atualizar os identificadores a cada release; se o HTML estiver em cache, testar index.html?v=1.0.4 e revisar a URL do iframe e eventual Service Worker. Não executar migrações nem alterar JSONs. Fazer commit separado e preferir branch de homologação. Rollback: restaurar index.html anterior e remover os dois arquivos mobile; README pode permanecer com nota histórica.
 
 ## 9. Homologação e manutenção
 
@@ -157,3 +157,10 @@ Manter este README junto ao código e atualizar contratos, dependências, decis�
 - Consulta IBGE: código formatado apenas na apresentação, hierarquia recolhível, abas compactas e rolagem do corpo. Notas preserva o conteúdo de Observações.
 - Adaptador observa a criação dinâmica dos resultados, preserva os controles originais e restaura os rótulos e posições ao sair do breakpoint. Nenhum JSON ou motor alterado.
 - Homologar consultas por PDF/API/manual, abas, relatórios, filtros, vínculos, pesquisas sucessivas, temas e transição desktop/mobile. Testes de sintaxe não substituem homologação autenticada.
+
+## Versão 1.0.4 — refinamento da análise de CNPJ
+
+- Remove o padding superior do contêiner rolável e estende a barra sticky de pesquisa e abas até as bordas, com fundo opaco nos dois temas e camada superior aos resultados. O resumo continua rolável.
+- Compacta títulos, códigos, etiquetas e espaçamentos dos cards; preserva alvos de toque de 44 px nas ações principais. Melhora o contraste de Relatórios no tema escuro.
+- Ajusta a tipografia da abertura da análise documental. Alterações exclusivamente CSS mobile (até 850 px); JavaScript funcional e dados intactos. Atualiza referências de cache para 1.0.4.
+- Homologar no celular: rolar ambas as abas, conferir ausência de texto acima da pesquisa, expandir compatibilidades, selecionar CNAEs, abrir relatórios e conferir ambos os temas. Verificar desktop sem regressão. Rollback: restaurar os quatro arquivos da versão 1.0.3.
