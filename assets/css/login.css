@@ -1,0 +1,13 @@
+html.dark { color-scheme: dark; }
+#loginOverlay { overflow-y:auto; overscroll-behavior:contain; }
+@media(max-width:639.98px){#loginOverlay{padding:12px;justify-content:safe center;} #loginOverlay > div{padding:20px;} #forcedPasswordModal,#registerModal,#resetModal,#errorModal,#successModal{padding:12px;overflow-y:auto;} }
+@media(max-height:650px){#loginOverlay{justify-content:flex-start;} }
+
+.password-wrap { position:relative; }
+.password-wrap input { padding-right:3rem; }
+#togglePassword { position:absolute; right:0; top:0; bottom:0; width:44px; display:grid; place-items:center; color:#64748b; border-radius:8px; }
+.dark #togglePassword {color:#cbd5e1;}
+#togglePassword:focus-visible {outline:2px solid #2563eb;outline-offset:-3px;}
+[hidden] {display:none!important;}
+#turnstileWidget {max-width:100%;min-width:0;}
+@media(max-width:639.98px){#loginOverlay input:not([type=checkbox]){font-size:16px;} #loginOverlay>div{flex-shrink:0;}}

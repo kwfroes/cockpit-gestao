@@ -1512,17 +1512,8 @@ function updateDatalist() {
 
 // --- BOAS-VINDAS E UTILITÁRIOS ---
 function checkWelcomeModal() {
-    if (!localStorage.getItem("qualificacao_welcome_hidden")) {
-        document.getElementById("welcomeModalQualificacao").classList.remove("hidden");
-    }
+    window.QualificacaoWelcome?.check();
 }
-
-window.closeWelcomeModalQualificacao = () => {
-    if (document.getElementById("dontShowAgainQualificacao").checked) {
-        localStorage.setItem("qualificacao_welcome_hidden", "true");
-    }
-    document.getElementById("welcomeModalQualificacao").classList.add("hidden");
-};
 
 window.exportFullBase = () => {
     const dataStr = JSON.stringify(familyData, null, 2);

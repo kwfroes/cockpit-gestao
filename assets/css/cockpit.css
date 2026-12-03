@@ -1,0 +1,187 @@
+
+      /* CONFIGURAÇÃO GLOBAL DO MODO ESCURO */
+      html.dark {
+        color-scheme: dark; /* Avisa ao navegador para pintar scrollbars e inputs nativos */
+      }
+
+      /* Scrollbar Dark Mode Suave */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: #888;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #555;
+      }
+
+      /* Scrollbar Dark Específico */
+      .dark ::-webkit-scrollbar-track {
+        background: #0f172a;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background-color: #334155;
+      }
+      .dark ::-webkit-scrollbar-thumb:hover {
+        background-color: #475569;
+      }
+
+      /* Estilos visuais para as respostas em Markdown do Sr. Cockpit */
+      .cockpit-markdown { font-size: 0.75rem; line-height: 1.4; }
+      .cockpit-markdown p { margin-bottom: 0.75rem; }
+      .cockpit-markdown strong { font-weight: 600; color: #2563eb; }
+      .dark .cockpit-markdown strong { color: #60a5fa; }
+      .cockpit-markdown ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; }
+      .cockpit-markdown ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.75rem; }
+      .cockpit-markdown li { margin-bottom: 0.25rem; }
+      .cockpit-markdown table { width: 100%; border-collapse: collapse; margin-bottom: 0.75rem; border-radius: 4px; overflow: hidden; }
+      .cockpit-markdown th, .cockpit-markdown td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: left; }
+      .cockpit-markdown th { background-color: #f1f5f9; font-weight: 600; }
+      .dark .cockpit-markdown th, .dark .cockpit-markdown td { border-color: #475569; }
+      .dark .cockpit-markdown th { background-color: #334155; }
+      .cockpit-markdown h1, .cockpit-markdown h2, .cockpit-markdown h3 { font-weight: bold; margin: 1rem 0 0.5rem 0; }
+      /* ===== Céu do relógio (barra superior): dia, noite e tempo ===== */
+      .sky-trigger {
+        position: relative; overflow: hidden; isolation: isolate;
+        background: linear-gradient(180deg, var(--sky-top, #1e293b), var(--sky-bot, #334155));
+        color: var(--sky-ink, #fff);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 1px 2px rgba(0,0,0,.25);
+        transition: filter .2s ease, box-shadow .2s ease;
+      }
+      .sky-trigger:hover { filter: brightness(1.08) saturate(1.1); }
+      .sky-trigger:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+      .sky-trigger #infoText {
+        color: var(--sky-ink, #fff); text-shadow: var(--sky-halo, none);
+        background: var(--sky-pill, transparent); border-radius: 6px; padding: 0 6px; margin: 0 -6px;
+        transition-property: opacity, color, background-color;
+      }
+      /* Camadas (de trás para frente): estrelas, sol/lua, nuvens, névoa, chuva, relâmpago */
+      .sky-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+      .sky-stars { position: absolute; inset: 0; opacity: var(--sky-stars, 0); transition: opacity 1.5s ease; }
+      .sky-star {
+        position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
+        animation: skyTwinkle 3.2s ease-in-out infinite;
+      }
+      .sky-body {
+        position: absolute; width: 12px; height: 12px; border-radius: 50%;
+        left: 8%; top: 96%; transform: translate(-50%, -50%);
+        transition: left 1.2s linear, top 1.2s linear, opacity 1.5s ease, filter 1.5s ease;
+      }
+      .sky-body.sun {
+        background: radial-gradient(circle at 35% 35%, #fff7c2, #ffd23f 55%, #ffab1f);
+        box-shadow: 0 0 6px 2px rgba(255,210,63,.75), 0 0 14px 6px rgba(255,170,31,.35);
+        animation: skySun 4s ease-in-out infinite;
+      }
+      .sky-body.moon {
+        background: transparent; transform: translate(-50%, -50%) rotate(-25deg);
+        box-shadow: inset -4px 0 0 0 #eef2ff, 0 0 8px 2px rgba(170,190,255,.35);
+      }
+      .sky-clouds { position: absolute; inset: 0; }
+      .sky-cloud {
+        position: absolute; left: 0; width: 3em; height: .85em; border-radius: 1em;
+        background: rgb(var(--sky-cloud, 255, 255, 255)); opacity: 0;
+        transition: opacity 1.5s ease;
+        animation: skyDrift calc(var(--sky-dur, 62s) * var(--f, 1)) linear infinite;
+        animation-delay: calc(var(--d, 0) * -1s);
+      }
+      .sky-cloud::before, .sky-cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+      .sky-cloud::before { width: 1.25em; height: 1.25em; left: .35em; top: -.6em; }
+      .sky-cloud::after  { width: 1.6em;  height: 1.6em;  left: 1em;   top: -.85em; }
+      .sky-fog {
+        position: absolute; inset: 0; opacity: var(--sky-fog-op, 0); transition: opacity 1.5s ease;
+        background:
+          linear-gradient(90deg, transparent 0, rgba(var(--sky-fog-rgb, 230, 235, 245), .8) 22%, transparent 45%, rgba(var(--sky-fog-rgb, 230, 235, 245), .7) 70%, transparent 100%),
+          linear-gradient(180deg, transparent 10%, rgba(var(--sky-fog-rgb, 230, 235, 245), .55));
+        background-size: 200% 100%, 100% 100%;
+        animation: skyFog 26s linear infinite;
+      }
+      .sky-rain { position: absolute; inset: 0; }
+      .sky-drop {
+        position: absolute; top: -10px; width: 1.5px; height: 8px;
+        background: linear-gradient(180deg, rgba(210,225,255,0), rgba(225,236,255,.95));
+        animation: skyRain calc((.55s + var(--j, 0) * .12s) * var(--sky-rain-k, 1)) linear infinite;
+      }
+      .sky-rain.snow .sky-drop {
+        width: 2px; height: 2px; border-radius: 50%; background: #fff;
+        animation-name: skySnow;
+        animation-duration: calc((2.2s + var(--j, 0) * .5s) * var(--sky-rain-k, 1));
+      }
+      .sky-flash { position: absolute; inset: 0; opacity: 0; }
+      .sky-flash.on { background: rgba(255,255,255,.55); animation: skyFlash 9s linear infinite; }
+      .sky-bolt {
+        display: none; position: absolute; left: 72%; top: 0; width: 8px; height: 22px; background: #fff6c8;
+        clip-path: polygon(55% 0, 20% 55%, 45% 55%, 25% 100%, 80% 40%, 52% 40%, 80% 0);
+      }
+      .sky-flash.on .sky-bolt { display: block; }
+      @keyframes skySun { 0%,100% { box-shadow: 0 0 6px 2px rgba(255,210,63,.75), 0 0 14px 6px rgba(255,170,31,.30); } 50% { box-shadow: 0 0 8px 3px rgba(255,210,63,.9), 0 0 18px 8px rgba(255,170,31,.45); } }
+      @keyframes skyTwinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+      @keyframes skyDrift { from { left: -35%; } to { left: 105%; } }
+      @keyframes skyFog { from { background-position: 0 0, 0 0; } to { background-position: 200% 0, 0 0; } }
+      @keyframes skyRain { from { transform: translate(0, -10px) rotate(12deg); } to { transform: translate(-8px, var(--sky-fall, 46px)) rotate(12deg); } }
+      @keyframes skySnow { 0% { transform: translate(0, -6px); } 50% { transform: translate(4px, calc(var(--sky-fall, 46px) * .42)); } 100% { transform: translate(-2px, calc(var(--sky-fall, 46px) * .91)); } }
+      @keyframes skyFlash { 0%, 57% { opacity: 0; } 58% { opacity: .9; } 60% { opacity: .05; } 62% { opacity: .7; } 65%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .sky-star, .sky-body.sun, .sky-cloud, .sky-fog { animation: none; }
+        .sky-body { transition: none; }
+        .sky-flash.on { animation: none; opacity: 0; }
+      }
+
+      /* ===== Cartão do modal do clima: o céu atrás do cabeçalho do modal ===== */
+      .sky-banner { --sky-fall: 104px; cursor: default; }
+      .sky-banner:hover { filter: none; }
+      .sky-banner .sky-body { width: 20px; height: 20px; }
+      .sky-banner .sky-body.moon { box-shadow: inset -6px 0 0 0 #eef2ff, 0 0 10px 3px rgba(170,190,255,.35); }
+      .sky-banner .sky-cloud { transform: scale(1.7); transform-origin: 0 50%; filter: opacity(.75); }
+      .sky-banner .sky-star { width: 3px; height: 3px; }
+      .sky-banner .sky-drop { height: 12px; }
+      .sb-t {
+        display: block; width: fit-content; color: var(--sky-b-ink, #fff); text-shadow: var(--sky-b-halo, none);
+        border-radius: 6px; padding: 0 6px; margin-left: -6px;
+        -webkit-backdrop-filter: blur(2.5px) brightness(var(--sky-b-bri, 1)); backdrop-filter: blur(2.5px) brightness(var(--sky-b-bri, 1)); /* vidro fosco: apaga estrelas e gotas e ajusta o brilho do fundo atrás das letras */
+        transition: color .6s ease, background-color .6s ease;
+      }
+      .sb-s { background: var(--sky-b-pill, transparent); }
+      .sb-l { background: var(--sky-b-pill-l, transparent); }
+      /* ===== Cabeçalho no celular (< 640 px): o título se alterna com o céu ===== */
+      .brand-sky { display: none; }
+      @media (max-width: 639.98px) {
+        #weatherTrigger { display: none; }  /* o céu da barra superior não cabe aqui: no celular ele vira o do cabeçalho */
+        .wx-wrap { display: contents; }     /* sem caixa, mas o modal do clima continua funcionando */
+        /* <mobile-only-header> */
+        .brand-swap h1 { transition: opacity .6s ease; }
+        .brand-swap[data-mode="sky"] h1 { opacity: 0; }  /* continua no HTML (leitores de tela), só some da vista */
+        .brand-sky {
+          display: flex; align-items: center; justify-content: center;
+          position: absolute; top: 50%; left: 3.25rem; right: .5rem; height: 2.25rem; transform: translateY(-50%);
+          padding: 0 .5rem; border: 0; border-radius: .5rem; cursor: pointer;
+          opacity: 0; pointer-events: none; transition: opacity .6s ease, filter .2s ease;
+        }
+        .brand-swap[data-mode="sky"] .brand-sky { opacity: 1; pointer-events: auto; }
+        .brand-swap:not([data-mode="sky"]) .brand-sky * { animation-play-state: paused; }  /* não gasta bateria quando está invisível */
+        .brand-sky-text {
+          position: relative; z-index: 10; display: block; max-width: 100%;
+          overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+          font-family: inherit; font-size: 12px; line-height: 1.35; font-weight: 500;
+          color: var(--sky-ink, #fff); text-shadow: var(--sky-halo, none);
+          background: var(--sky-pill, transparent); border-radius: 6px; padding: 0 6px;
+          transition: opacity .25s ease, color .6s ease, background-color .6s ease;
+        }
+        /* Celulares muito estreitos (<= 350 px): o céu cobre também o logo, para os textos caberem */
+        @media (max-width: 350px) {
+          .brand-sky { left: 0; }
+          .brand-swap img { transition: opacity .6s ease; }
+          .brand-swap[data-mode="sky"] img { opacity: 0; }  /* o logo some junto, para não aparecer atrás do cartão */
+        }
+        /* </mobile-only-header> */
+        /* Modal do clima: cartão centralizado, com margem nos dois lados */
+        #weatherModal { position: fixed; top: 4.25rem; left: .75rem; right: .75rem; width: auto; margin-top: 0; transform-origin: top center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .brand-swap h1, .brand-sky, .brand-sky-text { transition: none; }
+      }
+    

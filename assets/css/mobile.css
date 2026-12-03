@@ -1,0 +1,26 @@
+/* Cockpit 2.0.0 — somente viewport mobile */
+@media(max-width:767.98px){
+  #mainContent {height:100vh;height:100dvh;min-height:0;min-width:0;}
+  #appContainer {min-height:0;min-width:0;height:auto;overflow:hidden;}
+  #appContainer iframe {max-width:100%;max-height:100%;}
+  #tabBar {flex:0 0 auto;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+  #tabBar>div {flex-shrink:0;}
+  #sidebar {max-width:calc(100vw - 44px);padding-bottom:env(safe-area-inset-bottom,0px);}
+  #sidebar nav {min-height:0;overscroll-behavior:contain;}
+  #notificationsModal {position:fixed;top:4.25rem;left:.75rem;right:.75rem;width:auto;margin-top:0;}
+  #notificationsList {max-height:65vh;max-height:calc(100dvh - 10rem);}
+  #srCockpitModule {right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));}
+  #srCockpitMainIcon {width:44px;height:44px;}
+  #srCockpitTrigger {min-width:44px;min-height:44px;}
+  #srCockpitTrigger>div {animation:none;}
+  #cockpitChatWindow {width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 124px);max-height:calc(100dvh - 124px);margin-bottom:8px;}
+  #cockpitInput {font-size:16px;}
+  #myProfileModal,#cropperProfileModal,#errorModal,#successModal,#logoutModal,#registerModal,#resetModal {padding:12px;overflow-y:auto;}
+  #myProfileModal>div,#cropperProfileModal>div,#errorModal>div,#successModal>div,#logoutModal>div,#registerModal>div,#resetModal>div {max-height:calc(100dvh - 24px);overflow-y:auto;}
+}
+@media(max-width:639.98px){
+ body>header {padding-inline:8px;gap:4px;}
+ body>header>div:last-child {gap:4px;flex-shrink:0;}
+ #menuButton {margin-right:0;min-width:44px;min-height:44px;}
+ #brandTitle {font-size:1rem;}
+}

@@ -229,3 +229,19 @@ Rollback desta atualização: restaurar os quatro arquivos da 1.0.6 (não remove
 - `cnae_avancado.css`: escopo próprio, desktop com painel lateral e linhas em colunas; mobile até 850 px com filtros recolhíveis, cards, áreas de toque de 44 px e rolagem independente. O modal usa a estrutura `.fixed.inset-0` detectada pelo modo imersivo existente e z-index 155, abaixo da consulta individual (160).
 - Homologar: filtros independentes e encadeados, arroz/milho/trigo na classe 01113, notas negativas, extras e falha de carga, vínculos, árvore, CSV, seleção, retorno de detalhes, tema e redimensionamento, permissões e regressão do desktop.
 - Teste de navegador local bloqueado pela política do ambiente (ERR_BLOCKED_BY_ADMINISTRATOR); testes de sintaxe e dados não substituem homologação autenticada. Repositório remoto não acessível para conferir alterações posteriores ao ZIP.
+
+## Versão 1.1.1 — Boas-vindas e novidades
+
+- Correção do CSS mobile: a regra genérica de cabeçalho não deve transformar a apresentação em uma linha flex.
+- Modal responsivo, com rolagem e ação de confirmação proporcional.
+- Novidades por release, independentes da opção de ocultar a apresentação. Após confirmar, o ID é salvo em localStorage (`qualificacao_last_seen_release`), por navegador. O link no cabeçalho permite consultar novamente.
+- Para uma atualização relevante, editar `release-notes.js`: atualizar `id`, `version` e a lista de mudanças voltada ao usuário. Para correções internas sem novidades, preservar o ID. Atualizar a versão e cache-busting no HTML.
+- Publicar em apps/qualificacao: index.html, script.js, mobile.css, welcome.css, release-notes.js e README.md. Nenhum JSON modificado.
+- Homologar: 320–850 px, desktop, tema escuro/claro, introdução oculta e release ainda não vista, confirmação, recarga e abertura manual.
+
+## Versão 1.1.2 — Catálogo e busca avançada
+
+- Acesso direto à busca avançada no Catálogo de CNAEs (fora do painel Ações), além da pesquisa manual.
+- A tela avançada restaura o modal de origem ao fechar. Hierarquia normalizada para IDs numéricos/textuais, preservando zeros iniciais dos códigos de subclasse.
+- Ações mobile lado a lado com rótulos curtos, áreas de toque de 44 px e rótulos completos para leitores de tela. Desktop preserva os rótulos originais.
+- Publicar os arquivos do pacote em apps/qualificacao. Nenhum JSON modificado. Homologar ambas as entradas, filtros em cascata, consulta individual e retorno ao catálogo.

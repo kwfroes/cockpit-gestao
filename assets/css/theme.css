@@ -1,0 +1,156 @@
+/* theme.css – PADRÃO COCKPIT GESTÃO */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  /* Variáveis Originais */
+  --primary-500: #004a80;
+  --primary-600: #003860;
+  --success: #10b981;
+  --danger: #ef4444;
+
+  /* Variáveis trazidas do HTML */
+  --primary: #004a80; /* Mantido para compatibilidade com classes inline */
+  --sidebar: #0f172a;
+}
+
+* {
+  font-family: "Inter", sans-serif;
+}
+body {
+  background-color: #f3f4f6;
+  color: #111827;
+  transition: all 0.3s;
+}
+
+.dark body {
+  background-color: #0f172a; /* Slate-900 */
+  color: #f3f4f6;
+}
+
+.bg-primary {
+  background-color: var(--primary-500);
+}
+.text-primary {
+  color: var(--primary-500);
+}
+
+/* --- Regras Específicas do Layout (Movidas do HTML) --- */
+
+.bg-sidebar {
+  background-color: var(--sidebar);
+}
+
+.active-link {
+  background-color: #94a3b8; /* cinza médio (modo claro) */
+  border-left: 4px solid var(--primary);
+  color: #1e293b; /* texto escuro */
+}
+
+.dark .active-link {
+  background-color: #1e293b; 
+  color: #ffffff;
+}
+
+/* Ajuste do iframe para considerar header mobile */
+iframe {
+  border: none;
+  width: 100%;
+  height: calc(100vh - 64px);
+  background: transparent;
+}
+
+/* --- Componentes Padrão (Originais) --- */
+
+/* Botões padrão */
+.btn-primary {
+  background-color: var(--primary-500);
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background-color: var(--primary-600);
+  transform: scale(1.05);
+}
+
+.btn-success {
+  background-color: var(--success);
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: opacity 0.2s;
+  border: none;
+  cursor: pointer;
+}
+.btn-success:hover {
+  opacity: 0.9;
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: opacity 0.2s;
+  border: none;
+  cursor: pointer;
+}
+.btn-danger:hover {
+  opacity: 0.9;
+}
+
+/* Cards padrão */
+.card {
+  background-color: white;
+  border-radius: 1rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  transition: box-shadow 0.3s;
+}
+.card:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Inputs padrão */
+.input {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s;
+}
+.input:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 2px var(--primary-500);
+}
+
+
+/* Sr. Cockpit: ajustes exclusivos para smartphones. */
+@media (max-width: 639.98px) {
+  #srCockpitModule { top: var(--bot-y, 65vh) !important; bottom: auto !important; right: 8px !important; left: auto !important; transform: translateY(-50%); transition: none !important; }
+  #srCockpitModule[data-bot-side="left"] { left: 8px !important; right: auto !important; align-items: flex-start; }
+  #srCockpitModule[data-bot-dock="true"] { right: -12px !important; }
+  #srCockpitModule[data-bot-side="left"][data-bot-dock="true"] { left: -12px !important; right: auto !important; }
+  #srCockpitModule[data-bot-dragging="true"] { left: var(--bot-x) !important; right: auto !important; transform: translate(-50%, -50%); }
+  #srCockpitTrigger { width: 44px; height: 44px; touch-action: none; transform: none !important; }
+  #srCockpitTrigger > div { animation: none !important; }
+  #srCockpitMainIcon { width: 44px; height: 44px; }
+  #srCockpitBadge { right: 2px; top: 0; }
+  #srCockpitBolha { position: absolute; bottom: 48px; right: 0; width: min(260px, 75vw); }
+  #srCockpitModule[data-bot-side="left"] #srCockpitBolha { left: 0; right: auto; }
+  #srCockpitModule:has(#cockpitChatWindow:not(.hidden)) { top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; left: 8px !important; right: 8px !important; transform: none; align-items: flex-end; }
+  #cockpitChatWindow { width: 100% !important; max-width: 100%; max-height: calc(100dvh - 84px) !important; margin-bottom: 8px; }
+  #cockpitChatWindow:not(.hidden) ~ #srCockpitTrigger { touch-action: manipulation; }
+  #cockpitInput { font-size: 16px; }
+}

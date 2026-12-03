@@ -1,39 +1,19 @@
-const CACHE_NAME = "cockpit-cache-v9.2.0";
-const ASSETS_TO_CACHE = [
-  "./", // A raiz
-  "./index.html", // O HTML
-  "./script.js", // O cérebro
-  "./manifest.json",
-  // Adicione aqui qualquer CSS externo ou imagem que vc use localmente
-];
-
-// 1. Instalação: Baixa os arquivos para o celular
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    }),
-  );
+// Cache exclusivo da Home; não intercepta APIs nem páginas autenticadas do portal.
+const CACHE_NAME = "cockpit-home-v2.0.0-r3";
+const ASSETS = ["./index.html", "./script.js", "./style.css", "./manifest.json"];
+const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
-
-// 2. Requisição: Tenta pegar do cache primeiro, se falhar, vai pra internet
-self.addEventListener("fetch", (e) => {
-  e.respondWith(
-    caches.match(e.request).then((response) => {
-      return response || fetch(e.request);
-    }),
-  );
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key =>
+    key !== CACHE_NAME && (key.startsWith("cockpit-home-") || key === "cockpit-cache-v9.2.0")
+  ).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-
-// 3. Atualização: Limpa caches antigos quando muda a versão
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(
-        keyList.map((key) => {
-          if (key !== CACHE_NAME) return caches.delete(key);
-        }),
-      );
-    }),
-  );
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET" || !urls.has(event.request.url)) return;
+  event.respondWith(fetch(event.request).then(async response => {
+    if (response.ok) { const cache = await caches.open(CACHE_NAME); await cache.put(event.request, response.clone()); }
+    return response;
+  }).catch(async () => (await caches.open(CACHE_NAME)).match(event.request).then(response => response || Response.error())));
 });

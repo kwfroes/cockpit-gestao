@@ -130,7 +130,7 @@
  .qt-mobile #family-grid > div > * {flex-shrink:0;}
  .qt-mobile #family-grid > div > .mb-4 {margin-bottom:2px;}
  .qt-mobile #family-grid > div > .mb-6 {margin-bottom:6px;}
- .qt-mobile body > .fixed.inset-0 > div:first-child > div:first-child:has(>h3) {display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 12px;}
+ .qt-mobile body > .fixed.inset-0 > div:first-child > div:first-child:has(>h3):not(.qt-welcome-layout) {display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 12px;}
  .qt-mobile body > .fixed.inset-0 > div:first-child > div:first-child > h3 {flex:1;min-width:0;line-height:1.35;}
  .qt-mobile body > .fixed.inset-0 > div:first-child > div:first-child > button {flex:0 0 44px;}
  .qt-mobile .qt-menu-heading {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--qt-border);margin-bottom:6px;}
@@ -367,4 +367,14 @@
   .qt-mobile #catalogo-cnaes-tabela td:nth-child(4) button {padding:0;}
   .qt-mobile #export-json-ramos-list>div>div:last-child:has(>button[onclick^="exportarRamoJson"]) {grid-template-columns:minmax(0,1fr);}
  }
+}
+
+/* 1.1.2 — catálogo: ações numa única linha e acesso direto à busca avançada. */
+@media(max-width:850px){
+ .qt-mobile #modal-catalogo-cnaes .qt-catalog-actions:not(.qt-collapsed){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;}
+ .qt-mobile #modal-catalogo-cnaes .qt-catalog-actions>button{min-width:0;min-height:44px;padding:5px 3px;font-size:10px;line-height:1.2;letter-spacing:0;text-transform:none;white-space:normal;box-shadow:none;}
+ .qt-mobile #modal-catalogo-cnaes .qt-action-full{display:none;}
+ .qt-mobile #modal-catalogo-cnaes .qt-action-short{display:inline;}
+ .qt-mobile #modal-catalogo-cnaes .qt-catalog-tools{max-height:46dvh;gap:5px;}
+ .qt-mobile #modal-catalogo-cnaes #catalogo-cnaes-tabela{min-height:0;}
 }

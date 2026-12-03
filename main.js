@@ -7,100 +7,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   
-let currentCaptcha = "";
-let isGenerating = false; // Trava para evitar cliques múltiplos seguidos
-
-async function generateCaptcha() {
-    if (isGenerating) return;
-    isGenerating = true;
-
-    const canvas = document.getElementById('captchaCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    // 1. Efeito visual de "Carregando"
-    ctx.fillStyle = "#f3f4f6";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = "12px Inter";
-    ctx.fillStyle = "#94a3b8";
-    ctx.textAlign = "center";
-    ctx.fillText("Gerando...", canvas.width / 2, canvas.height / 2 + 5);
-
-    // 2. Delay Aleatório (1 a 3 segundos)
-    const delay = Math.floor(Math.random() * (3000 - 1000 + 1)) + 1000;
-    await new Promise(resolve => setTimeout(resolve, delay));
-
-    // 3. Lógica de Geração do Código
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    currentCaptcha = "";
-    for (let i = 0; i < 5; i++) {
-        currentCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-
-    // 4. Limpar e desenhar fundo final
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 5. RUÍDO PESADO (Antes do texto)
-    // Linhas aleatórias coloridas
-    for (let i = 0; i < 15; i++) {
-        ctx.strokeStyle = `rgba(${Math.random() * 150}, ${Math.random() * 150}, ${Math.random() * 150}, ${0.2 + Math.random() * 0.3})`;
-        ctx.lineWidth = 0.5 + Math.random() * 1.5;
-        ctx.beginPath();
-        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
-        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
-        ctx.stroke();
-    }
-
-    // Pontos de interferência (Granulação)
-    for (let i = 0; i < 60; i++) {
-        ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.2})`;
-        ctx.beginPath();
-        ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 0.8, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    // 6. Desenhar Texto
-    ctx.font = "bold 24px 'Inter', sans-serif";
-    ctx.textAlign = "start"; // Reseta o alinhamento
-    
-    for (let i = 0; i < currentCaptcha.length; i++) {
-        const x = 15 + (i * 20);
-        const y = 25 + (Math.random() * 6 - 3);
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate((Math.random() * 24 - 12) * Math.PI / 180); // Rotação mais agressiva
-        ctx.fillStyle = `rgb(${Math.random() * 50}, ${Math.random() * 50}, ${100 + Math.random() * 100})`; // Tons de azul/escuro variados
-        ctx.fillText(currentCaptcha[i], 0, 0);
-        ctx.restore();
-    }
-
-    // 7. Ruído Final (Uma linha que cruza o texto)
-    ctx.strokeStyle = "rgba(0,0,0,0.2)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, Math.random() * canvas.height);
-    ctx.bezierCurveTo(
-        canvas.width / 3, Math.random() * canvas.height,
-        (2 * canvas.width) / 3, Math.random() * canvas.height,
-        canvas.width, Math.random() * canvas.height
-    );
-    ctx.stroke();
-
-    isGenerating = false;
-}
-  window.generateCaptcha = generateCaptcha; // Expõe para o clique no ícone
-
-
   // =========================================================
   // 1. MÓDULO DE SEGURANÇA (SINGLE ENCRYPTED DB)
   // =========================================================
-  const loginOverlay = document.getElementById("loginOverlay");
-  const loginForm = document.getElementById("loginForm");
-  const userInput = document.getElementById("userInput");
-  const passwordInput = document.getElementById("passwordInput");
-  const loginError = document.getElementById("loginError");
+  const passwordInput = null;
+  let sessionReady = false;
+  CockpitSession.clear();
+  const gatedElements = [...document.body.children].filter(el => el.id !== "sessionGate" && el.tagName !== "SCRIPT");
+  gatedElements.forEach(el => el.inert = true);
 
 
   // =========================================================
@@ -383,207 +297,28 @@ async function generateCaptcha() {
   // --- Lógica de Sessão ---
 
   async function checkSession() {
-      const { data: { session }, error } = await supabase.auth.getSession();
-
-      if (session) {
-          const user = session.user;
-          
-          // 1. Adicionamos 'status' na busca do perfil
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('name, role, avatar_url, apelido, precisa_trocar_senha, allowed_apps, status, coordenacao, responsavel, user_dash')
-            .eq('id', user.id)
-            .single();
-            
-          // 2. BLOQUEIO DE INATIVO NA SESSÃO (Impede o acesso ao recarregar a página)
-          if (profile?.status === 'inativo') {
-              await supabase.auth.signOut(); // Desloga do Supabase
-              sessionStorage.clear();        // Limpa a memória
-              clearAllApps();     // Limpa a tela
-              if (typeof generateCaptcha === "function") generateCaptcha();
-              return; // Interrompe a execução aqui, não deixa criar a sessão local
-          }
-          
-          sessionStorage.setItem("cockpit_auth_token", "valid");
-          sessionStorage.setItem("cockpit_user_email", user.email);
-          sessionStorage.setItem("cockpit_user_realname", profile?.name || user.user_metadata?.name || user.email.split('@')[0]);
-          sessionStorage.setItem("cockpit_user_role", profile?.role || user.user_metadata?.role || "user");
-          sessionStorage.setItem("cockpit_user_apelido", profile?.apelido || "");
-          sessionStorage.setItem("cockpit_user_coordenacao", profile?.coordenacao || "");
-          sessionStorage.setItem("cockpit_user_responsavel", profile?.responsavel ?? false);
-          sessionStorage.setItem("cockpit_user_dash", profile?.user_dash || "");
-          
-          // Salva a lista de apps permitidos na sessão do navegador
-          const userApps = profile?.allowed_apps || ["#home"];
-          sessionStorage.setItem("cockpit_allowed_apps", JSON.stringify(userApps));
-          
-          if (profile?.avatar_url) {
-              sessionStorage.setItem("cockpit_user_avatar", profile.avatar_url);
-          } else {
-              sessionStorage.removeItem("cockpit_user_avatar");
-          }
-          
-          if (profile?.precisa_trocar_senha) {
-              document.getElementById("forcedPasswordModal").classList.remove("hidden");
-          } else {
-              unlockInterface();
-              applyPermissions(); // Aplica a ocultação baseada na lista salva
-              updateUserMenu();
-              updateUserAvatarVisuals();
-              navigate(window.location.hash || "#home");
-
-              // ==========================================
-              // INICIALIZA AS NOTIFICAÇÕES GLOBAIS E REALTIME
-              // ==========================================
-              
-              // 1. Pede permissão nativa do Windows/Mac para exibir notificações
-              if ("Notification" in window && Notification.permission === "default") {
-                  Notification.requestPermission();
-              }
-
-              // 2. Busca o status inicial do sininho
-              fetchGlobalNotifications(); 
-              
-              // 3. LIGA O ESPIÃO EM TEMPO REAL (NOVIDADE AQUI!)
-              if (typeof startDemandasListener === "function") {
-                  startDemandasListener(); 
-              }
-              
-              // 4. Cria o loop de segurança de 2 em 2 minutos
-              if (!window.cockpitNotifInterval) {
-                  window.cockpitNotifInterval = setInterval(fetchGlobalNotifications, 120000);
-              }
-          }
-      } else {
-          clearAllApps();
-          generateCaptcha();
-          
-          // Limpa o loop se o usuário deslogar/perder a sessão
-          if (window.cockpitNotifInterval) {
-              clearInterval(window.cockpitNotifInterval);
-              window.cockpitNotifInterval = null;
-          }
-          
-          // Desliga o espião de notificações ao sair
-          if (window.demandasChannel) {
-              window.demandasChannel.unsubscribe();
-          }
+    try {
+      const ctx=await CockpitSession.read();
+      if (!ctx || ctx.profile.precisa_trocar_senha || ctx.profile.status==='inativo') {
+        if(ctx?.profile.status==='inativo') await supabase.auth.signOut();
+        CockpitSession.clear(); CockpitSession.go('index.html'); return;
       }
-  }
-
-  function unlockInterface() {
-    if (loginOverlay) {
-      loginOverlay.classList.add("opacity-0", "pointer-events-none");
-      setTimeout(() => {
-        loginOverlay.style.display = "none";
-      }, 500);
+      CockpitSession.populate(ctx);
+      sessionReady=true;
+      document.getElementById('sessionGate').remove();
+      gatedElements.forEach(el => el.inert = false);
+      apiTelFlush();
+      applyPermissions(); updateUserMenu(); updateUserAvatarVisuals();
+      navigate(window.location.hash || '#home');
+      if ('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+      fetchGlobalNotifications();
+      if(typeof startDemandasListener==='function') startDemandasListener();
+      if(!window.cockpitNotifInterval) window.cockpitNotifInterval=setInterval(fetchGlobalNotifications,120000);
+    } catch(err) {
+      sessionReady=false; CockpitSession.clear();
+      const gate=document.getElementById('sessionGate');
+      if(gate){gate.textContent='Não foi possível verificar a sessão. Recarregue a página ou retorne ao login.'; const a=document.createElement('a');a.href='index.html'+location.hash;a.textContent=' Voltar ao login';a.className='underline ml-2';gate.append(a);}
     }
-    apiTelFlush(); // [MONITOR] envia eventos de API que ficaram na fila antes do login
-  }
-
-  // --- Formulário de Login ---
-if (loginForm) {
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const captchaInput = document.getElementById("captchaInput").value.toUpperCase();
-      const inputEmail = userInput.value.trim().toLowerCase(); // Agora é e-mail
-      const inputPass = passwordInput.value;
-      const btn = loginForm.querySelector("button[type='submit']");
-
-      if (captchaInput !== currentCaptcha) {
-        showError("Código de verificação incorreto.");
-        generateCaptcha();
-        return;
-      }
-
-      btn.textContent = "Autenticando...";
-      btn.disabled = true;
-
-      // Chama a autenticação do Supabase
-      const { data, error } = await supabase.auth.signInWithPassword({
-          email: inputEmail,
-          password: inputPass,
-      });
-
-      if (error) {
-        console.warn("Falha no login:", error.message); // [SEGURANÇA] nunca logar e-mail/senha digitados
-
-          supabase.from('sistema_logs').insert([{
-          usuario_nome: "Tentativa de Acesso",
-          usuario_email: inputEmail,
-          acao: "LOGIN_FALHO",
-          app_origem: "COCKPIT_PAI",
-          detalhes: { erro: error.message }
-        }]);
-    
-          showError("Credenciais inválidas ou usuário não encontrado.");
-          generateCaptcha();
-        } else {
-        // SUCESSO NO AUTH! (E-mail e senha estão certos)
-        const user = data.user;
-        
-        // 1. Buscamos 'allowed_apps' e 'status' no login também
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('name, role, avatar_url, apelido, precisa_trocar_senha, allowed_apps, status, coordenacao, responsavel, user_dash')
-          .eq('id', user.id)
-          .single();
-        
-        // 2. BLOQUEIO DE INATIVO NO LOGIN
-        if (profile?.status === 'inativo') {
-            await supabase.auth.signOut(); // Desloga imediatamente para segurança
-            showError("Acesso Bloqueado: Este usuário foi inativado pelo Administrador.");
-            generateCaptcha();
-            btn.textContent = "Entrar no Sistema";
-            btn.disabled = false;
-            return; // 🛑 INTERROMPE AQUI! Não deixa entrar.
-        }
-
-        // 3. Se for ativo, segue a vida normal:
-        sessionStorage.setItem("cockpit_auth_token", "valid");
-        sessionStorage.setItem("cockpit_user_email", user.email);
-        sessionStorage.setItem("cockpit_user_realname", profile?.name || user.user_metadata?.name || user.email.split('@')[0]);
-        sessionStorage.setItem("cockpit_user_role", profile?.role || user.user_metadata?.role || "user");
-        sessionStorage.setItem("cockpit_user_apelido", profile?.apelido || "");
-        sessionStorage.setItem("cockpit_user_coordenacao", profile?.coordenacao || "");
-        sessionStorage.setItem("cockpit_user_responsavel", profile?.responsavel ?? false);
-        sessionStorage.setItem("cockpit_user_dash", profile?.user_dash || "");
-
-        const userApps = profile?.allowed_apps || ["#home"];
-        sessionStorage.setItem("cockpit_allowed_apps", JSON.stringify(userApps));
-
-        if (profile?.avatar_url) {
-            sessionStorage.setItem("cockpit_user_avatar", profile.avatar_url);
-        } else {
-            sessionStorage.removeItem("cockpit_user_avatar");
-        }
-
-          window.registrarLog("LOGIN_SUCESSO", { 
-              metodo: "senha", 
-              role: profile?.role 
-          });
-
-        // 4. Lógica limpa (sem duplicação)
-        if (profile?.precisa_trocar_senha) {
-            document.getElementById("forcedPasswordModal").classList.remove("hidden");
-        } else {
-            loginError.classList.add("hidden");
-            applyPermissions(); 
-            updateUserMenu();
-            updateUserAvatarVisuals();
-            unlockInterface();
-            
-            fetchGlobalNotifications(); 
-            if (typeof startDemandasListener === "function") startDemandasListener(); 
-            
-            navigate(window.location.hash || "#home");
-        }
-    }
-
-    btn.textContent = "Entrar no Sistema";
-    btn.disabled = false;
-  });
   }
 
   // =========================================================
@@ -797,7 +532,7 @@ if (loginForm) {
   }
 
   function navigate(hash) {
-    if (sessionStorage.getItem("cockpit_auth_token") !== "valid") return;
+    if (!sessionReady || sessionStorage.getItem("cockpit_auth_token") !== "valid") return;
 
     // --- PROTEÇÃO DE ROTA GRANULAR ---
     if (hash !== "#home") {
@@ -945,6 +680,7 @@ if (loginForm) {
   // A chamada navigate() solta que existia aqui foi REMOVIDA.
   // Quem inicia tudo agora é a checkSession().
   checkSession();
+  supabase.auth.onAuthStateChange((event) => { if(event === "SIGNED_OUT") { sessionReady=false; CockpitSession.clear(); setTimeout(()=>CockpitSession.go("index.html"),0); } });
 
   // =========================================================
   // CÉU DO RELÓGIO: sol/lua, cor do fundo e TEMPO (nuvens, chuva, neblina, trovoada)
@@ -1736,31 +1472,12 @@ if (loginForm) {
 
   // Função que executa o Logout Real
 async function performLogout() {
-
       await window.registrarLog("LOGOUT", { motivo: "Saída manual do usuário" });
-      // 1. Destrói a sessão no Supabase
-      await supabase.auth.signOut();
-      
-      // 2. Limpa dados locais
-      sessionStorage.clear(); 
-      localStorage.clear(); // O Supabase gerencia a persistência agora, podemos limpar tudo
-
-      // 3. Limpa Iframe e esconde Modal
-      clearAllApps();
-      hideLogoutModal();
-
-      // 4. Mostra a Tela de Login
-      if (loginOverlay) {
-        loginOverlay.style.display = "flex";
-        setTimeout(() => {
-          loginOverlay.classList.remove("opacity-0", "pointer-events-none");
-        }, 10);
-      }
-
-      // 5. Reseta campos
-      userInput.value = "";
-      passwordInput.value = "";
-      generateCaptcha();
+      const {error}=await supabase.auth.signOut();
+      if(error){showError("Não foi possível encerrar a sessão. Tente novamente.");return;}
+      sessionReady=false;
+      CockpitSession.clear(); sessionStorage.removeItem("cockpit_session_only");
+      clearAllApps(); CockpitSession.go('index.html');
   }
 
   // --- Event Listeners ---
@@ -2291,61 +2008,6 @@ async function performLogout() {
   // SISTEMA DE TROCA DE SENHA OBRIGATÓRIA
   // =========================================================
   
-  // Se ele desistir e clicar em "Cancelar e Sair"
-  window.cancelForcedLogin = async function() {
-      await supabase.auth.signOut();
-      sessionStorage.clear();
-      window.location.reload();
-  };
-
-  const forcedPasswordForm = document.getElementById("forcedPasswordForm");
-  if (forcedPasswordForm) {
-      forcedPasswordForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const newPass = document.getElementById("forcedNewPass").value.trim();
-          const confirmPass = document.getElementById("forcedConfirmPass").value.trim();
-          const btn = document.getElementById("btnSubmitForcedPass");
-
-          if (newPass !== confirmPass) {
-              showError("As senhas digitadas não coincidem.");
-              return;
-          }
-
-          btn.textContent = "Salvando...";
-          btn.disabled = true;
-
-          try {
-              // 1. Grava a senha nova e segura no Cofre do Supabase
-              const { error: passErr } = await supabase.auth.updateUser({ password: newPass });
-              if (passErr) throw passErr;
-
-              // 2. Tira a trava (precisa_trocar_senha: false) da tabela pública
-              const { data: { user } } = await supabase.auth.getUser();
-              const { error: profErr } = await supabase.from('profiles').update({ precisa_trocar_senha: false }).eq('id', user.id);
-              if (profErr) throw profErr;
-
-              // 3. Destranca o Cockpit e deixa ele entrar!
-              document.getElementById("forcedPasswordModal").classList.add("hidden");
-              if (document.getElementById("loginError")) document.getElementById("loginError").classList.add("hidden");
-              
-              unlockInterface();
-              if (typeof aplicarPermissoesDeMenu === "function") aplicarPermissoesDeMenu();
-              if (typeof applyPermissions === "function") applyPermissions();
-              updateUserMenu();
-              updateUserAvatarVisuals();
-              navigate(window.location.hash || "#home");
-
-              showSuccess("Acesso Liberado!", "Sua senha definitiva foi salva com sucesso. Bem-vindo ao Cockpit!");
-
-          } catch (err) {
-              showError("Não foi possível alterar a senha: " + err.message);
-          } finally {
-              btn.textContent = "Salvar Senha e Entrar";
-              btn.disabled = false;
-          }
-      });
-  }
-
   // =========================================================
   // SISTEMA DE "MEU PERFIL" (USUÁRIO LOGADO)
   // =========================================================
