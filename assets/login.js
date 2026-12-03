@@ -25,28 +25,67 @@ function localChallenge() {
   captchaBox.hidden=false; captchaInput.disabled=false; captchaInput.required=true;
   captchaInput.value=''; generateCaptcha();
 }
-function resetWidget(){
-  captchaToken='';
-  if(widgetId!==null && window.turnstile) window.turnstile.reset(widgetId);
+let captchaTimer=null, captchaAttempt=0, captchaScript=null, captchaRetry=null;
+const captchaStatus=()=>document.getElementById('turnstileStatus');
+function captchaMessage(message, retry=false){
+  captchaStatus().textContent=message;
+  if(captchaRetry)captchaRetry.hidden=!retry;
+  btn.disabled=submitting || (!!siteKey && !captchaToken);
+}
+function captchaFail(message){
+  clearTimeout(captchaTimer);captchaToken='';
+  captchaMessage(message,true);
 }
 function initWidget(){
   if(!siteKey)return;
-  document.getElementById('turnstileBox').hidden=false;
-  const status=document.getElementById('turnstileStatus');
-  status.textContent='Verificando segurança…';
-  const script=document.createElement('script');
-  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-  script.async=true;
-  script.onload=()=>window.turnstile.ready(()=>{
-    widgetId=window.turnstile.render('#turnstileWidget',{sitekey:siteKey,theme:'auto',appearance:'interaction-only',size:'flexible',
-      callback(token){captchaToken=token;status.textContent='';},
-      'expired-callback'(){captchaToken='';status.textContent='Verificação expirada. Aguarde nova verificação.';},
-      'error-callback'(){captchaToken='';status.textContent='Verificação indisponível. Recarregue a página.';}
-    });
-  });
-  script.onerror=()=>{status.textContent='Não foi possível carregar a verificação. Recarregue a página.';};
-  document.head.append(script);
+  const attempt=++captchaAttempt;
+  clearTimeout(captchaTimer);
+  captchaToken='';
+  const box=document.getElementById('turnstileBox');
+  box.hidden=false;
+  if(!captchaRetry){
+    captchaRetry=document.createElement('button');
+    captchaRetry.type='button';captchaRetry.textContent='Reiniciar verificação';
+    captchaRetry.className='text-xs font-semibold text-blue-500 underline mt-2 py-2';
+    captchaRetry.addEventListener('click',initWidget);box.append(captchaRetry);
+  }
+  captchaMessage('Verificando segurança…');
+  if(widgetId!==null && window.turnstile){
+    try{window.turnstile.remove(widgetId);}catch{}
+    widgetId=null;
+  }
+  document.getElementById('turnstileWidget').replaceChildren();
+  captchaTimer=setTimeout(()=>{
+    if(attempt===captchaAttempt && !captchaToken)captchaFail('A verificação demorou demais. Reinicie ou confira a conexão e o bloqueador de conteúdo.');
+  },30000);
+  const render=()=>{
+    if(attempt!==captchaAttempt)return;
+    try{
+      window.turnstile.ready(()=>{
+        if(attempt!==captchaAttempt)return;
+        try{
+          widgetId=window.turnstile.render('#turnstileWidget',{
+            sitekey:siteKey,theme:'auto',appearance:'always',size:document.getElementById('turnstileWidget').clientWidth<300?'compact':'normal',
+            callback(token){if(attempt!==captchaAttempt)return;clearTimeout(captchaTimer);captchaToken=token;captchaMessage('Verificação concluída.');},
+            'expired-callback'(){if(attempt===captchaAttempt)captchaFail('Verificação expirada. Reinicie a verificação.');},
+            'timeout-callback'(){if(attempt===captchaAttempt)captchaFail('Tempo limite atingido. Reinicie a verificação.');},
+            'unsupported-callback'(){if(attempt===captchaAttempt)captchaFail('Navegador não compatível com a verificação.');},
+            'error-callback'(code){if(attempt===captchaAttempt)captchaFail('Falha na verificação Cloudflare: '+String(code||'sem código')+'.');return true;}
+          });
+        }catch(e){if(attempt===captchaAttempt)captchaFail('Erro ao iniciar Turnstile: '+e.message);}
+      });
+    }catch(e){captchaFail('Erro ao carregar Turnstile: '+e.message);}
+  };
+  if(window.turnstile){render();return;}
+  if(captchaScript)captchaScript.remove();
+  captchaScript=document.createElement('script');
+  captchaScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  captchaScript.async=true;
+  captchaScript.onload=()=>{if(attempt===captchaAttempt)render();};
+  captchaScript.onerror=()=>{if(attempt===captchaAttempt)captchaFail('Não foi possível carregar challenges.cloudflare.com. Confira o bloqueio de conteúdo.');};
+  document.head.append(captchaScript);
 }
+function resetWidget(){if(siteKey)initWidget();}
 
 let currentCaptcha = "";
 let isGenerating = false; // Trava para evitar cliques múltiplos seguidos
@@ -425,7 +464,7 @@ loginForm.addEventListener('submit', async e=>{
   e.preventDefault();
   if(!captchaBox.hidden && (isGenerating || !currentCaptcha || captchaInput.value.trim().toUpperCase()!==currentCaptcha)) { showError('Código de verificação incorreto.'); generateCaptcha(); return; }
   if(submitting)return;
-  if(siteKey && !captchaToken){showError('Aguarde a verificação de segurança.');return;}
+  if(siteKey && !captchaToken){captchaMessage('Aguarde ou reinicie a verificação de segurança.',true);return;}
   submitting=true; btn.disabled=true; btn.textContent='Autenticando...';
   try {
     const email=document.getElementById('userInput').value.trim().toLowerCase();
@@ -436,12 +475,12 @@ loginForm.addEventListener('submit', async e=>{
     if(error) {
       try { await supabase.from('sistema_logs').insert([{usuario_nome:'Tentativa de Acesso',usuario_email:email,acao:'LOGIN_FALHO',app_origem:'COCKPIT_PAI',detalhes:{erro:error.message}}]); } catch {}
       sessionStorage.setItem(failuresKey,String(failures()+1));
-      showError('Credenciais inválidas ou usuário não encontrado.'); localChallenge(); return;
+      showError(error.code==='captcha_failed'?'Falha na validação do CAPTCHA pelo Supabase. Tente novamente.':'Credenciais inválidas ou usuário não encontrado.'); localChallenge(); return;
     }
     sessionStorage.removeItem(failuresKey);
     if(!await enter(true)) localChallenge();
   } catch(err) { S.clear(); showError('Não foi possível validar seu acesso. Tente novamente.'); localChallenge(); }
-  finally { submitting=false; resetWidget(); btn.disabled=false; btn.textContent='Entrar no Sistema'; }
+  finally { submitting=false; resetWidget(); btn.disabled=!!siteKey&&!captchaToken; btn.textContent='Entrar no Sistema'; }
 });
 window.cancelForcedLogin=async()=>{ await supabase.auth.signOut(); S.clear(); location.reload(); };
 document.getElementById('forcedPasswordForm').addEventListener('submit',async e=>{
@@ -460,5 +499,5 @@ document.getElementById('forcedPasswordForm').addEventListener('submit',async e=
 });
 document.getElementById('captchaCanvas').addEventListener('click',generateCaptcha);
 btn.disabled=true;
-(async()=>{try{if(!await enter()){localChallenge();initWidget();}}catch{S.clear();showError('Não foi possível verificar a sessão. Tente novamente.');localChallenge();initWidget();}finally{btn.disabled=false;}})();
+(async()=>{try{if(!await enter()){localChallenge();initWidget();}}catch{S.clear();showError('Não foi possível verificar a sessão. Tente novamente.');localChallenge();initWidget();}finally{btn.disabled=!!siteKey&&!captchaToken;}})();
 });
