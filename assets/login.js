@@ -61,9 +61,7 @@ function initWidget(){
   const render=()=>{
     if(attempt!==captchaAttempt)return;
     try{
-      window.turnstile.ready(()=>{
-        if(attempt!==captchaAttempt)return;
-        try{
+      if(typeof window.turnstile?.render!=='function')throw Error('API não inicializada');
           widgetId=window.turnstile.render('#turnstileWidget',{
             sitekey:siteKey,theme:'auto',appearance:'always',size:document.getElementById('turnstileWidget').clientWidth<300?'compact':'normal',
             callback(token){if(attempt!==captchaAttempt)return;clearTimeout(captchaTimer);captchaToken=token;captchaMessage('Verificação concluída.');},
@@ -72,16 +70,14 @@ function initWidget(){
             'unsupported-callback'(){if(attempt===captchaAttempt)captchaFail('Navegador não compatível com a verificação.');},
             'error-callback'(code){if(attempt===captchaAttempt)captchaFail('Falha na verificação Cloudflare: '+String(code||'sem código')+'.');return true;}
           });
-        }catch(e){if(attempt===captchaAttempt)captchaFail('Erro ao iniciar Turnstile: '+e.message);}
-      });
     }catch(e){captchaFail('Erro ao carregar Turnstile: '+e.message);}
   };
   if(window.turnstile){render();return;}
   if(captchaScript)captchaScript.remove();
   captchaScript=document.createElement('script');
-  captchaScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  window.cockpitTurnstileLoaded=()=>{if(attempt===captchaAttempt)render();};
+  captchaScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=cockpitTurnstileLoaded';
   captchaScript.async=true;
-  captchaScript.onload=()=>{if(attempt===captchaAttempt)render();};
   captchaScript.onerror=()=>{if(attempt===captchaAttempt)captchaFail('Não foi possível carregar challenges.cloudflare.com. Confira o bloqueio de conteúdo.');};
   document.head.append(captchaScript);
 }
