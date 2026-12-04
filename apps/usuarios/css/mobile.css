@@ -1,1 +1,56 @@
-
+/* Gerenciar Usuários — regras exclusivamente mobile/tablet. */
+@media (max-width:850px) {
+  html { min-height:100%; }
+  body { padding:10px 8px max(14px,env(safe-area-inset-bottom)) !important; min-width:0; }
+  body > .max-w-7xl { padding:0 !important; min-width:0; }
+  body > .max-w-7xl > .flex:first-child { gap:10px; margin-bottom:12px; }
+  h1 { font-size:20px !important; line-height:1.25; }
+  body > .max-w-7xl > .flex:first-child > button { min-width:44px; min-height:44px; flex-shrink:0; }
+  #pool-armazenamento { overflow-wrap:anywhere; font-size:12px; margin-bottom:10px; }
+  body > .max-w-7xl > .overflow-x-auto { gap:0; margin-bottom:12px; overscroll-behavior-x:contain; }
+  #tabUsuarios,#tabInativos,#tabPendentes,#tabLogs { flex:1 0 auto; padding:10px 9px; font-size:12px; min-height:44px; }
+  #containerUsuarios,#containerInativos,#containerPendentes,#containerLogs { background:transparent; box-shadow:none; min-width:0; }
+  #containerUsuarios > div,#containerInativos > div,#containerPendentes > div,#containerLogs > .overflow-x-auto { overflow:visible !important; max-height:none !important; min-width:0; }
+  :is(#containerUsuarios,#containerInativos,#containerPendentes,#containerLogs) table { display:block; width:100%; min-width:0 !important; white-space:normal; }
+  :is(#containerUsuarios,#containerInativos,#containerPendentes,#containerLogs) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody,#logsTableBody) { display:grid; gap:8px; width:100%; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody,#logsTableBody) > tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 10px; min-width:0; border:1px solid #cbd5e1; border-radius:12px; padding:10px; background:#fff; }
+  .dark :is(#userTableBody,#inativosTableBody,#pendentesTableBody,#logsTableBody) > tr { background:#0f172a; border-color:#334155; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody,#logsTableBody) > tr > td { min-width:0 !important; max-width:100%; display:block; padding:3px 0 !important; text-align:left !important; white-space:normal !important; overflow-wrap:anywhere; font-size:13px; line-height:1.4; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody,#logsTableBody) > tr > td[data-label]::before { content:attr(data-label); display:block; font-size:10px; font-weight:600; opacity:.75; margin-bottom:3px; }
+  :is(#userTableBody,#inativosTableBody) td:nth-child(1) { display:flex; align-items:center; gap:9px; grid-column:1/-1; }
+  :is(#userTableBody,#inativosTableBody) td:nth-child(1)::before { display:none !important; }
+  :is(#userTableBody,#inativosTableBody) td:nth-child(1) img { flex-shrink:0; }
+  :is(#userTableBody,#inativosTableBody) td:nth-child(2),#pendentesTableBody td:nth-child(-n+2),#logsTableBody td:nth-child(3),#logsTableBody td:nth-child(6) { grid-column:1/-1; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody) td[data-label="Ações"] { grid-column:1/-1; display:flex; align-items:center; justify-content:flex-end; gap:6px; border-top:1px solid #94a3b844; height:auto; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody) td[data-label="Ações"]::before { margin-right:auto; margin-bottom:0; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody) td[data-label="Ações"] button { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; margin:0; border-radius:8px; border:1px solid currentColor; }
+  :is(#userTableBody,#inativosTableBody,#pendentesTableBody,#logsTableBody) td[colspan] { grid-column:1/-1; text-align:center !important; padding:15px !important; }
+  #containerLogs > div:first-child { gap:8px; padding:10px; flex-wrap:wrap; }
+  #containerLogs > div:first-child button { min-height:44px; }
+  #containerLogs > div:nth-child(2) { flex-wrap:wrap; padding:8px; }
+  #containerLogs :is(input,select) { min-height:44px; font-size:16px; }
+  :is(#modal,#editModal,#confirmStatusModal,#cropperModal) { padding:8px; overscroll-behavior:contain; }
+  :is(#modal,#editModal,#confirmStatusModal,#cropperModal):not(.hidden) { display:flex; }
+  :is(#modal,#editModal,#confirmStatusModal,#cropperModal) > div { max-width:100% !important; max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); min-height:0; overflow-y:auto; }
+  :is(#modal,#editModal) > div { overflow:hidden; }
+  :is(#modal,#editModal) > div > div:first-child { padding:12px 14px; flex:none; }
+  :is(#modal,#editModal) > div > div:nth-child(2) { padding:12px 14px; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  :is(#modal,#editModal) > div > div:last-child { padding:10px 12px; flex:none; }
+  :is(#modal,#editModal,#confirmStatusModal) :is(input:not([type=checkbox]):not([type=hidden]),select) { min-height:44px; font-size:16px; min-width:0; max-width:100%; }
+  :is(#modal,#editModal,#confirmStatusModal) label { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  :is(#modal,#editModal,#confirmStatusModal) label.w-max { width:auto; }
+  :is(#newAppsGrid,#appsContainer,#approveAppsSection .grid-cols-2) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+  :is(#newAppsGrid,#appsContainer,#approveAppsSection) label { min-width:0; min-height:40px; font-size:12px; }
+  :is(#modal,#editModal,#confirmStatusModal) input[type=checkbox] { flex-shrink:0; width:18px; height:18px; }
+  :is(#modal,#editModal,#confirmStatusModal,#cropperModal) button { min-height:44px; min-width:0; white-space:normal; }
+  #confirmStatusContent { padding:15px; }
+  #approveAppsSection .overflow-y-auto { max-height:none; overflow:visible; }
+  #cropperModal > div { padding:12px; }
+  #cropperModal .relative.rounded { height:clamp(110px,40dvh,260px); flex-shrink:0; }
+  .gu-toast { width:max-content; max-width:calc(100% - 24px); white-space:normal; overflow-wrap:anywhere; text-align:center; padding:12px !important; bottom:max(12px,env(safe-area-inset-bottom)) !important; }
+  @media (max-width:360px) {
+    :is(#newAppsGrid,#appsContainer,#approveAppsSection .grid-cols-2) { grid-template-columns:minmax(0,1fr); }
+    #tabUsuarios,#tabInativos,#tabPendentes,#tabLogs { padding:9px 6px; font-size:11px; }
+  }
+}
