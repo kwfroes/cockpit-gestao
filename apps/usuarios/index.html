@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="app-version" content="1.0.2">
+    <meta name="app-version" content="1.0.3">
     <title>Gerenciar Usuários — Cockpit Gestão</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -22,14 +22,14 @@
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-    <link rel="stylesheet" href="css/mobile.css?v=1.0.2" media="(max-width:850px)">
-    <link rel="stylesheet" href="css/release-notes.css?v=1.0.2">
+    <link rel="stylesheet" href="css/mobile.css?v=1.0.3" media="(max-width:850px)">
+    <link rel="stylesheet" href="css/release-notes.css?v=1.0.3">
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 p-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center mb-6">
             <div class="min-w-0"><h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Gerenciar Usuários</h1>
-                <button id="gu-news-trigger" type="button" class="text-xs text-blue-600 dark:text-blue-400 font-medium underline py-2" aria-haspopup="dialog">O que há de novo · v1.0.2</button></div>
+                <button id="gu-news-trigger" type="button" class="text-xs text-blue-600 dark:text-blue-400 font-medium underline py-2" aria-haspopup="dialog">O que há de novo · v1.0.3</button></div>
             <button onclick="app.abrirNovoUsuario()" aria-label="Novo usuário" class="bg-blue-600 text-white px-2 py-2 rounded-lg hover:bg-blue-700 font-medium shadow-md transition-colors flex items-center justify-center">
                 <!-- O "+" fica um pouco maior no celular (text-xl) e volta ao normal no desktop -->
                 <span class="text-xl sm:text-base leading-none sm:mr-1">+</span>
@@ -604,10 +604,11 @@
     <script src="../../assets/auth.js"></script>
     <dialog id="gu-news" aria-labelledby="gu-news-title">
         <header><span class="gu-news-icon" aria-hidden="true">✦</span><div><h2 id="gu-news-title">O que há de novo</h2><p id="gu-news-version"></p></div></header>
-        <div class="gu-news-body"><p>Confira as melhorias desta atualização.</p><ul id="gu-news-items"></ul></div>
+        <div class="gu-news-body"><p>Confira as melhorias desta atualização.</p><ul id="gu-news-items"></ul><div class="gu-guide"><button id="gu-guide-download" type="button">↓ Baixar guia de utilização (PDF)</button><p id="gu-guide-status" role="status" aria-live="polite"></p></div></div>
         <form method="dialog"><button type="submit" autofocus>Entendi</button></form>
     </dialog>
-    <script src="js/release-notes.js?v=1.0.2"></script>
-    <script type="module" src="js/main.js?v=1.0.2"></script>
+    <script src="../../assets/js/guide-pdf.js?v=1.0.0"></script>
+    <script src="js/release-notes.js?v=1.0.3"></script>
+    <script type="module" src="js/main.js?v=1.0.3"></script>
 </body>
 </html>

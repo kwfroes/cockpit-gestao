@@ -1,6 +1,6 @@
 # Gerenciamento de Usuários — Cockpit Gestão
 
-**Versão 1.0.2** — organização e responsividade inicial documentada.
+**Versão 1.0.3** — organização e responsividade inicial documentada.
 
 ## Finalidade
 
@@ -100,3 +100,6 @@ Validação da entrega: sintaxe JavaScript, referências locais, estrutura de ta
 ### 1.0.2 — O que há de novo
 
 Modal automático após a inicialização do módulo, uma vez por versão no navegador. O link junto ao título abre novamente as novidades. Para futuras versões com alterações relevantes, atualize o identificador e a lista em `js/release-notes.js`, a versão visível e os parâmetros de cache no HTML. O estilo independente fica em `css/release-notes.css`. O armazenamento local guarda somente o identificador da última versão visualizada, sem dados de perfil.
+
+### 1.0.3 — Guia de utilização
+O arquivo data/guia.json é a fonte do guia do usuário. O motor compartilhado assets/js/guide-pdf.js gera o PDF localmente com jsPDF, carregado apenas no download. O botão permanece no modal O que há de novo. O guia deve acompanhar a versão funcional do módulo e não incluir dados pessoais, chaves ou detalhes internos. Atualize também as notas de versão e caminhos de cache. Instale o motor na raiz do Cockpit, não dentro do módulo.
