@@ -1,1 +1,15 @@
-
+{
+  "schema_version": 1,
+  "app": "Gerenciamento de Usuários",
+  "version": "1.0.3",
+  "objetivo": "Orientar usuários autorizados na administração de contas, permissões, solicitações de acesso e auditoria do Cockpit Gestão.",
+  "secoes": [
+    {"titulo":"Navegação e consulta","passos":["Abra Gerenciar Usuários no menu do Cockpit.","Use as abas Usuários Ativos, Usuários Inativos, Pendentes e Auditoria.","No celular, role a lista de cartões para consultar os dados e ações de cada registro."],"dicas":["O indicador de armazenamento mostra a utilização e a distribuição das cotas."]},
+    {"titulo":"Cadastrar um usuário","passos":["Selecione Novo Usuário (+).","Informe nome e e-mail; selecione nível de acesso, lotação e vínculo com painel, quando aplicável.","Selecione os aplicativos permitidos e a cota de armazenamento. A foto é opcional.","Revise os dados e escolha Criar Usuário."],"advertencias":["Conceda apenas os acessos necessários às atribuições do usuário."]},
+    {"titulo":"Editar perfil e permissões","passos":["Localize o usuário na lista e selecione o ícone de edição.","Revise dados, nível de acesso, lotação, notificações e permissões.","Marque ou desmarque a Central PDF e outros aplicativos conforme a necessidade.","Selecione Salvar Alterações."],"dicas":["Administradores têm acesso automático às ferramentas; usuários comuns recebem os acessos selecionados."]},
+    {"titulo":"Solicitações pendentes","passos":["Abra a aba Pendentes e escolha a solicitação.","Para aprovar, revise o vínculo e as permissões iniciais e confirme.","Para rejeitar, utilize a ação correspondente e confirme somente após conferir o cadastro."]},
+    {"titulo":"Status e redefinição de senha","passos":["Use a ação de inativar para bloquear uma conta, ou ativar para restaurar o acesso.","Para reenviar senha, utilize o ícone de chave do usuário ativo e confirme.","A conta poderá exigir nova senha no próximo login."],"advertencias":["Não compartilhe senhas ou dados de acesso. Confirme a identidade e a autorização antes de alterar uma conta."]},
+    {"titulo":"Foto e armazenamento","passos":["No cadastro ou edição, selecione uma imagem e ajuste o recorte antes de confirmar.","Revise a cota de armazenamento no formulário de edição.","Para limpar arquivos de uma conta inativa, utilize a ação de limpeza e leia a confirmação."],"advertencias":["A limpeza de arquivos é destrutiva. Confira a conta e as regras de preservação dos documentos antes de confirmar."]},
+    {"titulo":"Auditoria e novidades","passos":["Abra a trilha de auditoria e filtre por texto, aplicativo e período.","Consulte os detalhes dos registros e atualize a listagem quando necessário.","Abra O que há de novo junto ao título para consultar mudanças e baixar este guia."],"dicas":["Caso uma ação falhe, confira a conexão e sua autorização. Procure o suporte responsável se o problema persistir."]}
+  ]
+}
