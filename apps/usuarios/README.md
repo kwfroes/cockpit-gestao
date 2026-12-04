@@ -103,3 +103,7 @@ Modal automático após a inicialização do módulo, uma vez por versão no nav
 
 ### 1.0.3 — Guia de utilização
 O arquivo data/guia.json é a fonte do guia do usuário. O motor compartilhado assets/js/guide-pdf.js gera o PDF localmente com jsPDF, carregado apenas no download. O botão permanece no modal O que há de novo. O guia deve acompanhar a versão funcional do módulo e não incluir dados pessoais, chaves ou detalhes internos. Atualize também as notas de versão e caminhos de cache. Instale o motor na raiz do Cockpit, não dentro do módulo.
+
+## Manual de utilização — revisão 2.0
+
+O arquivo `data/guia.json` passa a utilizar schema 2, com capítulos, blocos de texto, listas, tabelas e exemplos. Motor compartilhado 1.2.0; o schema 1 permanece suportado. A versão funcional do módulo foi preservada; a revisão do manual é independente. O acesso continua pelo modal O que há de novo. O manual é dirigido ao usuário final e não contém detalhes de infraestrutura.

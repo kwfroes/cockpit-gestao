@@ -7,7 +7,7 @@ if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
  * ANALISADOR DE COMPROVANTE DE CNPJ (PDF e HTML)
  *
  * Fluxo: arquivo -> páginas de texto -> seções de CNAE -> lista deduplicada
- *        -> validação das descrições (cnae.json -> IBGE) -> cruzamento com as famílias
+ *        -> validação das descrições (catálogo Supabase -> IBGE) -> cruzamento com as famílias
  *        -> diagnóstico (o que foi lido, o que foi validado, avisos).
  *
  * Principais garantias desta versão:
@@ -260,7 +260,7 @@ const AnalisadorCnpj = {
                 if (itens.length === 0) {
                     itens = this._extrairCnaesFrouxo(textoCompleto);
                     baixaConfianca = itens.length > 0;
-                    if (baixaConfianca) avisos.push('Formato de documento não reconhecido: apenas CNAEs confirmados no cnae.json/IBGE serão mantidos.');
+                    if (baixaConfianca) avisos.push('Formato de documento não reconhecido: apenas CNAEs confirmados no catálogo Supabase/IBGE serão mantidos.');
                 }
             }
         }
@@ -443,25 +443,8 @@ const AnalisadorCnpj = {
     // BASES (famílias e dicionário de CNAE)
     // ------------------------------------------------------------------
 
-    async carregarBaseJSON() {
-        try {
-            const resposta = await fetch('qualificacao_tecnica.json');
-            if (!resposta.ok) throw new Error(`Erro HTTP: ${resposta.status}`);
-            return await resposta.json();
-        } catch (erro) {
-            console.error('⚠️ [ERRO] Falha ao ler o arquivo qualificacao_tecnica.json:', erro);
-            return [];
-        }
-    },
-
     async carregarDicionarioCNAE() {
-        try {
-            const resposta = await fetch('cnae.json');
-            if (resposta.ok) return await resposta.json();
-        } catch (erro) {
-            console.warn('⚠️ [AVISO] Dicionário cnae.json não encontrado. Usando descrições do documento.');
-        }
-        return [];
+        return window.QTCnaeData.dictionary(await window.QTCnaeData.load());
     },
 
     // ------------------------------------------------------------------
@@ -569,7 +552,7 @@ const AnalisadorCnpj = {
 
     /**
      * @param {File} file               PDF ou HTML do comprovante
-     * @param {Array} [baseFamilias]    base viva de famílias (familyData). Se omitida, usa o JSON estático.
+     * @param {Array} [baseFamilias]    base viva de famílias (familyData). Obrigatória, do Supabase.
      */
     async processar(file, baseFamilias, opcoes) {
         const nome = String((file && file.name) || '');
@@ -593,14 +576,13 @@ const AnalisadorCnpj = {
     async finalizar(info, baseFamiliasRecebida, opcoes) {
         const avisos = [...info.leitura.avisos];
 
-        let baseFamilias = baseFamiliasRecebida;
-        let origemBase = 'Base do sistema (Supabase)';
-        if (!baseFamilias || baseFamilias.length === 0) {
-            baseFamilias = await this.carregarBaseJSON();
-            origemBase = 'JSON estático (pode estar desatualizado)';
-            avisos.push('A base viva de famílias não estava disponível; foi usado o arquivo qualificacao_tecnica.json, que pode estar desatualizado em relação ao Supabase.');
+        if (!Array.isArray(baseFamiliasRecebida) || !baseFamiliasRecebida.length) {
+            throw new Error('Base de famílias do Supabase indisponível. Recarregue a página antes de analisar.');
         }
-        const dicionarioCnae = await this.carregarDicionarioCNAE();
+        const baseFamilias = baseFamiliasRecebida;
+        const origemBase = 'Base do sistema (Supabase)';
+        const dicionarioCnae = opcoes?.dicionarioCnae || await this.carregarDicionarioCNAE();
+        if (!Array.isArray(dicionarioCnae) || !dicionarioCnae.length) throw new Error('Catálogo CNAE indisponível no Supabase.');
 
         // --- Validação / descrições oficiais ---
         const mapaLocal = new Map();
@@ -632,7 +614,7 @@ const AnalisadorCnpj = {
             detalhados = detalhados.filter(c => c.validado);
             if (naoValidados.length) avisos.push(`${naoValidados.length} código(s) descartado(s) por não existirem na CNAE.`);
         } else if (naoValidados.length > 0) {
-            avisos.push(`${naoValidados.length} CNAE(s) não foram confirmados no cnae.json nem no IBGE: ${naoValidados.join(', ')}. Confira se foram lidos corretamente.`);
+            avisos.push(`${naoValidados.length} CNAE(s) não foram confirmados no catálogo Supabase nem no IBGE: ${naoValidados.join(', ')}. Confira se foram lidos corretamente.`);
         }
 
         const cnaes = detalhados.map(c => c.codigo);

@@ -1,0 +1,9 @@
+{
+  "app": "Central PDF",
+  "version": "0.3.3",
+  "novidades": [
+    "Manual de utilização em PDF, com a identidade visual do Cockpit Gestão.",
+    "Arquivos organizados em pastas, sem alterações nas ferramentas de edição."
+  ],
+  "manual": "data/guia.json"
+}

@@ -1,11 +1,9 @@
 // ==========================================
 // MOTOR DE SUGESTÃO E AUDITORIA DE CNAEs
 // ==========================================
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// Cliente autenticado compartilhado com o módulo.
 
-const supabaseUrl = 'https://whnzeysvqbtuecxmthht.supabase.co';
-const supabaseKey = 'sb_publishable_Gw4cFK56R9kms2ogg50UqA_ZhHi79qw';
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = window.supabaseClient;
 
 const CONFIG = {
     SCORE_MIN_REGRA1: 4,      // mantido em 4 — não perde cobertura, só passa a trazer mais de 1 candidato
@@ -324,13 +322,11 @@ export function rodarRegra4(familias, cnaeList) {
 
 
 async function fetchCnaeDictionary() {
-    const resp = await fetch('cnae.json');
-    if (!resp.ok) throw new Error('Falha ao carregar cnae.json');
-    return resp.json();
+    return window.QTCnaeData.dictionary(await window.QTCnaeData.load());
 }
 
 async function fetchRelacionadosDictionary() {
-    const resp = await fetch('relacionados_dictionary.json');
+    const resp = await fetch('data/relacionados_dictionary.json?v=1.2.2');
     if (!resp.ok) throw new Error('Falha ao carregar relacionados_dictionary.json');
     return resp.json();
 }

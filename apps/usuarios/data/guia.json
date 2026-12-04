@@ -1,15 +1,306 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "app": "Gerenciamento de Usuários",
   "version": "1.0.3",
-  "objetivo": "Orientar usuários autorizados na administração de contas, permissões, solicitações de acesso e auditoria do Cockpit Gestão.",
+  "revisao_manual": "2.0",
+  "objetivo": "Aprenda a administrar contas, permissões e solicitações do Cockpit Gestão com segurança, desde o primeiro acesso.",
   "secoes": [
-    {"titulo":"Navegação e consulta","passos":["Abra Gerenciar Usuários no menu do Cockpit.","Use as abas Usuários Ativos, Usuários Inativos, Pendentes e Auditoria.","No celular, role a lista de cartões para consultar os dados e ações de cada registro."],"dicas":["O indicador de armazenamento mostra a utilização e a distribuição das cotas."]},
-    {"titulo":"Cadastrar um usuário","passos":["Selecione Novo Usuário (+).","Informe nome e e-mail; selecione nível de acesso, lotação e vínculo com painel, quando aplicável.","Selecione os aplicativos permitidos e a cota de armazenamento. A foto é opcional.","Revise os dados e escolha Criar Usuário."],"advertencias":["Conceda apenas os acessos necessários às atribuições do usuário."]},
-    {"titulo":"Editar perfil e permissões","passos":["Localize o usuário na lista e selecione o ícone de edição.","Revise dados, nível de acesso, lotação, notificações e permissões.","Marque ou desmarque a Central PDF e outros aplicativos conforme a necessidade.","Selecione Salvar Alterações."],"dicas":["Administradores têm acesso automático às ferramentas; usuários comuns recebem os acessos selecionados."]},
-    {"titulo":"Solicitações pendentes","passos":["Abra a aba Pendentes e escolha a solicitação.","Para aprovar, revise o vínculo e as permissões iniciais e confirme.","Para rejeitar, utilize a ação correspondente e confirme somente após conferir o cadastro."]},
-    {"titulo":"Status e redefinição de senha","passos":["Use a ação de inativar para bloquear uma conta, ou ativar para restaurar o acesso.","Para reenviar senha, utilize o ícone de chave do usuário ativo e confirme.","A conta poderá exigir nova senha no próximo login."],"advertencias":["Não compartilhe senhas ou dados de acesso. Confirme a identidade e a autorização antes de alterar uma conta."]},
-    {"titulo":"Foto e armazenamento","passos":["No cadastro ou edição, selecione uma imagem e ajuste o recorte antes de confirmar.","Revise a cota de armazenamento no formulário de edição.","Para limpar arquivos de uma conta inativa, utilize a ação de limpeza e leia a confirmação."],"advertencias":["A limpeza de arquivos é destrutiva. Confira a conta e as regras de preservação dos documentos antes de confirmar."]},
-    {"titulo":"Auditoria e novidades","passos":["Abra a trilha de auditoria e filtre por texto, aplicativo e período.","Consulte os detalhes dos registros e atualize a listagem quando necessário.","Abra O que há de novo junto ao título para consultar mudanças e baixar este guia."],"dicas":["Caso uma ação falhe, confira a conexão e sua autorização. Procure o suporte responsável se o problema persistir."]}
+    {
+      "titulo": "Introdução e primeiro acesso",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Este módulo é destinado a pessoas responsáveis pela administração de contas. Um usuário comum não precisa dele para acessar seus aplicativos."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Entre no Cockpit Gestão com sua conta autorizada.",
+            "Abra Gerenciar Usuários no menu do sistema.",
+            "Confira as abas e o indicador de armazenamento antes de iniciar uma alteração."
+          ]
+        },
+        {
+          "tipo": "interface",
+          "texto": "No computador, os registros aparecem em tabela; no celular, são apresentados em cartões, com ações acessíveis por registro."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Se o módulo não aparecer, solicite a autorização ao administrador. Não utilize a conta de outra pessoa."
+        }
+      ]
+    },
+    {
+      "titulo": "Conhecendo a tela",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Usuários Ativos",
+              "Contas disponíveis para acesso conforme suas permissões."
+            ],
+            [
+              "Usuários Inativos",
+              "Contas desativadas, preservadas para consulta e eventual reativação."
+            ],
+            [
+              "Pendentes",
+              "Solicitações de cadastro aguardando análise."
+            ],
+            [
+              "Auditoria",
+              "Histórico de ações registradas no sistema."
+            ],
+            [
+              "Botão +",
+              "Abre o formulário de novo usuário."
+            ],
+            [
+              "Armazenamento",
+              "Mostra uso e reserva das cotas em relação à capacidade disponível."
+            ]
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Em telas pequenas, role a lista verticalmente e abra as ações na própria linha ou cartão."
+        }
+      ]
+    },
+    {
+      "titulo": "Cadastrar uma conta",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Use o cadastro administrativo quando a criação de uma conta estiver autorizada."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Selecione o botão +.",
+            "Preencha nome e e-mail e confira a grafia.",
+            "Escolha o nível de acesso, a coordenação e o vínculo com painel, quando necessário.",
+            "Marque somente os aplicativos necessários e defina a cota de armazenamento.",
+            "Se desejar, inclua a foto. Confira todos os campos e selecione Criar Usuário."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Para um analista que utiliza apenas Qualificação Técnica e Central PDF, marque esses aplicativos e mantenha os acessos adicionais desmarcados."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não use um perfil de administrador para contornar falta de permissão."
+        }
+      ]
+    },
+    {
+      "titulo": "Editar perfil e aplicativos",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Na aba de usuários ativos, encontre a conta pelo nome ou e-mail apresentado.",
+            "Selecione o ícone de edição.",
+            "No formulário Editar Perfil e Acessos, revise os dados pessoais, nível de acesso, lotação e aplicativos permitidos.",
+            "Marque ou desmarque os aplicativos necessários; confira a cota e selecione Salvar Alterações."
+          ]
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Aplicações permitidas",
+              "Controlam quais módulos um usuário comum pode acessar."
+            ],
+            [
+              "Administrador",
+              "Possui acesso automático às ferramentas administrativas."
+            ],
+            [
+              "Demandas (Padrão)",
+              "Acesso padrão indicado no formulário."
+            ]
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Alterações de perfil podem afetar o acesso imediatamente. Confira se selecionou a pessoa correta."
+        }
+      ]
+    },
+    {
+      "titulo": "Analisar solicitações pendentes",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Pendentes e localize a solicitação.",
+            "Confira a identidade, o e-mail e a necessidade de acesso.",
+            "Ao aprovar, defina os acessos de acordo com as atribuições do solicitante.",
+            "Se a solicitação não for válida, utilize a opção de rejeição e confira a confirmação."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Uma pessoa solicitou acesso sem indicação de lotação. Confirme a informação com a unidade responsável antes de concluir."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não aprove cadastros que não tenham sido devidamente verificados."
+        }
+      ]
+    },
+    {
+      "titulo": "Ativar, inativar e redefinir senhas",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Inativar",
+              "Interrompe o acesso de uma conta; não significa apagar os arquivos."
+            ],
+            [
+              "Ativar",
+              "Restaura o acesso conforme permissões existentes."
+            ],
+            [
+              "Ícone de chave",
+              "Aciona o procedimento administrativo de redefinição de senha."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Localize a conta na aba apropriada.",
+            "Escolha a ação correspondente e confira a identificação apresentada.",
+            "Leia a confirmação antes de prosseguir.",
+            "Oriente o usuário a seguir as instruções de troca de senha, quando aplicável."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não compartilhe credenciais e confirme a autorização para qualquer redefinição."
+        }
+      ]
+    },
+    {
+      "titulo": "Foto e dados do perfil",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "No cadastro ou edição, selecione uma imagem de perfil.",
+            "Ajuste o recorte para destacar o rosto e confirme.",
+            "Revise a prévia antes de salvar o formulário."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Use uma imagem adequada ao contexto profissional e não inclua informações pessoais desnecessárias."
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Se a imagem estiver cortada incorretamente, volte ao recorte e reposicione antes de salvar."
+        }
+      ]
+    },
+    {
+      "titulo": "Cotas e arquivos do Drive",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "O indicador de armazenamento ajuda a acompanhar a disponibilidade do Drive. Uso e cota reservada são medidas diferentes."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Uso",
+              "Volume efetivamente ocupado."
+            ],
+            [
+              "Cota",
+              "Limite definido para uma conta."
+            ],
+            [
+              "Alocado",
+              "Soma das cotas reservadas aos usuários."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra a edição da conta para ajustar a cota quando autorizado.",
+            "Verifique a disponibilidade e salve o limite adequado.",
+            "Para contas inativas, use a ação de limpeza somente após verificar quais arquivos precisam ser preservados."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "A limpeza de arquivos pode ser irreversível. Inativar não equivale a apagar."
+        }
+      ]
+    },
+    {
+      "titulo": "Auditoria e acompanhamento",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra a aba Auditoria.",
+            "Utilize os filtros por texto, aplicativo e período para limitar os resultados.",
+            "Consulte as informações do registro para identificar a ação realizada.",
+            "Use Atualizar Logs quando precisar consultar registros recentes."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Para investigar uma alteração de acesso, filtre pelo período aproximado e procure ações relativas ao gerenciamento de usuários."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Respeite a finalidade administrativa da consulta. Não compartilhe dados pessoais de auditoria."
+        }
+      ]
+    },
+    {
+      "titulo": "Perguntas frequentes e boas práticas",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Não encontro um aplicativo",
+              "Confira se está liberado no perfil da conta e se o usuário possui as permissões necessárias."
+            ],
+            [
+              "Conta não entra",
+              "Verifique se está ativa e se o e-mail está correto; oriente sobre recuperação de senha."
+            ],
+            [
+              "Alteração não foi concluída",
+              "Confira a mensagem, a conexão e a autorização. Evite confirmar repetidamente; procure o administrador."
+            ],
+            [
+              "Onde está o manual?",
+              "Abra O que há de novo e selecione o botão para baixar o documento."
+            ],
+            [
+              "Posso editar todas as contas?",
+              "Apenas quando autorizado e de acordo com suas atribuições."
+            ]
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Sempre revise nome, e-mail, permissões e cota antes de concluir uma operação."
+        }
+      ]
+    }
   ]
 }

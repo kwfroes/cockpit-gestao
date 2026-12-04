@@ -1,0 +1,10 @@
+{
+  "app": "Cockpit Drive",
+  "version": "1.0.0",
+  "novidades": [
+    "Arquivos e pastas adaptados para telas pequenas.",
+    "Mensagens em painel próprio no celular, com mais espaço para os arquivos.",
+    "Manual de utilização em PDF disponível nesta tela."
+  ],
+  "manual": "data/guia.json"
+}

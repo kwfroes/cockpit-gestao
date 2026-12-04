@@ -20,3 +20,5 @@
  .qt-mobile #welcomeModalQualificacao .qt-news-heading h3 {font-size:15px;}
  .qt-mobile #qt-whats-new-trigger {min-height:32px;}
 }
+
+#qt-guide-download{display:block;width:100%;min-height:44px;margin-top:12px;padding:8px;border:1px solid currentColor;border-radius:8px;font-weight:600}#qt-guide-download:disabled{opacity:.6}#qt-guide-status{margin-top:6px;font-size:12px;overflow-wrap:anywhere}

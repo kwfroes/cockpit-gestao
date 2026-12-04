@@ -1,6 +1,6 @@
 // Cache exclusivo da Home; não intercepta APIs nem páginas autenticadas do portal.
-const CACHE_NAME = "cockpit-home-v2.0.0-r3";
-const ASSETS = ["./index.html", "./script.js", "./style.css", "./manifest.json"];
+const CACHE_NAME = "cockpit-home-v2.0.0-sky2";
+const ASSETS = ["./index.html", "./script.js?v=sky-1.1.0", "./js/dynamic-sky.js?v=1.1.0", "./css/dynamic-sky.css?v=1.1.0", "./style.css", "./manifest.json"];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

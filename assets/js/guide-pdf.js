@@ -1,4 +1,4 @@
-/* Cockpit Guide PDF — motor compartilhado, versão 1.1.1. */
+/* Cockpit Guide PDF — motor compartilhado, versão 1.3.0. */
 (() => {
   'use strict';
   const CDN='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
@@ -19,7 +19,21 @@
   const str=(s,max=2000)=>typeof s==='string'&&s.trim().length>0&&s.length<=max;
   const list=(a,max=40)=>Array.isArray(a)&&a.length<=max&&a.every(x=>str(x));
   function validate(g){
-    if(!g||g.schema_version!==1||!str(g.app,120)||!str(g.version,30)||!str(g.objetivo)||!Array.isArray(g.secoes)||!g.secoes.length||g.secoes.length>50)throw Error('Guia inválido ou versão de schema incompatível.');
+    if(!g||![1,2].includes(g.schema_version)||!str(g.app,120)||!str(g.version,30)||!str(g.objetivo)||!Array.isArray(g.secoes)||!g.secoes.length||g.secoes.length>50)throw Error('Guia inválido ou versão de schema incompatível.');
+    if(g.schema_version===2){
+      if(!str(g.revisao_manual,30))throw Error('Revisão do manual inválida.');
+      for(const section of g.secoes){
+        if(!section||!str(section.titulo,150)||!Array.isArray(section.blocos)||!section.blocos.length||section.blocos.length>60)throw Error('Capítulo inválido.');
+        for(const b of section.blocos){
+          if(!b||!['texto','subtitulo','passos','lista','tabela','exemplo','dica','atencao','interface'].includes(b.tipo))throw Error('Bloco inválido.');
+          if(['passos','lista'].includes(b.tipo)){if(!list(b.itens)||!b.itens.length)throw Error('Lista inválida.');}
+          else if(b.tipo==='tabela'){
+            if(!Array.isArray(b.linhas)||!b.linhas.length||b.linhas.length>40||!b.linhas.every(r=>Array.isArray(r)&&r.length===2&&r.every(v=>str(v))))throw Error('Tabela inválida.');
+          } else if(!str(b.texto))throw Error('Texto inválido.');
+        }
+      }
+      return g;
+    }
     for(const s of g.secoes)if(!s||!str(s.titulo,150)||(!s.texto&&!s.passos?.length)|| (s.texto!==undefined&&!str(s.texto))||(s.passos!==undefined&&!list(s.passos))||(s.dicas!==undefined&&!list(s.dicas))||(s.advertencias!==undefined&&!list(s.advertencias)))throw Error('Seção inválida no guia.');
     return g;
   }
@@ -39,15 +53,15 @@
         const title=doc.splitTextToSize(g.app,W-2*M);
         let top=51;
         for(const line of title){doc.text(line,W/2,top,{align:'center'});top+=9;}
-        font(14,false,teal);doc.text('Guia de Utilização',W/2,top+1,{align:'center'});
-        font(9,false,gray);doc.text('Versão '+g.version,W/2,top+8,{align:'center'});
+        font(14,false,teal);doc.text(g.schema_version===2?'Manual de Utilização':'Guia de Utilização',W/2,top+1,{align:'center'});
+        font(9,false,gray);doc.text('Versão '+g.version+(g.schema_version===2?'  |  Manual '+g.revisao_manual:''),W/2,top+8,{align:'center'});
         doc.setDrawColor(...teal);doc.setLineWidth(.8);doc.line(M,top+14,W-M,top+14);
         doc.setLineWidth(.2);y=top+23;
       }else{
         doc.setFillColor(...navy);doc.rect(0,0,W,3,'F');
         doc.addImage(LOGO,'PNG',M,7,9,9,'cockpit-logo');
         font(10,true,navy);doc.text('Cockpit Gestão',M+13,11);
-        font(9,false,gray);doc.text('Guia de Utilização',W-M,11,{align:'right'});
+        font(9,false,gray);doc.text(g.schema_version===2?'Manual de Utilização':'Guia de Utilização',W-M,11,{align:'right'});
         doc.setDrawColor(203,213,225);doc.line(M,20,W-M,20);
         y=29;
       }
@@ -68,7 +82,39 @@
     }
     page(true);
     paragraph(g.objetivo,{after:7});
-    g.secoes.forEach((s,i)=>{
+    if(g.schema_version===2){
+      font(15,true,navy);paragraph('Sumário',{size:15,bold:true,c:navy,after:3});
+      const entries=[];
+      g.secoes.forEach((s,i)=>{
+        font(10,false);const lines=doc.splitTextToSize(String(i+1).padStart(2,'0')+'  '+s.titulo,W-2*M-15);
+        ensure(lines.length*5+2);entries.push({page:doc.getNumberOfPages(),y});
+        lines.forEach(line=>{font(10,false,navy);doc.text(line,M,y);y+=5;});y+=2;
+      });
+      function row(label,value){
+        const left=60,right=W-2*M-left;
+        font(10,true,navy);const a=doc.splitTextToSize(label,left-8);
+        font(10,false,gray);const b=doc.splitTextToSize(value,right-8);
+        const n=Math.max(a.length,b.length);
+        for(let i=0;i<n;i++){
+          ensure(5);doc.setFillColor(241,245,249);doc.rect(M,y-4,left,5,'F');
+          font(10,true,navy);if(a[i])doc.text(a[i],M+4,y);
+          font(10,false,gray);if(b[i])doc.text(b[i],M+left+4,y);y+=5;
+        }
+        doc.setDrawColor(203,213,225);doc.line(M,y-3,W-M,y-3);y+=3;
+      }
+      g.secoes.forEach((s,i)=>{
+        page();entries[i].target=doc.getNumberOfPages();
+        paragraph(String(i+1).padStart(2,'0')+'  '+s.titulo,{size:18,bold:true,c:navy,after:5});
+        for(const b of s.blocos){
+          if(b.tipo==='subtitulo'){ensure(18);paragraph(b.texto,{size:13,bold:true,c:teal,after:3});}
+          else if(b.tipo==='passos'||b.tipo==='lista')b.itens.forEach((v,j)=>paragraph((b.tipo==='passos'?(j+1)+'. ':'• ')+v,{indent:3,after:3}));
+          else if(b.tipo==='tabela')b.linhas.forEach(r=>row(...r));
+          else if(b.tipo==='texto')paragraph(b.texto,{after:5});
+          else note({exemplo:'Exemplo prático',dica:'Dica',atencao:'Atenção',interface:'Na tela'}[b.tipo],b.texto,b.tipo==='atencao');
+        }
+      });
+      for(const e of entries){doc.setPage(e.page);font(10,true,navy);doc.text(String(e.target),W-M,e.y,{align:'right'});}
+    }else g.secoes.forEach((s,i)=>{
       ensure(22);paragraph(String(i+1).padStart(2,'0')+'  '+s.titulo,{size:14,bold:true,c:navy,after:3});
       if(s.texto)paragraph(s.texto);
       (s.passos||[]).forEach((p,j)=>paragraph((j+1)+'. '+p,{indent:3,after:2}));
@@ -79,10 +125,10 @@
     const pages=doc.getNumberOfPages();
     const date=new Date().toLocaleDateString('pt-BR');
     for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(203,213,225);doc.line(M,282,W-M,282);font(8,false,gray);doc.text('Cockpit Gestão | v'+g.version+' | '+date,M,288);doc.text(p+' / '+pages,W-M,288,{align:'right'});}
-    doc.setProperties({title:'Guia de utilização — '+g.app,author:'Cockpit Gestão',subject:'Guia do usuário'});
+    doc.setProperties({title:(g.schema_version===2?'Manual de utilização — ':'Guia de utilização — ')+g.app,author:'Cockpit Gestão',subject:'Guia do usuário'});
     return doc;
   }
-  async function download(url,{expectedVersion}={}){
+  async function generate(url,{expectedVersion}={}){
     const resolved=new URL(url,location.href);
     if(resolved.origin!==location.origin)throw Error('O guia deve estar na mesma origem do aplicativo.');
     const res=await fetch(resolved,{cache:'no-cache'});
@@ -91,7 +137,16 @@
     if(expectedVersion&&g.version!==expectedVersion)throw Error('Guia desatualizado. Atualize o aplicativo e tente novamente.');
     const JS=await load();
     const name=g.app.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
-    build(JS,g).save('Guia-'+name+'-'+g.version.replace(/[^a-zA-Z0-9.-]/g,'')+'.pdf');
+    const filename=(g.schema_version===2?'Manual-':'Guia-')+name+'-'+g.version.replace(/[^a-zA-Z0-9.-]/g,'')+'.pdf';
+    return {blob:build(JS,g).output('blob'),filename};
   }
-  window.CockpitGuidePDF=Object.freeze({download,build,validate});
+  function save({blob,filename}){
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  async function download(url,options){
+    save(await generate(url,options));
+  }
+  window.CockpitGuidePDF=Object.freeze({download,generate,save,build,validate});
 })();

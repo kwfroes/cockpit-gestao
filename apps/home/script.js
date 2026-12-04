@@ -273,6 +273,7 @@ const BG_IMAGES = {
  * @param {number} hour - hora atual (0-23)
  */
 function updateDynamicBackground(hour) {
+  if (window.CockpitDynamicSky) { window.CockpitDynamicSky.update(); return; }
   const bgEl = document.getElementById("dynamic-bg");
   if (!bgEl) return;
 
@@ -1341,8 +1342,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function createModal() {
     // 1. IMPORTANTE: Defina a variável antes de usar no HTML
-    const isBgEnabled =
-      localStorage.getItem("cockpit_bg_enabled") === "true" ? "checked" : "";
+    const bgMode = window.CockpitDynamicSky?.mode() || (localStorage.getItem("cockpit_bg_enabled") === "true" ? "weather" : "off");
 
     // HTML atualizado
     const modalHTML = `
@@ -1369,13 +1369,14 @@ document.addEventListener("DOMContentLoaded", () => {
               <option value="">Todas as Categorias</option>
             </select>
 
-            <div class="flex items-center justify-center md:justify-end gap-2 text-xs font-medium text-gray-600 dark:text-gray-200 bg-gray-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 p-2 rounded-lg border border-gray-100">
-              <span>Wallpaper</span>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="stoic-bg-toggle" class="sr-only peer" ${isBgEnabled}>
-                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:bg-slate-800 after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
-            </div>
+            <label class="flex flex-col gap-1 text-xs font-medium text-gray-600 dark:text-gray-200">
+              Paisagem
+              <select id="stoic-bg-toggle" class="w-full min-w-0 p-2 rounded-lg border border-gray-200 dark:border-slate-600 dark:bg-slate-900 dark:text-white text-sm">
+                <option value="off" ${bgMode==='off'?'selected':''}>Desativada</option>
+                <option value="solar" ${bgMode==='solar'?'selected':''}>Ciclo solar</option>
+                <option value="weather" ${bgMode==='weather'?'selected':''}>Clima dinâmico</option>
+              </select>
+            </label>
 
           </div> <div id="stoic-list" class="flex-1 overflow-y-auto p-4 space-y-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
             </div>
@@ -1417,8 +1418,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const bgToggle = document.getElementById("stoic-bg-toggle");
       if (bgToggle) {
         bgToggle.addEventListener("change", (e) => {
-          localStorage.setItem("cockpit_bg_enabled", e.target.checked);
-          location.reload();
+          localStorage.setItem("cockpit_bg_enabled", String(e.target.value !== "off"));
+          localStorage.setItem("cockpit_bg_mode", e.target.value);
+          window.CockpitDynamicSky?.update(true);
         });
       }
     }

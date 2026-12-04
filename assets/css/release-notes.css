@@ -1,0 +1,51 @@
+/* Cockpit — novidades 1.2.0; estilos isolados do módulo. */
+#cockpit-release-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:85vh;max-height:85dvh;padding:0;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#1e293b;font:400 14px/1.5 Inter,Arial,sans-serif;box-shadow:0 20px 60px #02061755;overflow:hidden}
+#cockpit-release-dialog:not([open]){display:none}
+#cockpit-release-dialog[open]{display:flex;flex-direction:column}
+#cockpit-release-dialog *,#cockpit-release-dialog *::before,#cockpit-release-dialog *::after{box-sizing:border-box}
+#cockpit-release-dialog::backdrop{background:#0f172ab3;backdrop-filter:blur(4px)}
+#cockpit-release-dialog .crn-heading{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid #94a3b844;flex:none}
+#cockpit-release-dialog .crn-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:#0d948820;color:#0f766e;font-size:24px}
+#cockpit-release-dialog .crn-labels{min-width:0}
+#cockpit-release-dialog .crn-heading h2{font-size:20px;line-height:1.3;font-weight:700;margin:0;padding:0;color:inherit}
+#cockpit-release-dialog .crn-version{display:block;font-size:12px;color:inherit;opacity:.8;margin-top:3px}
+#cockpit-release-dialog .crn-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 20px;color:inherit}
+#cockpit-release-dialog .crn-intro{margin:0 0 12px;font-size:13px;opacity:.85}
+#cockpit-release-dialog ul{display:block;list-style:disc;margin:0 0 14px;padding:0 0 0 18px}
+#cockpit-release-dialog li{display:list-item;margin:0 0 9px;padding:0;overflow-wrap:anywhere}
+#cockpit-release-dialog button{display:block;width:100%;min-height:44px;border-radius:8px;font:600 14px/1.3 Inter,Arial,sans-serif;text-align:center;padding:10px 12px;cursor:pointer;white-space:normal}
+#cockpit-release-dialog .crn-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #94a3b844;padding-top:14px}
+#cockpit-release-dialog .crn-download{background:transparent;border:1px solid #94a3b8;color:inherit}
+#cockpit-release-dialog .crn-footer{flex:none;padding:12px 20px 16px;border-top:1px solid #94a3b844}
+#cockpit-release-dialog .crn-close{background:#059669;border:1px solid #059669;color:white}
+#cockpit-release-dialog button:disabled{opacity:.6;cursor:wait}
+#cockpit-release-dialog button:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+#cockpit-release-dialog .crn-status{margin:7px 0 0;font-size:12px;overflow-wrap:anywhere}
+#cockpit-release-dialog .crn-status:empty{display:none}
+.dark #cockpit-release-dialog,[data-theme="dark"] #cockpit-release-dialog{background:#1e293b;color:#e2e8f0;border-color:#334155}
+.dark #cockpit-release-dialog .crn-icon,[data-theme="dark"] #cockpit-release-dialog .crn-icon{color:#2dd4bf}
+@media(max-width:480px){#cockpit-release-dialog .crn-heading{padding:14px}#cockpit-release-dialog .crn-body{padding:14px}#cockpit-release-dialog .crn-footer{padding:12px 14px}#cockpit-release-dialog .crn-heading h2{font-size:18px}}
+#cockpit-manual-preview{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(920px,calc(100% - 24px));height:90vh;height:90dvh;max-height:calc(100% - 20px);padding:0;border:1px solid #64748b;border-radius:12px;background:#f1f5f9;color:#1e293b;font:400 14px/1.4 Inter,Arial,sans-serif;overflow:hidden}
+#cockpit-manual-preview:not([open]){display:none}
+#cockpit-manual-preview[open]{display:flex;flex-direction:column}
+#cockpit-manual-preview *{box-sizing:border-box}
+#cockpit-manual-preview::backdrop{background:#020617b3;backdrop-filter:blur(3px)}
+#cockpit-manual-preview .cmp-header,#cockpit-manual-preview .cmp-controls{display:flex;align-items:center;gap:8px;padding:10px 14px;flex:none;border-bottom:1px solid #94a3b866}
+#cockpit-manual-preview .cmp-header{justify-content:space-between}
+#cockpit-manual-preview h2{font-size:16px;margin:0;color:inherit;font-weight:700}
+#cockpit-manual-preview button{background:transparent;color:inherit;border:1px solid #94a3b8;border-radius:8px;padding:8px 12px;min-height:44px;font:600 13px/1.3 Inter,Arial,sans-serif;cursor:pointer}
+#cockpit-manual-preview button:disabled{opacity:.45;cursor:default}
+#cockpit-manual-preview .cmp-download{margin-left:auto;background:#059669;color:white;border-color:#059669}
+#cockpit-manual-preview .cmp-counter{white-space:nowrap;font-variant-numeric:tabular-nums}
+#cockpit-manual-preview .cmp-area{min-height:0;flex:1;overflow:auto;padding:12px;text-align:center;overscroll-behavior:contain}
+#cockpit-manual-preview canvas{display:block;max-width:100%;margin:0 auto;background:white;box-shadow:0 2px 12px #0002}
+#cockpit-manual-preview canvas[hidden],#cockpit-manual-preview .cmp-status:empty{display:none}
+#cockpit-manual-preview .cmp-status{margin:12px 0;overflow-wrap:anywhere}
+.dark #cockpit-manual-preview,[data-theme="dark"] #cockpit-manual-preview{background:#1e293b;color:#e2e8f0;border-color:#475569}
+@media(max-width:600px){
+ #cockpit-manual-preview{width:100%;height:100dvh;max-width:100%;max-height:100%;border:0;border-radius:0}
+ #cockpit-manual-preview .cmp-controls{flex-wrap:wrap;justify-content:center;padding:8px}
+ #cockpit-manual-preview .cmp-download{margin-left:0}
+ #cockpit-manual-preview .cmp-area{padding:8px}
+}
+@media(max-width:360px){#cockpit-release-dialog .crn-actions{grid-template-columns:1fr}}

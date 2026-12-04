@@ -1,0 +1,12 @@
+{
+  "app": "Gerenciamento de Usuários",
+  "version": "1.0.3",
+  "novidades": [
+    "Interface adaptada ao celular: usuários e registros de auditoria em cartões.",
+    "Formulários, modais e ações com melhor aproveitamento do espaço e rolagem.",
+    "Central PDF disponível na gestão das permissões de acesso.",
+    "Confirmação personalizada antes de limpar o armazenamento de uma conta.",
+    "Manual de utilização em PDF disponível nesta tela."
+  ],
+  "manual": "data/guia.json"
+}

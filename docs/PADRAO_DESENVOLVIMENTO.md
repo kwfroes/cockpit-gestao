@@ -96,7 +96,7 @@ Preservar caminhos de recursos externos. Imports ES resolvem relativamente ao m�
 O motor compartilhado é carregado no HTML:
 
 ```html
-<script src="../../assets/js/guide-pdf.js?v=1.0.0"></script>
+<script src="../../assets/js/guide-pdf.js?v=1.2.0"></script>
 ```
 
 No clique do botão, chamar `await CockpitGuidePDF.download('data/guia.json?v=VERSAO', {expectedVersion:'VERSAO'})`. Mostrar carregamento, tratar erro e permitir nova tentativa. A dependência jsPDF é carregada sob demanda; o motor reutiliza uma instância já disponível. O PDF é produzido no navegador, sem enviar o conteúdo do guia a um serviço remoto. A biblioteca, quando necessária, é obtida de uma CDN. O arquivo JSON deve estar na mesma origem.
@@ -130,3 +130,63 @@ Um módulo é implementado quando o código e documentação estão prontos. É 
 
 ## 7. Histórico do padrão
 - 1.0.0: práticas consolidadas de Central PDF, Qualificação Técnica, Gerenciamento de Usuários e portal; guia JSON com motor compartilhado.
+
+## 8. Manual de utilização — padrão 2.0
+
+Substitui o guia de referência rápida quando o módulo tiver funcionalidades suficientes para exigir treinamento. O leitor presumido nunca utilizou o módulo. O manual é independente do README técnico e das notas de atualização.
+
+- Explicar finalidade, acesso, interface, nomes reais dos controles, permissões em linguagem operacional, interpretação de resultados, procedimentos, exemplos, alertas e solução de problemas.
+- Não mencionar infraestrutura, banco de dados, funções SQL, APIs, código, credenciais, identificadores técnicos ou dados pessoais no manual.
+- Informações técnicas ficam exclusivamente no README. Notas de atualização resumem mudanças relevantes, sem duplicar o manual.
+- Usar exemplos fictícios, sem orientar mudanças em produção durante treinamento. Incluir glossário e perguntas frequentes quando pertinentes.
+- Atualizar a revisão do manual a cada alteração documental relevante. Preservar a versão funcional se não houver alterações de comportamento.
+- Validar conteúdo, download, paginação, sumário, tema, compatibilidade mobile e desktop.
+
+### Schema 2 (motor 1.2.0)
+
+```json
+{
+  "schema_version": 2,
+  "app": "Nome do módulo",
+  "version": "1.0.0",
+  "revisao_manual": "2.0",
+  "objetivo": "Finalidade para o usuário.",
+  "secoes": [
+    {
+      "titulo": "Primeiro acesso",
+      "blocos": [
+        {"tipo": "texto", "texto": "Apresentação."},
+        {"tipo": "subtitulo", "texto": "Como acessar"},
+        {"tipo": "passos", "itens": ["Primeiro passo.", "Segundo passo."]},
+        {"tipo": "tabela", "linhas": [["Botão", "Finalidade"]]},
+        {"tipo": "exemplo", "texto": "Situação fictícia."},
+        {"tipo": "interface", "texto": "Localização do controle."},
+        {"tipo": "dica", "texto": "Orientação."},
+        {"tipo": "atencao", "texto": "Cuidado operacional."}
+      ]
+    }
+  ]
+}
+```
+
+Também aceita blocos de tipo lista, com itens. O sumário é calculado na geração, com números de páginas reais. O motor mantém compatibilidade com schema 1. Ilustrações por enquanto consistem em descrições e caixas de interface; não incorpora capturas externas. A logo é embutida no motor. Não é necessário armazenar PDFs gerados.
+
+### Publicação
+
+Preferir um único commit contendo motor, referências HTML e JSONs. Se publicar por pastas, publicar o motor primeiro, atualizar referências HTML e conferir a disponibilidade antes de substituir JSONs schema 1 por schema 2. Evitar que clientes antigos consumam o novo schema durante a transição. Manter versão funcional e revisão documental distintas.
+
+- 1.1.0 do padrão: manuais completos, schema 2 e motor 1.2.0.
+
+## 9. Novidades — componente compartilhado (motor 1.0.0)
+
+Todos os módulos devem utilizar `assets/js/release-notes.js` e `assets/css/release-notes.css`. Proibida a duplicação da estrutura HTML ou dos estilos do modal. O padrão visual (motor 1.2.0) tem cabeçalho externo com ícone e versão abaixo do título, corpo sem cartão interno, ações de manual e confirmação verde-esmeralda em largura total.
+
+Cada módulo mantém `data/novidades.json` com os campos app, version, novidades (lista de textos) e manual (data/guia.json). A versão deve permanecer consistente com a configuração do módulo e com o manual. Títulos de capítulos não devem ter numeração manual: o motor PDF já numera os capítulos.
+
+Após inicialização autorizada, criar uma instância com CockpitReleaseNotes.create({moduleId,version,trigger,allowed}), associar o botão a open() e chamar check(). O callback allowed é obrigatório quando o módulo puder perder autorização sem recarregar a página. Em caso de bloqueio, chamar close(). O motor usa texto seguro, registra leitura por módulo e versão e permite reabertura manual. Não guarda dados pessoais. Introduções específicas permanecem separadas.
+
+Publicar os assets compartilhados antes dos adaptadores. Não remover arquivos antigos até conferir que não existem referências. Testar abertura automática, fechamento, reabertura, geração do manual, falha de rede, tema claro/escuro e larguras de 320 e 390 px. Alterações puramente visuais não precisam gerar nova notificação.
+
+### Visualização do manual (novidades 1.1.0 / guia 1.3.0)
+
+O motor compartilhado disponibiliza Visualizar manual e Baixar PDF. O motor do guia gera um Blob e nome de arquivo através de generate(); save() baixa o mesmo documento e download() preserva a API anterior. O visualizador carrega PDF.js 4.10.38 sob demanda, apresenta uma página de cada vez e mantém o download disponível se a renderização falhar. Em telas pequenas ocupa a área inteira. Ao fechar, encerra a renderização e libera os recursos do documento. Não criar visualizadores locais. Testar com internet e também falha de carregamento do renderizador.

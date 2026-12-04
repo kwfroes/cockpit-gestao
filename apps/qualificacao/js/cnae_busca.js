@@ -142,7 +142,7 @@ export function construirIndice(lista) {
 export function carregarSubclasses(opcoes = {}) {
     if (estado.carregado) return Promise.resolve({ ok: true, total: estado.total });
     if (promessaCarga) return promessaCarga;
-    const url = opcoes.url || 'subclasses.json';
+    const url = opcoes.url || 'data/subclasses.json?v=1.2.2';
     const buscar = opcoes.fetchImpl || ((u, init) => fetch(u, init));
     estado.carregando = true;
     promessaCarga = (async () => {

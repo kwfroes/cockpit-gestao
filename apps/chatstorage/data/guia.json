@@ -1,0 +1,189 @@
+{
+  "schema_version": 2,
+  "app": "Cockpit Drive",
+  "version": "1.0.0",
+  "revisao_manual": "2.0",
+  "objetivo": "Aprenda a organizar, enviar, localizar, visualizar e compartilhar documentos, além de trocar mensagens com colegas pelo Cockpit Drive.",
+  "secoes": [
+    {
+      "titulo": "Primeiros passos",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "O Drive é seu espaço de trabalho para armazenar documentos e compartilhar arquivos com colegas. O acesso depende das permissões do seu perfil."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Entre no Cockpit e abra Cockpit Drive.",
+            "Confira o indicador de armazenamento disponível no cabeçalho.",
+            "Use as abas para navegar entre seus arquivos, os compartilhados e a lixeira.",
+            "No celular, toque no ícone de mensagens para abrir o chat; feche-o para voltar à lista."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "O botão Novidades permite consultar este manual novamente."
+        }
+      ]
+    },
+    {
+      "titulo": "Organização e busca",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "As pastas ajudam a separar documentos por assunto, atividade ou período."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Toque em Nova Pasta.",
+            "Informe um nome claro e confirme.",
+            "Toque na pasta para entrar nela.",
+            "Use o caminho acima da lista para voltar a uma pasta anterior.",
+            "Digite parte do nome no campo Buscar arquivo para filtrar os itens exibidos."
+          ]
+        },
+        {
+          "tipo": "lista",
+          "itens": [
+            "Todos: conteúdo disponível na pasta atual.",
+            "Meus: itens de sua propriedade.",
+            "Partilhados: arquivos que colegas disponibilizaram para você.",
+            "Lixeira: itens excluídos que ainda podem ser recuperados."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Crie uma pasta para cada processo ou atividade e envie os documentos dentro dela."
+        }
+      ]
+    },
+    {
+      "titulo": "Envio de documentos",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Entre na pasta desejada.",
+            "Toque no botão flutuante +.",
+            "Selecione um ou mais arquivos no dispositivo.",
+            "Acompanhe a fila de envios até a confirmação.",
+            "Confira se os arquivos aparecem na lista."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "No computador também é possível arrastar arquivos para a área do Drive."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Se faltar espaço, o envio poderá ser recusado. Verifique sua cota e não feche a página durante a transferência."
+        }
+      ]
+    },
+    {
+      "titulo": "Visualização e download",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Localize o arquivo desejado.",
+            "Toque no ícone de olho para visualizar.",
+            "Use Baixar para obter o arquivo original.",
+            "Se o arquivo for PDF, use PDF ↗ para abri-lo na Central PDF quando disponível."
+          ]
+        },
+        {
+          "tipo": "texto",
+          "texto": "Imagens, PDFs, textos, documentos Word e formatos comuns de áudio e vídeo possuem visualização conforme o suporte do navegador. Planilhas e apresentações são disponibilizadas para download."
+        },
+        {
+          "tipo": "dica",
+          "texto": "No computador, um clique duplo em um arquivo também abre a visualização."
+        }
+      ]
+    },
+    {
+      "titulo": "Compartilhamento",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Localize um arquivo de sua propriedade.",
+            "Toque no ícone de compartilhar, quando disponível.",
+            "Marque os colegas que deverão receber acesso.",
+            "Desmarque quem não deve mais ter acesso.",
+            "Toque em Concluir."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Compartilhe somente documentos pertinentes ao trabalho e com destinatários autorizados. Alguns arquivos privados não oferecem essa opção."
+        },
+        {
+          "tipo": "texto",
+          "texto": "Na aba Partilhados você pode visualizar, baixar e, quando disponível, copiar um arquivo para o seu Drive. A cópia é independente do original e ocupa espaço na sua cota."
+        }
+      ]
+    },
+    {
+      "titulo": "Lixeira e recuperação",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Use o ícone de lixeira de um item próprio e confirme a movimentação.",
+            "Abra a aba Lixeira.",
+            "Use Restaurar para recuperar um item.",
+            "Use Excluir definitivamente apenas quando tiver certeza."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Excluir uma pasta pode afetar os documentos que ela contém. Esvaziar Lixeira exclui definitivamente os itens nela presentes. A exclusão definitiva não pode ser desfeita pelo aplicativo."
+        }
+      ]
+    },
+    {
+      "titulo": "Mensagens e anexos",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Mensagens pelo ícone de conversa.",
+            "Escolha Mural Geral ou Privado (DM).",
+            "No mural, selecione o público em Visível para; no privado, selecione o colega.",
+            "Digite a mensagem e toque em enviar.",
+            "Para enviar um anexo, toque no clipe e selecione um arquivo existente ou envie um novo arquivo de até 10 MB.",
+            "Confira o nome do anexo antes de enviar."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Confira o público ou destinatário antes de enviar informações. Remova o anexo selecionado pelo X se não desejar incluí-lo."
+        }
+      ]
+    },
+    {
+      "titulo": "Dúvidas e situações comuns",
+      "blocos": [
+        {
+          "tipo": "lista",
+          "itens": [
+            "Não encontrei um arquivo: confira a pasta, a aba e o texto da busca.",
+            "Não consigo compartilhar: verifique se o arquivo é seu e se a opção está disponível.",
+            "Não consigo enviar: confira a cota, a conexão e o tamanho do arquivo.",
+            "Não consigo visualizar: tente baixar o original ou usar o aplicativo apropriado.",
+            "Não vejo uma mensagem: confira se está no mural correto ou na conversa privada com o destinatário.",
+            "Se o acesso falhar, retorne ao Cockpit e verifique sua sessão."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Para conhecer as mudanças de uma atualização, abra Novidades no cabeçalho."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+/* Navegação comum da Central de CNAEs. */
+.qt-central-tabs{flex:0 0 auto;display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid #64748b44;min-width:0}
+.qt-central-tabs button{flex:1 1 0;min-width:0;min-height:40px;padding:5px 4px;border-radius:7px;color:#475569;font-size:13px;font-weight:600;overflow-wrap:normal}
+.dark .qt-central-tabs button{color:#cbd5e1}
+.qt-central-tabs button[aria-current=page]{background:#0d9488;color:#fff}
+@media(max-width:850px){.qt-central-tabs button{font-size:12px;min-height:44px}.qt-mobile #modal-catalogo-cnaes .qt-catalog-tools{max-height:36dvh}}
+
+@media(max-width:850px){.qt-mobile #modal-catalogo-cnaes .qt-catalog-tools{max-height:36dvh;} .qt-mobile #modal-pesquisa-manual>div{max-height:calc(100dvh - 16px);overflow:auto;}}
+.qt-sync-dialog{width:min(760px,calc(100% - 24px));max-height:85dvh;padding:0;border:1px solid #64748b;border-radius:14px;background:#fff;color:#1e293b;overflow:hidden}
+.dark .qt-sync-dialog{background:#1e293b;color:#e2e8f0}
+.qt-sync-dialog::backdrop{background:#020617b8}
+.qt-sync-dialog h2{font-weight:700;padding:16px;border-bottom:1px solid #64748b66}
+.qt-sync-body{padding:16px;max-height:55dvh;overflow:auto;overscroll-behavior:contain;font-size:14px;overflow-wrap:anywhere}
+.qt-sync-body details{padding:10px;border-bottom:1px solid #64748b55}
+.qt-sync-body summary{cursor:pointer;font-weight:600}
+.qt-sync-body p{margin:6px 0}
+.qt-sync-dialog footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px}
+.qt-sync-dialog button{background:#0f766e;color:white;border-radius:8px;padding:9px 14px;min-height:44px;font-size:12px;font-weight:600}
+@media(max-width:850px){.qt-sync-dialog footer button{flex:1 1 40%}.qt-sync-body{max-height:50dvh}}
+
+/* 1.2.4 — keep all catalogue actions inside the modal. */
+#modal-catalogo-cnaes .qt-catalog-layout { min-width:0; max-width:100%; }
+#modal-catalogo-cnaes .qt-catalog-action-group { min-width:0; max-width:100%; }
+#modal-catalogo-cnaes .qt-catalog-action-group > button { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+@media(min-width:851px){
+ #modal-catalogo-cnaes .qt-catalog-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:center; gap:8px; }
+ #modal-catalogo-cnaes #catalogo-cnaes-busca,
+ #modal-catalogo-cnaes #catalogo-cnaes-filtros,
+ #modal-catalogo-cnaes #catalogo-cnaes-filtro-select { width:100%; min-width:0; max-width:100%; }
+ #modal-catalogo-cnaes .qt-catalog-action-group { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+ #modal-catalogo-cnaes .qt-catalog-action-group > button { flex:0 1 auto; }
+}
+@media(max-width:850px){
+ .qt-mobile #modal-catalogo-cnaes .qt-catalog-actions:not(.qt-collapsed) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .qt-mobile #modal-catalogo-cnaes #qa-open-catalog { grid-column:1/-1; min-width:0; width:100%; }
+}

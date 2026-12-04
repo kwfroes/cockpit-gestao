@@ -1,0 +1,382 @@
+{
+  "schema_version": 2,
+  "app": "Central PDF",
+  "version": "0.3.3",
+  "revisao_manual": "2.0",
+  "objetivo": "Aprenda a abrir, organizar, editar e salvar documentos, preservando os arquivos originais e escolhendo as ferramentas adequadas.",
+  "secoes": [
+    {
+      "titulo": "Apresentação e primeiro acesso",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "A Central PDF organiza documentos existentes e permite incorporar elementos visuais, converter imagens e exportar páginas. Não é um editor de texto original nem um assinador digital."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Entre no Cockpit Gestão e abra Central PDF.",
+            "Na tela inicial, escolha Abrir ou um documento recente.",
+            "Após abrir, conheça a visualização e as ferramentas de páginas e edição."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Preserve o documento original, especialmente quando possui assinatura digital."
+        }
+      ]
+    },
+    {
+      "titulo": "Conhecendo a interface",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Abrir",
+              "Seleciona arquivos locais ou do Drive."
+            ],
+            [
+              "Minhas assinaturas",
+              "Biblioteca de elementos visuais reutilizáveis."
+            ],
+            [
+              "Documentos recentes",
+              "Retoma arquivos utilizados anteriormente."
+            ],
+            [
+              "Miniaturas",
+              "Representam cada página do documento atual."
+            ],
+            [
+              "Zoom e ajuste",
+              "Modificam apenas a visualização."
+            ],
+            [
+              "Baixar PDF",
+              "Exporta a versão atual."
+            ]
+          ]
+        },
+        {
+          "tipo": "interface",
+          "texto": "No celular, a barra inicial é substituída por controles compactos após abrir um documento. Use os painéis de páginas e ferramentas para editar e feche-os para ampliar a área de visualização."
+        }
+      ]
+    },
+    {
+      "titulo": "Abrir, combinar e adicionar documentos",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Escolha Abrir / combinar e selecione um ou mais arquivos PDF, JPG ou PNG.",
+            "Confira a ordem e a quantidade de páginas depois da abertura.",
+            "Para abrir um arquivo armazenado no Cockpit, escolha Abrir do Drive e localize o documento.",
+            "Para acrescentar arquivos ao trabalho atual, use Adicionar arquivos."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Para reunir uma certidão e duas imagens, selecione os arquivos e confira a sequência das páginas antes de baixar o PDF."
+        },
+        {
+          "tipo": "dica",
+          "texto": "Uma imagem é convertida em página PDF. Revise orientação e legibilidade."
+        }
+      ]
+    },
+    {
+      "titulo": "Navegar, ampliar e localizar texto",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Use as miniaturas ou os controles anterior/próxima.",
+            "Informe o número da página para ir diretamente até ela.",
+            "Ajuste o zoom ou use a opção de ajuste à área disponível.",
+            "Na busca textual, digite uma palavra e selecione um resultado para navegar à página correspondente."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Uma digitalização que contém apenas imagem não possui texto pesquisável. A ferramenta não executa reconhecimento óptico de caracteres."
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Busque pelo nome de um documento ou por uma palavra de interesse; a ausência de resultado não comprova que a informação inexiste."
+        }
+      ]
+    },
+    {
+      "titulo": "Selecionar e reorganizar páginas",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "O campo Páginas recebe números e intervalos separados por vírgulas."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "1",
+              "Seleciona a primeira página."
+            ],
+            [
+              "1,3-5",
+              "Seleciona as páginas 1, 3, 4 e 5."
+            ],
+            [
+              "Todas",
+              "Seleciona o documento inteiro."
+            ],
+            [
+              "Campo vazio",
+              "Em operações de seleção, utiliza a página atual; divisão e exportação de imagens usam todas."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Informe a seleção e confira o documento.",
+            "Escolha Girar 90°, Duplicar, Excluir ou mover conforme a ação disponível.",
+            "No computador, arraste miniaturas para reordenar; no celular, use os controles de páginas.",
+            "Confira a sequência e use Desfazer se necessário."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não é possível excluir todas as páginas do documento."
+        }
+      ]
+    },
+    {
+      "titulo": "Extrair e dividir documentos",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Para extrair, informe o intervalo desejado.",
+            "Selecione Extrair para gerar um novo PDF com as páginas selecionadas.",
+            "Use Dividir quando precisar de arquivos individuais em um ZIP.",
+            "Abra os arquivos exportados para conferir seu conteúdo."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Para separar as páginas 2 a 4 de um processo, digite 2-4 e selecione Extrair."
+        },
+        {
+          "tipo": "dica",
+          "texto": "Para dividir todas as páginas, deixe o intervalo vazio."
+        }
+      ]
+    },
+    {
+      "titulo": "Inserir texto, imagens e numeração",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra o painel de ferramentas e localize a operação desejada.",
+            "Informe o texto ou selecione a imagem. Ajuste os controles de tamanho e posicionamento apresentados.",
+            "Confira a página e aplique o elemento.",
+            "Utilize a numeração para identificar as páginas conforme a opção disponível."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Os elementos são incorporados ao PDF. Não alteram automaticamente o texto original e não substituem uma assinatura digital."
+        },
+        {
+          "tipo": "dica",
+          "texto": "Confira o resultado em diferentes níveis de zoom e use Desfazer se necessário."
+        }
+      ]
+    },
+    {
+      "titulo": "Aplicar e atualizar marca-d’água",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra as ferramentas de marca-d’água.",
+            "Informe o texto e ajuste tamanho, cor, ângulo e opacidade.",
+            "Escolha todas as páginas ou as selecionadas e confira a prévia.",
+            "Selecione Aplicar marca-d’água. Para revisar a marca da sessão, ajuste os parâmetros e escolha Atualizar marca-d’água."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "A remoção edita somente a marca textual criada na sessão, não marcas incorporadas anteriormente ao arquivo original."
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Insira a palavra MINUTA com baixa opacidade e confira se o conteúdo continua legível."
+        }
+      ]
+    },
+    {
+      "titulo": "Assinaturas visuais, rubricas e carimbos",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "A biblioteca permite reutilizar elementos gráficos. Inserir uma imagem de assinatura não gera assinatura digital criptográfica."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Minhas assinaturas.",
+            "Desenhe com mouse ou toque, digite ou importe uma imagem conforme as opções.",
+            "Ajuste recorte, rotação, fundo e contraste quando necessário.",
+            "Salve o elemento, selecione-o e posicione na página desejada.",
+            "Confira a prévia antes de incorporar ao PDF."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Utilize apenas elementos cuja inclusão esteja autorizada. Não use a assinatura de outra pessoa sem autorização."
+        }
+      ]
+    },
+    {
+      "titulo": "Desfazer, refazer e preservar o original",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Se uma edição não ficou como esperado, selecione Desfazer.",
+            "Para reaplicar a alteração desfeita, utilize Refazer.",
+            "Confira todas as páginas antes de concluir.",
+            "Baixe ou salve uma nova cópia com nome identificável."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "O histórico de edição é temporário e limitado; não substitui versões salvas. Editar um arquivo assinado digitalmente pode invalidar sua assinatura."
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Mantenha o PDF recebido intacto e trabalhe em uma cópia para inserir marca ou organizar páginas."
+        }
+      ]
+    },
+    {
+      "titulo": "Exportar PDF, imagens e compactar",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Baixar PDF",
+              "Exporta o documento atual."
+            ],
+            [
+              "Exportar imagens",
+              "Gera JPG ou PNG por página, reunidos em ZIP."
+            ],
+            [
+              "Compactar",
+              "Converte páginas em imagens JPEG para tentar reduzir o tamanho."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Escolha a operação adequada ao destino do documento.",
+            "Na exportação de imagens, selecione a resolução e as páginas.",
+            "Na compactação, confira o tamanho resultante e a qualidade antes de utilizar."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Compactação por rasterização pode remover texto pesquisável, links, campos de formulário e assinaturas. Preserve o original."
+        }
+      ]
+    },
+    {
+      "titulo": "Salvar no Cockpit Drive e fechar",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Selecione Salvar no Drive.",
+            "Informe o nome e escolha a pasta disponível.",
+            "Confirme e verifique se a operação foi concluída.",
+            "Ao fechar um documento sem cópia salva ou baixada, revise as opções oferecidas e escolha como encerrar."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Salvar no Drive cria uma cópia; não conte com substituição automática do original."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Se descartar alterações, não presuma que poderá recuperá-las pela lista de recentes."
+        }
+      ]
+    },
+    {
+      "titulo": "Documentos recentes e privacidade",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Na tela inicial, selecione um documento recente para retomá-lo.",
+            "Fixe os arquivos frequentes ou remova os registros que não precisa consultar.",
+            "Use Ver todos os recentes para ampliar a lista.",
+            "Marque Manter cópias locais neste dispositivo somente em equipamento confiável."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não ative cópias locais em equipamentos compartilhados. Limpar o histórico não exclui os arquivos do Drive."
+        },
+        {
+          "tipo": "dica",
+          "texto": "Arquivos locais sem persistência podem ficar disponíveis apenas durante a sessão."
+        }
+      ]
+    },
+    {
+      "titulo": "Exercício guiado e perguntas frequentes",
+      "blocos": [
+        {
+          "tipo": "exemplo",
+          "texto": "Combine dois arquivos de exemplo, gire uma página, aplique uma marca-d’água, extraia um intervalo e salve a versão final com outro nome."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "O texto não aparece na busca",
+              "Pode ser um documento digitalizado sem camada textual."
+            ],
+            [
+              "O PDF está grande",
+              "Revise se pode usar compactação sem prejudicar os recursos originais."
+            ],
+            [
+              "A edição não foi salva",
+              "Confira se baixou ou salvou a cópia e se está abrindo o arquivo correto."
+            ],
+            [
+              "Não aparece o documento recente",
+              "Reabra o arquivo original ou localize-o no Drive."
+            ],
+            [
+              "Onde baixar o manual?",
+              "Na tela inicial, selecione O que há de novo."
+            ]
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Em caso de falha, preserve o original, confira a mensagem e procure o administrador se persistir."
+        }
+      ]
+    }
+  ]
+}

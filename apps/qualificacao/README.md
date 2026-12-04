@@ -245,3 +245,80 @@ Rollback desta atualização: restaurar os quatro arquivos da 1.0.6 (não remove
 - A tela avançada restaura o modal de origem ao fechar. Hierarquia normalizada para IDs numéricos/textuais, preservando zeros iniciais dos códigos de subclasse.
 - Ações mobile lado a lado com rótulos curtos, áreas de toque de 44 px e rótulos completos para leitores de tela. Desktop preserva os rótulos originais.
 - Publicar os arquivos do pacote em apps/qualificacao. Nenhum JSON modificado. Homologar ambas as entradas, filtros em cascata, consulta individual e retorno ao catálogo.
+
+## Versão 1.2.0 — Central de CNAEs e fontes de dados
+
+- Central de CNAEs: Pesquisa (busca avançada) / Compatibilidade (consulta individual e múltipla, CSV) / Gestão (catálogo e vínculos, indicadores, exportação), com navegação comum; Gestão segue a política admin/gestor CGCF, e Analisar CNPJ permanece separado. O botão Analisar seleção transfere os códigos selecionados para o formulário.
+- As regras de negócio existentes são reaproveitadas; nenhuma mutação automática ou migração de banco.
+- Fonte exclusiva de famílias: tabela `qualificacao_tecnica`; removida leitura de `qualificacao_tecnica.json`. Análises bloqueadas se a base não carregar ou estiver vazia.
+- Fonte exclusiva do catálogo interno: tabela `cnae_catalogo`. `cnae-data.js` usa o cliente autenticado, pagina, verifica quantidade mínima (1000 vigentes, conforme verificação anterior), validade dos códigos e unicidade. Tela principal, Analisador CNPJ e motor de sugestões usam esse carregador. O dicionário usado para sugestões contém vigentes; extintos permanecem no catálogo para diagnóstico. A regra de mínimo é uma trava de sanidade, não prova de completude.
+- Exportações JSON continuam como backups, não fontes de leitura. `subclasses.json` continua indispensável para dados hierárquicos e notas do IBGE. Outros JSONs auxiliares permanecem.
+- Antes de remover os dois arquivos no Git, verifique o catálogo real em Supabase e compare os códigos/descrições da tabela com a base antiga, valide permissões SELECT de cada perfil e faça testes em ambiente local. Se a tabela não carregar, o módulo interrompe a inicialização em vez de apresentar resultados incompletos.
+- Nenhum arquivo de dados foi excluído automaticamente. Após homologar, executar `git rm apps/qualificacao/qualificacao_tecnica.json apps/qualificacao/cnae.json` na raiz. Manter backup externo e commit anterior para rollback.
+- Testar consulta de um código, múltiplos (inclusive CSV), pesquisa hierárquica, vínculos, catálogo, extintos, exportação, análise CNPJ e motor com conta de teste; observar desktop e mobile. Não executar alterações destrutivas no banco.
+
+## Versão 1.2.1 — manutenção centralizada de CNAEs
+
+Inclui integralmente os arquivos de atualização 1.2.0 e acrescenta sincronização revisada com IBGE, correção de descrições e proteção transacional de novos vínculos. O catálogo Supabase é a fonte interna; não copie os JSONs de backup para o repositório.
+
+### Instalação
+1. Faça backup das tabelas `cnae_catalogo` e `qualificacao_tecnica`. Confirme que o campo `cnaes` contém arrays JSON de objetos com `codigo` e `descricao`; teste em um ambiente de homologação.
+2. Execute `sql/instalacao-1.2.1.sql` no SQL Editor com a conta administrativa. O script não migra os dados e não concede UPDATE/DELETE genéricos no catálogo. Cria funções RPC e um trigger. Mantenha o SQL fora da pasta publicada se preferir.
+3. Copie os demais arquivos deste pacote sobre `apps/qualificacao/`. Preserve os demais arquivos do módulo, especialmente `subclasses.json`, arquivos auxiliares e diretórios.
+4. Teste com administrador, responsável CGCF e analista. Confira a proteção dos perfis e RLS previamente. O marcador interno 9999-9/99 permanece disponível por compatibilidade com famílias inativas.
+5. Após validar a leitura exclusiva do Supabase, remova `cnae.json` e `qualificacao_tecnica.json` do Git.
+
+### Uso
+- Gestão > Sincronizar IBGE: apresenta diferenças de conteúdo (diferenças exclusivamente de caixa não são propostas) e seção. Códigos ausentes no IBGE ou já extintos são sinalizados para revisão, nunca reativados/extintos automaticamente. A RPC não exclui registros nem modifica sucessores, observações ou versão.
+- Corrigir descrições: prévia das famílias afetadas, expandíveis; confirmação executa um lote transacional com comparação de estado. Relatório PDF/CSV usa o resultado da RPC. Exporte antes de recarregar. O botão individual no detalhe do CNAE restringe a correção a esse código.
+- O trigger mantém vínculos históricos inválidos até removê-los, mas impede a adição de códigos extintos ou ausentes. Novos vínculos vigentes recebem a descrição oficial.
+- Exportar JSON: backup integral do catálogo, incluindo situações e metadados.
+- As RPCs verificam o perfil com auth.uid(); os privilégios dependem da proteção já existente em profiles. Não exponha a service_role no navegador.
+- O modal é responsivo, com conteúdo rolável e botões de toque; nenhum alert/confirm/prompt nativo.
+
+### Validação antes do push
+- Comparar os totais do catálogo (referência enviada: 1332 vigentes, 25 extintos, 1 marcador).
+- Sincronizar e cancelar; confirmar uma atualização controlada em homologação.
+- Conferir o relatório individual e em massa; validar que uma alteração concorrente cancela o lote.
+- Tentar vincular CNAE extinto manualmente, replicar e aprovar sugestão; confirmar rejeição no banco e preservação dos vínculos históricos.
+- Verificar que analista não executa as RPCs de manutenção; responsável CGCF e admin conseguem.
+- Testar desktop/mobile, busca avançada, análise CNPJ e compatibilidade.
+- Validação nesta entrega: sintaxe JavaScript; SQL e interação com Supabase precisam de teste no ambiente real.
+
+
+## Versão 1.2.2 — organização estrutural
+
+Pacote cumulativo das versões 1.2.0, 1.2.1 e 1.2.2. A mudança 1.2.2 reorganiza os arquivos sem modificar o layout ou a lógica de negócio da 1.2.1.
+
+| Diretório | Finalidade |
+|---|---|
+| raiz | index.html e README.md |
+| css/ | estilos exclusivos, inclusive mobile |
+| js/ | todos os scripts do módulo, incluindo busca e reanálise jurídica |
+| data/ | subclasses.json e relacionados_dictionary.json |
+| archives/ | dados auxiliares de ramos e clusters |
+| sql/ | instalação do banco; não é carregado pelo navegador |
+
+Os imports ES são relativos ao próprio módulo JS. Já fetch com URL relativa resolve contra o documento (index.html), por isso os JSONs movidos usam data/; archives/ e ../gerador/ mantêm os caminhos existentes. Os assets compartilhados continuam na raiz do Cockpit. A consulta do IBGE permanece externa. Os parâmetros de versão foram atualizados nos arquivos reorganizados.
+
+### Instalação cumulativa
+
+1. Se a instalação SQL 1.2.1 ainda não foi aplicada, siga a instrução de instalação anterior; se já aplicada com sucesso, não é necessário executar novamente.
+2. Sobreponha o conteúdo da pasta qualificacao/ do ZIP a apps/qualificacao/ no repositório. Preserve arquivos locais mais recentes que não façam parte deste pacote.
+3. Valide todas as telas no desktop e no mobile, incluindo reanálise jurídica, sugestões de CNAE e pesquisa avançada; verifique o Network do navegador para erros 404.
+4. Remova os arquivos antigos da raiz listados em LIMPEZA.md somente após validar o novo caminho. Não remova archives/ nem seus JSONs.
+5. Os dois JSONs legados cnae.json e qualificacao_tecnica.json podem ser removidos separadamente após validação da leitura do Supabase. Não foram incluídos neste pacote.
+
+A mudança de URLs pode causar um único recarregamento inicial de cache. Não há aumento de requisições decorrente da estrutura de pastas.
+
+## Versão 1.2.3 — Guia de utilização
+
+Guia em `data/guia.json` (schema 1), gerado sob demanda pelo motor compartilhado `../../assets/js/guide-pdf.js?v=1.1.1` (jsPDF 2.5.1). Acesso pelo modal O que há de novo, exibido uma vez por versão quando o módulo é aberto com acesso autorizado; disponível novamente pelo botão de novidades. Sem alterações de regras de negócio. Homologar download em desktop e mobile.
+
+## Versão 1.2.4 — Central de CNAEs
+
+Barra de filtros e ações em duas linhas no desktop, com quebra automática das ações; grade de duas colunas no mobile. Removido o atalho redundante Gestão de CNAEs do menu Mais opções. A aba Gestão da Central permanece restrita aos perfis autorizados. Guia e notas atualizados; nenhuma alteração no Supabase ou nas regras de negócio.
+
+## Manual de utilização — revisão 2.0
+
+O arquivo `data/guia.json` passa a utilizar schema 2, com capítulos, blocos de texto, listas, tabelas e exemplos. Motor compartilhado 1.2.0; o schema 1 permanece suportado. A versão funcional do módulo foi preservada; a revisão do manual é independente. O acesso continua pelo modal O que há de novo. O manual é dirigido ao usuário final e não contém detalhes de infraestrutura.

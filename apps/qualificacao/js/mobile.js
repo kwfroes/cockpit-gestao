@@ -11,7 +11,7 @@
  toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));};
  const nav=document.createElement('nav');nav.className='qt-nav';nav.setAttribute('aria-label','Ferramentas de qualificação');
- const controls=[['button[onclick="abrirModalPreAnalise()"]','Analisar CNPJ'],['button[onclick="abrirModalPesquisaManual()"]','Consultar CNAEs'],['#btn-mais-opcoes','Mais opções']];
+ const controls=[['button[onclick="abrirModalPreAnalise()"]','Analisar CNPJ'],['button[onclick="abrirCentralCnaes()"]','CNAEs'],['#btn-mais-opcoes','Mais opções']];
  const labels=[];
  function move(node,dest){if(!node)return;const marker=document.createComment('qt-mobile-original');node.before(marker);moves.push([node,marker]);dest.append(node);}
  function immersive(on){

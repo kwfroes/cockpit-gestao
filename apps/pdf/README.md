@@ -1,6 +1,6 @@
 # Central PDF — Cockpit Gestão
 
-**Versão documentada:** 0.3.2 · 1º de dezembro de 2026  
+**Versão documentada:** 0.3.3 · 1º de dezembro de 2026  
 **Local no repositório:** `apps/pdf/README.md`  
 **Situação:** candidata à homologação funcional.  
 **Base documental:** inspeção dos cinco arquivos do pacote Central-PDF-0.3.2.zip e seu CHANGELOG.md. Os serviços compartilhados e o ambiente autenticado não integram esse pacote.
@@ -43,10 +43,10 @@ Cockpit Gestão (host / sessão / tema / auditoria)
 │   └── storage.js    # serviço de arquivos
 └── apps/pdf/
     ├── index.html    # estrutura e controles originais
-    ├── styles.css    # estilos base e desktop
-    ├── script.js     # motor, estado, operações, integração e recentes
-    ├── mobile.css    # apresentação mobile e estilos compartilhados de recentes
-    ├── mobile.js     # adaptador de interação mobile
+    ├── css/styles.css    # estilos base e desktop
+    ├── js/script.js     # motor, estado, operações, integração e recentes
+    ├── css/mobile.css    # apresentação mobile e estilos compartilhados de recentes
+    ├── js/mobile.js     # adaptador de interação mobile
     └── README.md     # este documento
 ```
 
@@ -286,3 +286,11 @@ Marcar somente após executar; nenhuma caixa abaixo representa teste realizado n
 Manter um `README.md` por módulo com finalidade, funcionalidades, regras de negócio, arquitetura, dependências, contratos de integração, dados e segurança, responsividade, publicação, diagnóstico, testes, limitações e histórico. Usar nomes reais de funções e arquivos; separar comportamento implementado de proposta futura. Manter `CHANGELOG.md` para alterações por versão e registrar decisões arquiteturais relevantes quando necessário.
 
 A documentação deve acompanhar o código, não substituí-lo: atualizar sempre que mudar comportamento, dependência, permissão, contrato ou persistência.
+
+## Versão 0.3.3 — Guia de utilização
+
+Guia em `data/guia.json` (schema 1), gerado sob demanda pelo motor compartilhado `../../assets/js/guide-pdf.js?v=1.1.1` (jsPDF 2.5.1). Acesso pelo modal O que há de novo, exibido uma vez por versão quando o módulo é aberto com acesso autorizado; disponível novamente pelo botão de novidades. Sem alterações de regras de negócio. Homologar download em desktop e mobile.
+
+## Manual de utilização — revisão 2.0
+
+O arquivo `data/guia.json` passa a utilizar schema 2, com capítulos, blocos de texto, listas, tabelas e exemplos. Motor compartilhado 1.2.0; o schema 1 permanece suportado. A versão funcional do módulo foi preservada; a revisão do manual é independente. O acesso continua pelo modal O que há de novo. O manual é dirigido ao usuário final e não contém detalhes de infraestrutura.

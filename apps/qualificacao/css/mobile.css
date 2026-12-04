@@ -378,3 +378,5 @@
  .qt-mobile #modal-catalogo-cnaes .qt-catalog-tools{max-height:46dvh;gap:5px;}
  .qt-mobile #modal-catalogo-cnaes #catalogo-cnaes-tabela{min-height:0;}
 }
+
+@media(max-width:850px){.qt-mobile .qt-nav button[title="Central de CNAEs"] svg{color:#0d9488;}}

@@ -1,0 +1,44 @@
+#drive-news-open { font-size:12px; font-weight:600; padding:8px; border:1px solid #94a3b8; border-radius:8px; }
+#drive-news-open[hidden] { display:none; }
+#drive-news{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 24px));max-height:85vh;max-height:85dvh;border:1px solid #cbd5e1;border-radius:16px;background:white;color:#1e293b;padding:0;box-shadow:0 20px 60px #0005;overflow:hidden}
+#drive-news[open]{display:flex;flex-direction:column}
+.dark #drive-news{background:#1e293b;color:#e2e8f0;border-color:#334155}
+#drive-news::backdrop{background:#020617b3;backdrop-filter:blur(3px)}
+#drive-news header{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid #94a3b844}
+#drive-news-title{font-size:20px;font-weight:700}
+#drive-news-version{font-size:12px;opacity:.8}
+.drive-news-icon{display:grid;place-items:center;background:#0d94881c;color:#0d9488;border-radius:12px;width:44px;height:44px;flex:none;font-size:24px}
+.drive-news-body{padding:16px 18px;overflow-y:auto;min-height:0;overscroll-behavior:contain;font-size:14px;line-height:1.5}
+#drive-news-items{list-style:disc;padding-left:20px;margin-top:12px}
+#drive-news-items li{margin-bottom:10px;overflow-wrap:anywhere}
+#drive-news footer{padding:12px 18px;border-top:1px solid #94a3b844;display:flex;justify-content:flex-end}
+#drive-news footer button{background:#0f766e;color:white;border-radius:9px;font-weight:700;padding:10px 22px;min-height:44px}
+@media(max-width:850px){#drive-news footer button{width:100%}#drive-news header{padding:14px}#drive-news-title{font-size:18px}#drive-news-open{min-height:32px}}
+.drive-guide-panel{border-top:1px solid #94a3b844;margin-top:12px;padding-top:12px}
+#drive-guide{width:100%;min-height:44px;padding:10px;border:1px solid #94a3b8;border-radius:9px;color:inherit;font-weight:600;text-align:center}
+#drive-guide:disabled{opacity:.6}
+#drive-news-status{font-size:12px;margin-top:5px;overflow-wrap:anywhere}
+
+/* Reset localizado: independente dos utilitários e do tema do portal. */
+#drive-news *,#drive-news *::before,#drive-news *::after{box-sizing:border-box}
+#drive-news h2,#drive-news p{margin:0}
+#drive-news header,#drive-news footer{flex:none}
+#drive-news .drive-news-body{flex:1 1 auto;min-height:0}
+#drive-news #drive-news-items{margin:12px 0 0;padding-left:20px}
+#drive-news #drive-news-status{margin-top:5px;min-height:0}
+#drive-news #drive-news-status:empty{display:none}
+#drive-news #drive-guide{background:transparent;color:inherit}
+#drive-news #drive-news-close{background:#0f766e;color:#fff}
+#drive-news button{cursor:pointer}
+#drive-news button:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}
+/* Compatibilidade com HTML anterior ainda servido pelo cache. */
+#drive-news .drive-news-inner{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+#drive-news .drive-news-inner header{flex-direction:column-reverse;align-items:flex-start;gap:4px}
+#drive-news .drive-news-inner header span{font-size:12px;opacity:.8}
+#drive-news .drive-news-inner > ul{list-style:disc;margin:0;padding:16px 18px 8px 38px;font-size:14px;line-height:1.5}
+#drive-news .drive-news-inner > ul li{margin-bottom:10px;overflow-wrap:anywhere}
+#drive-news .drive-news-inner > #drive-news-status{padding:0 18px 8px}
+#drive-news .drive-news-inner footer{flex-direction:column;gap:12px}
+#drive-news .drive-news-inner #drive-guide{width:100%;border:1px solid #94a3b8}
+#drive-news .drive-news-inner #drive-news-close{align-self:flex-end}
+@media(max-width:850px){#drive-news .drive-news-inner #drive-news-close{width:100%}}

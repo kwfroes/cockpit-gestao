@@ -1,0 +1,9 @@
+{
+  "app": "Qualificação Técnica",
+  "version": "1.2.4",
+  "novidades": [
+    "Barra de ações do catálogo ajustada para caber no modal em qualquer largura.",
+    "Central de CNAEs passa a ser a entrada única para pesquisa, compatibilidade e gestão."
+  ],
+  "manual": "data/guia.json"
+}

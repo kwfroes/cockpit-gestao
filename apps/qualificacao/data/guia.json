@@ -1,0 +1,569 @@
+{
+  "schema_version": 2,
+  "app": "Qualificação Técnica",
+  "version": "1.2.4",
+  "revisao_manual": "2.0",
+  "objetivo": "Aprenda a consultar famílias, interpretar requisitos e CNAEs e executar, conforme sua autorização, as rotinas de manutenção e análise da Qualificação Técnica.",
+  "secoes": [
+    {
+      "titulo": "Apresentação e finalidade",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "O módulo reúne informações de famílias de materiais e serviços, documentos relacionados e atividades econômicas compatíveis. Serve de apoio à análise de fornecedores e à manutenção dos requisitos."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Entre no Cockpit Gestão.",
+            "Abra Qualificação Técnica no menu de aplicativos.",
+            "Comece pela pesquisa de famílias ou pela Central de CNAEs, conforme sua demanda."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "O módulo auxilia a análise; não substitui a avaliação dos documentos, das normas aplicáveis e da decisão do responsável."
+        }
+      ]
+    },
+    {
+      "titulo": "Perfis e permissões",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Consulta",
+              "Pesquisa famílias, documentos e atividades econômicas e utiliza recursos de análise disponíveis."
+            ],
+            [
+              "Gestão autorizada",
+              "Mantém vínculos, catálogo e rotinas administrativas que estiverem liberadas."
+            ],
+            [
+              "Administração",
+              "Executa ações adicionais conforme as permissões atribuídas."
+            ]
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Se um botão não aparece, confira a sua autorização com o administrador. Não utilize outra conta."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "A presença de um vínculo CNAE não significa automaticamente que todos os requisitos técnicos foram atendidos."
+        }
+      ]
+    },
+    {
+      "titulo": "Conhecendo a interface",
+      "blocos": [
+        {
+          "tipo": "interface",
+          "texto": "Na tela inicial, utilize o campo de pesquisa, os filtros e os cartões de famílias. No celular, filtros podem ficar recolhidos, e os atalhos principais aparecem na navegação inferior."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Central de CNAEs",
+              "Pesquisa, Compatibilidade e Gestão."
+            ],
+            [
+              "Analisar CNPJ",
+              "Importa comprovante e apresenta dados para conferência."
+            ],
+            [
+              "Mais opções",
+              "Reúne rotinas administrativas autorizadas."
+            ],
+            [
+              "O que há de novo",
+              "Apresenta mudanças e permite baixar este manual."
+            ]
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Os títulos e ações podem aparecer como ícones no computador; passe o ponteiro sobre eles para identificar a função."
+        }
+      ]
+    },
+    {
+      "titulo": "Pesquisar e filtrar famílias",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Digite código, descrição ou nome de documento no campo principal.",
+            "Selecione filtros de tipo, quantidade de CNAEs, terceirização ou pendências, quando disponíveis.",
+            "Observe a lista e use a paginação quando houver mais resultados.",
+            "Abra a família pretendida para conferir detalhes.",
+            "Limpe os filtros para retornar a uma pesquisa ampla."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Pesquise por uniforme e verifique se os resultados se referem ao objeto que está sendo analisado. Em seguida, use o tipo de família para restringir a lista."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Um resultado textual indica correspondência de pesquisa, não compatibilidade técnica definitiva."
+        }
+      ]
+    },
+    {
+      "titulo": "Interpretar os detalhes de uma família",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Selecione a família pelo código e descrição.",
+            "Confira os requisitos classificados como obrigatórios e elegíveis, quando apresentados.",
+            "Examine a lista de CNAEs e os itens relacionados.",
+            "Consulte o ramo e as demais informações relevantes.",
+            "Utilize os recursos de resumo disponíveis se precisar registrar a consulta."
+          ]
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Obrigatório",
+              "Requisito indicado como exigido para a família, sujeito à análise aplicável."
+            ],
+            [
+              "Elegível",
+              "Requisito que pode ser pertinente conforme a situação apresentada."
+            ],
+            [
+              "CNAEs vinculados",
+              "Atividades relacionadas à família no catálogo."
+            ]
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Confira sempre a situação concreta do fornecedor e a base aplicável antes de concluir."
+        }
+      ]
+    },
+    {
+      "titulo": "Cadastrar e editar famílias",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "As ações de manutenção dependem de autorização. Uma família reúne identificação, descrição, requisitos e atividades relacionadas."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Para cadastrar, abra Mais opções > Nova família, quando disponível.",
+            "Informe os dados de identificação e revise os requisitos.",
+            "Para editar, localize a família e utilize a ação de edição.",
+            "Revise documentos, vínculos e as mudanças propostas.",
+            "Salve e consulte novamente a família para verificar o resultado."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Alterações afetam a consulta dos demais usuários. Não modifique uma exigência apenas para solucionar um caso isolado sem aprovação."
+        }
+      ]
+    },
+    {
+      "titulo": "Vincular e replicar CNAEs",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra a edição de uma família ou a lista de famílias de um CNAE na Central.",
+            "Pesquise o código ou a atividade e confira sua descrição e situação.",
+            "Selecione a família e confirme o vínculo quando autorizado.",
+            "Para replicação, revise as famílias do grupo e marque somente as compatíveis.",
+            "Confirme e confira as famílias afetadas."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Quando várias famílias possuem características semelhantes, use a replicação após verificar se o mesmo CNAE é pertinente a cada uma."
+        },
+        {
+          "tipo": "atencao",
+          "texto": "CNAEs extintos não podem receber novos vínculos. Afinidade textual não basta para estabelecer compatibilidade."
+        }
+      ]
+    },
+    {
+      "titulo": "Central de CNAEs: navegação",
+      "blocos": [
+        {
+          "tipo": "interface",
+          "texto": "Na tela principal, selecione o botão verde Central de CNAEs. Não há necessidade de procurar um segundo atalho de gestão."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Pesquisa",
+              "Localize atividades econômicas e consulte sua classificação."
+            ],
+            [
+              "Compatibilidade",
+              "Informe CNAEs para identificar famílias relacionadas."
+            ],
+            [
+              "Gestão",
+              "Consulte o catálogo, vínculos, indicadores e ações administrativas, quando autorizadas."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra a Central de CNAEs.",
+            "Selecione a aba que corresponde à tarefa.",
+            "Use a busca e confira o código e a descrição antes de aplicar qualquer ação."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Acesse outra aba sem precisar retornar à tela inicial."
+        }
+      ]
+    },
+    {
+      "titulo": "Pesquisa avançada e hierarquia CNAE",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "A classificação CNAE organiza as atividades em níveis, do mais abrangente ao mais específico."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Seção",
+              "Grande área de atividade, identificada por letra."
+            ],
+            [
+              "Divisão",
+              "Conjunto de atividades dentro de uma seção."
+            ],
+            [
+              "Grupo",
+              "Subdivisão da divisão."
+            ],
+            [
+              "Classe",
+              "Conjunto mais específico de atividades."
+            ],
+            [
+              "Subclasse",
+              "Código completo usado na classificação de atividades."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Na aba Pesquisa ou em Busca avançada, informe palavra, código ou selecione os filtros hierárquicos.",
+            "Restrinja a classificação gradualmente, da seção à subclasse.",
+            "Confira descrição e notas explicativas quando disponíveis."
+          ]
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Para buscar comércio de vestuário, inicie pela palavra vestuário. Compare as subclasses encontradas antes de selecionar uma delas."
+        }
+      ]
+    },
+    {
+      "titulo": "Verificar compatibilidade",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra a Central de CNAEs e selecione Compatibilidade.",
+            "Informe os códigos conforme a orientação do campo.",
+            "Execute a consulta e examine as famílias apresentadas.",
+            "Abra os detalhes de uma família para conferir requisitos e vínculos.",
+            "Compare os resultados com o objeto da análise."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não confunda compatibilidade cadastrada com comprovação de aptidão técnica ou regularidade documental."
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Se dois CNAEs estiverem relacionados à mesma família, confira o resultado e a situação de ambos, sem presumir que qualquer descrição relacionada seja suficiente."
+        }
+      ]
+    },
+    {
+      "titulo": "Analisar comprovante CNPJ",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Selecione Analisar CNPJ na tela inicial.",
+            "Na pré-análise, escolha o comprovante em PDF ou HTML conforme aceito.",
+            "Confira identidade da empresa e atividades econômicas extraídas.",
+            "Examine a relação de famílias e CNAEs nas abas disponíveis.",
+            "Use os filtros e relatórios oferecidos para apoiar a análise."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "A extração pode falhar em arquivos incompletos, digitalizados ou com formato diferente. Confira o comprovante original; a análise não comprova por si só regularidade."
+        },
+        {
+          "tipo": "dica",
+          "texto": "No celular, expanda os dados da empresa quando precisar consultá-los e utilize os painéis de relatórios disponíveis."
+        }
+      ]
+    },
+    {
+      "titulo": "Indicadores do catálogo",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "CNAEs no catálogo",
+              "Total de códigos considerados na listagem do catálogo."
+            ],
+            [
+              "Em uso nas famílias",
+              "Códigos com pelo menos uma família vinculada."
+            ],
+            [
+              "Sem família",
+              "Códigos sem vínculo com família."
+            ],
+            [
+              "Fora do catálogo",
+              "Códigos utilizados nas famílias que não constam no catálogo."
+            ],
+            [
+              "Descrição diferente",
+              "Códigos com divergência entre descrição do catálogo e dos vínculos."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Gestão na Central.",
+            "Confira os indicadores e selecione a situação no filtro.",
+            "Abra um código para examinar detalhes e famílias vinculadas."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Um código sem família não precisa necessariamente receber um vínculo. Uma divergência deve ser examinada antes de corrigir."
+        }
+      ]
+    },
+    {
+      "titulo": "Sincronizar com IBGE",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Essa rotina compara o catálogo com os dados de classificação disponíveis e permite revisar mudanças antes de gravá-las."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Na aba Gestão, selecione Sincronizar com IBGE.",
+            "Aguarde a comparação e examine as inclusões e alterações propostas.",
+            "Confira as descrições e situações dos códigos afetados.",
+            "Confirme somente após revisar o lote e verificar sua autorização.",
+            "Consulte novamente os indicadores após a conclusão."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "A sincronização é uma alteração compartilhada. Se a operação falhar, não confirme repetidamente; procure o administrador."
+        }
+      ]
+    },
+    {
+      "titulo": "CNAEs extintos e situações excepcionais",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Na Gestão, localize o CNAE e confira sua situação.",
+            "Se estiver extinto, não tente incluí-lo como novo vínculo.",
+            "Identifique as famílias que possuem vínculos históricos e examine a necessidade de reanálise.",
+            "Consulte sucessores quando apresentados, sem presumir equivalência automática.",
+            "Registre a decisão conforme o procedimento da unidade."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Não substitua códigos em massa apenas por semelhança de descrição. A adequação precisa ser analisada."
+        },
+        {
+          "tipo": "dica",
+          "texto": "Use os filtros de pendências na pesquisa de famílias quando precisar localizar registros com CNAEs extintos."
+        }
+      ]
+    },
+    {
+      "titulo": "Corrigir descrições divergentes",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Gestão e localize as descrições divergentes.",
+            "Para uma correção individual, utilize a ação correspondente no detalhe do CNAE, quando disponível. Para o lote, selecione Corrigir descrições.",
+            "Examine a lista das famílias afetadas e compare as descrições anterior e proposta.",
+            "Confirme o lote somente se estiver de acordo.",
+            "Ao terminar, confira o resultado e utilize as opções PDF ou CSV do relatório."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Se os dados mudarem durante a revisão, refaça a comparação antes de confirmar."
+        },
+        {
+          "tipo": "exemplo",
+          "texto": "Um mesmo código aparece com grafias distintas em várias famílias. Revise o texto oficial e o conjunto de vínculos que será ajustado."
+        }
+      ]
+    },
+    {
+      "titulo": "Sugestões e análise de afinidade",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Mais opções e, se autorizado, acesse Validar Sugestões de CNAE ou o Motor de Sugestão/Auditoria.",
+            "Consulte as sugestões e a relação entre atividade e família.",
+            "Examine a descrição, os requisitos e o motivo da sugestão.",
+            "Valide apenas as sugestões pertinentes; não trate recomendações automáticas como decisão."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Uma pontuação de afinidade ou sugestão não comprova compatibilidade técnica."
+        },
+        {
+          "tipo": "dica",
+          "texto": "Priorize a revisão dos casos que apresentam divergências ou maior necessidade de avaliação."
+        }
+      ]
+    },
+    {
+      "titulo": "Reanálise jurídica e requisitos",
+      "blocos": [
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Mais opções > Análise de Qualificação Técnica, quando liberado.",
+            "Utilize filtros da fila e selecione a família.",
+            "Examine requisitos, fundamentação e histórico.",
+            "Revise os documentos relacionados e a base legal de cada um.",
+            "Registre a validação ou necessidade de revisão conforme as opções e sua atribuição."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Fundamentação sugerida automaticamente deve ser verificada. A validação administrativa não substitui manifestação jurídica quando exigível."
+        },
+        {
+          "tipo": "dica",
+          "texto": "O gerenciamento de documentos permite consultar e manter informações de base legal e famílias vinculadas conforme autorização."
+        }
+      ]
+    },
+    {
+      "titulo": "Exportações e relatórios",
+      "blocos": [
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Exportar lista (CSV)",
+              "Lista do catálogo para consulta em planilha."
+            ],
+            [
+              "Exportar catálogo JSON",
+              "Cópia estruturada do catálogo, para finalidade administrativa autorizada."
+            ],
+            [
+              "Relatório de correções",
+              "Registra as alterações concluídas em PDF ou CSV."
+            ],
+            [
+              "Exportação por família ou ramo",
+              "Permite obter os dados disponíveis conforme a opção selecionada."
+            ],
+            [
+              "Excel da qualificação",
+              "Lista famílias, documentos e informações disponíveis na reanálise."
+            ]
+          ]
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Escolha a exportação correspondente à tarefa.",
+            "Confira filtros, escopo e conteúdo do arquivo.",
+            "Armazene e compartilhe apenas com pessoas autorizadas."
+          ]
+        },
+        {
+          "tipo": "atencao",
+          "texto": "Relatórios refletem as informações disponíveis no momento da geração; não substituem a conferência atualizada."
+        }
+      ]
+    },
+    {
+      "titulo": "Exercício prático, dúvidas e glossário",
+      "blocos": [
+        {
+          "tipo": "exemplo",
+          "texto": "Pesquise uma família de interesse, confira documentos e CNAEs, localize uma atividade na Central, consulte a compatibilidade e compare com o objeto analisado. Não confirme alterações em dados reais durante o treinamento."
+        },
+        {
+          "tipo": "tabela",
+          "linhas": [
+            [
+              "Família",
+              "Agrupamento de materiais ou serviços com características relacionadas."
+            ],
+            [
+              "CNAE",
+              "Classificação Nacional de Atividades Econômicas."
+            ],
+            [
+              "Vínculo",
+              "Relação cadastrada entre uma atividade e uma família."
+            ],
+            [
+              "Divergência",
+              "Diferença que precisa ser examinada entre dados relacionados."
+            ],
+            [
+              "Não encontro a aba Gestão",
+              "Confira sua autorização."
+            ],
+            [
+              "A operação não conclui",
+              "Confira a mensagem, aguarde e procure o administrador se persistir."
+            ]
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Consulte o manual novamente em O que há de novo e confirme a versão do módulo."
+        }
+      ]
+    }
+  ]
+}

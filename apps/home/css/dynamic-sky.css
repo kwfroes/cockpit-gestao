@@ -1,0 +1,33 @@
+#dynamic-bg.cockpit-landscape{overflow:hidden;isolation:isolate}
+#dynamic-bg .sky-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity 2s linear;pointer-events:none}
+#dynamic-bg .sky-overlay{position:absolute;inset:0 0 auto;height:var(--sky-horizon,48%);overflow:hidden;pointer-events:none}
+#dynamic-bg .sky-stars{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 2s}
+#dynamic-bg .sky-stars i{position:absolute;width:var(--star-size);height:var(--star-size);background:#fff;border-radius:50%;opacity:var(--star-alpha);animation:sky-twinkle 7s ease-in-out var(--star-delay) infinite}
+#dynamic-bg .sky-astro{position:absolute;width:clamp(44px,9vw,136px);height:auto;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%);opacity:0;transition:left 15s linear,top 15s linear,opacity 2s linear;clip-path:inset(0);pointer-events:none}
+#dynamic-bg .sky-cloud{position:absolute;width:clamp(120px,22vw,330px);height:auto;opacity:0;pointer-events:none;left:-40%;transition:opacity 4s}
+#dynamic-bg.sky-day .sky-cloud-1{top:9%;animation:sky-cloud-drift 180s linear infinite;opacity:.65}
+#dynamic-bg.sky-day .sky-cloud-2{top:23%;animation:sky-cloud-drift 250s linear 90s infinite;opacity:.4}
+#dynamic-bg.sky-paused *{animation-play-state:paused!important;transition:none!important}
+@keyframes sky-cloud-drift{0%{transform:translateX(0);opacity:0}13%{opacity:.65}70%{opacity:.65}100%{transform:translateX(155vw);opacity:0}}
+@keyframes sky-twinkle{0%,100%{opacity:var(--star-alpha)}50%{opacity:calc(var(--star-alpha)*.45)}}
+@media(prefers-reduced-motion:reduce){#dynamic-bg *{animation:none!important;transition:none!important}#dynamic-bg .sky-cloud{display:none}}
+/* Clima 1.1.0 — nenhuma textura meteorológica nova. */
+#dynamic-bg .sky-weather-veil,#dynamic-bg .sky-fog,#dynamic-bg .sky-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dynamic-bg .sky-weather-veil{background:linear-gradient(180deg,#26394e 0%,#536478 46%,#1b303b 100%);opacity:var(--sky-weather-dim,0);transition:opacity 5s}
+#dynamic-bg .sky-fog{background:linear-gradient(180deg,transparent 18%,#ccd6dc22 32%,#dce6e7bc 53%,#cbd9dc66 65%,transparent 88%);opacity:var(--sky-fog-opacity,0);transition:opacity 5s}
+#dynamic-bg .sky-weather-cloud{position:absolute;left:-65%;width:clamp(220px,55vw,900px);height:auto;opacity:0;pointer-events:none;filter:brightness(.75) saturate(.65)}
+#dynamic-bg[data-weather="cloudy"] .sky-weather-cloud,#dynamic-bg[data-weather="overcast"] .sky-weather-cloud,#dynamic-bg[data-weather="rain"] .sky-weather-cloud,#dynamic-bg[data-weather="storm"] .sky-weather-cloud{animation:sky-wx-cloud var(--sky-wind-duration,180s) linear infinite;opacity:var(--sky-cloud-opacity,0)}
+#dynamic-bg .sky-weather-cloud-1{top:-30%;animation-delay:-45s!important}
+#dynamic-bg .sky-weather-cloud-2{top:4%;animation-delay:-110s!important}
+#dynamic-bg .sky-weather-cloud-3{top:-15%;animation-delay:-160s!important}
+#dynamic-bg[data-weather="rain"] .sky-weather-cloud,#dynamic-bg[data-weather="storm"] .sky-weather-cloud{filter:brightness(.45) saturate(.45)}
+#dynamic-bg .sky-rain{opacity:0;transition:opacity .5s}
+#dynamic-bg .sky-rain.sky-rain-active{opacity:.75}
+@keyframes sky-wx-cloud{0%{transform:translateX(0)}100%{transform:translateX(192vw)}}
+@media(prefers-reduced-motion:reduce){#dynamic-bg .sky-weather-cloud{animation:none!important;left:10%}#dynamic-bg .sky-weather-cloud-2{left:45%}#dynamic-bg .sky-weather-cloud-3{left:75%}#dynamic-bg .sky-rain{display:none}}
+
+/* Iluminação distante de tempestade, lenta e de contraste baixo (sem flashes). */
+#dynamic-bg .sky-storm-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 72% 18%,#dbeafe44,transparent 55%)}
+#dynamic-bg[data-weather="storm"] .sky-storm-glow{animation:sky-distant-light 48s ease-in-out infinite}
+@keyframes sky-distant-light{0%,85%,100%{opacity:0}90%{opacity:.45}96%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#dynamic-bg .sky-storm-glow{display:none}}
