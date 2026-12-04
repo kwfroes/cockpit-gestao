@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+<title>Cockpit Gestão</title>
+<rect x="2" y="2" width="76" height="76" rx="13" fill="#f1f7fa"/>
+<path d="M40 7 L68 18 L74 48 L55 72 L25 72 L6 48 L12 18 Z M40 7 L55 72 L12 18 L74 48 L6 48 L68 18 L25 72 Z" fill="none" stroke="#37657d" stroke-width="1.6"/>
+<circle cx="40" cy="40" r="22" fill="#ffffff" stroke="#37657d" stroke-width="2"/>
+<path d="M33 51 L49 25 L43 44 Z" fill="#24566e"/>
+</svg>
