@@ -12,3 +12,7 @@
 #gu-news form{padding:12px 18px;border-top:1px solid #94a3b844;display:flex;justify-content:flex-end}
 #gu-news form button{background:#0f766e;color:white;border-radius:9px;font-weight:700;padding:10px 22px;min-height:44px}
 @media(max-width:850px){#gu-news form button{width:100%}#gu-news header{padding:14px}#gu-news-title{font-size:18px}#gu-news-trigger{min-height:32px}}
+.gu-guide{border-top:1px solid #94a3b844;margin-top:12px;padding-top:12px}
+#gu-guide-download{width:100%;min-height:44px;padding:10px;border:1px solid #94a3b8;border-radius:9px;color:inherit;font-weight:600;text-align:center}
+#gu-guide-download:disabled{opacity:.6}
+#gu-guide-status{font-size:12px;margin-top:5px;overflow-wrap:anywhere}
