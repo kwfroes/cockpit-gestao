@@ -1,0 +1,11 @@
+{
+  "app": "Gestão de Demandas",
+  "version": "1.0.0",
+  "novidades": [
+    "Interface adaptada para celulares e tablets, incluindo formulários, passos, recorrências e lembretes.",
+    "Busca por ID, título e responsáveis, filtros por prazo e ordenação por prioridade ou vencimento.",
+    "Prazos que vencem hoje não aparecem como atrasados; histórico de canceladas disponível.",
+    "Manual de utilização com visualização e download em PDF."
+  ],
+  "manual": "data/guia.json"
+}

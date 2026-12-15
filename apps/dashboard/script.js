@@ -629,7 +629,7 @@ window.onload = function () {
         if (monthManagerStatus) monthManagerStatus.textContent = "Nada carregado na tela pra migrar.";
         return;
       }
-      if (!confirm(`Migrar ${allData.length} linhas já carregadas para o Supabase?`)) return;
+      if (!await DashboardFeedback.ask(`Migrar ${allData.length} linhas já carregadas para o Supabase?`)) return;
 
       btnXlsxUpload.disabled = true;
       btnMigrarAtual.disabled = true;
@@ -660,7 +660,7 @@ window.onload = function () {
 
   if (btnMigrarLocais) {
     btnMigrarLocais.addEventListener("click", async () => {
-      if (!confirm("Isso vai ler relatorio_p1.json a p10.json (o que existir na pasta) e publicar tudo no Supabase. Pode demorar um pouco. Continuar?")) return;
+      if (!await DashboardFeedback.ask("Isso vai ler relatorio_p1.json a p10.json (o que existir na pasta) e publicar tudo no Supabase. Pode demorar um pouco. Continuar?")) return;
 
       btnXlsxUpload.disabled = true;
       btnMigrarAtual.disabled = true;
@@ -699,10 +699,10 @@ window.onload = function () {
   }
 
   // Função unificada de Reset
-  function resetApplication() {
+  async function resetApplication() {
     if (
       allData.length > 0 &&
-      !confirm(
+      !await DashboardFeedback.ask(
         "Tem certeza? Isso apagará TODOS os dados da tela para começar do zero.",
       )
     ) {
@@ -2520,7 +2520,7 @@ async function generateAnalysisSummary(data) {
  */
 async function exportPDF(overrideAnalyst = null) {
     if (!filteredData || filteredData.length === 0) {
-        alert("Não há dados filtrados para exportar.");
+        DashboardFeedback.notify("Não há dados filtrados para exportar.", "error");
         return;
     }
 
@@ -2564,7 +2564,7 @@ async function exportPDF(overrideAnalyst = null) {
             : filteredData;
 
         if (pdfData.length === 0) {
-            alert(`Não há registros suficientes para ${analistaFiltro} no período.`);
+            DashboardFeedback.notify(`Não há registros suficientes para ${analistaFiltro} no período.`, "error");
             if (loadingIndicator) loadingIndicator.classList.add("hidden");
             return;
         }
@@ -3077,7 +3077,7 @@ async function exportPDF(overrideAnalyst = null) {
 
     } catch (error) {
         console.error("Erro no PDF:", error);
-        alert("Erro ao gerar PDF.");
+        DashboardFeedback.notify("Erro ao gerar PDF.", "error");
     } finally {
         if (loadingIndicator) loadingIndicator.classList.add("hidden");
     }
@@ -3090,7 +3090,7 @@ async function exportPDF(overrideAnalyst = null) {
   if (btnExportJson) {
     btnExportJson.addEventListener("click", () => {
       if (allData.length === 0) {
-        alert("Não há dados para exportar.");
+        DashboardFeedback.notify("Não há dados para exportar.", "error");
         return;
       }
 
@@ -3499,7 +3499,7 @@ async function exportPDF(overrideAnalyst = null) {
         onNameConfirmAction(name);
         closeNameModal();
       } else if (!name) {
-        alert("Por favor, digite um nome.");
+        DashboardFeedback.notify("Por favor, digite um nome.", "info");
         inputHolidayName.focus();
       }
     });
@@ -3697,9 +3697,7 @@ async function exportPDF(overrideAnalyst = null) {
       // Evento de Clique
       btn.addEventListener("click", () => {
         if (isCalculated || isFixed) {
-          alert(
-            `Este é um feriado automático (${calculatedName || fixedName}). Você não precisa adicioná-lo manualmente.`,
-          );
+          DashboardFeedback.notify(`Este é um feriado automático (${calculatedName || fixedName}). Você não precisa adicioná-lo manualmente.`, "info");
         } else {
           toggleDateSelection(yyyy_mm_dd);
         }
@@ -3764,11 +3762,11 @@ async function exportPDF(overrideAnalyst = null) {
     }
   }
 
-  function toggleDateSelection(dateStr) {
+  async function toggleDateSelection(dateStr) {
     if (tempHolidaysMap.has(dateStr)) {
       const currentName = tempHolidaysMap.get(dateStr);
       if (
-        confirm(`"${currentName}" (${dateStr})\n\nDeseja remover este feriado?`)
+        await DashboardFeedback.ask(`"${currentName}" (${dateStr})\n\nDeseja remover este feriado?`)
       ) {
         tempHolidaysMap.delete(dateStr);
         renderHolidayList();
@@ -3850,9 +3848,9 @@ async function exportPDF(overrideAnalyst = null) {
         });
       });
 
-      li.querySelector("button").addEventListener("click", (e) => {
+      li.querySelector("button").addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (confirm(`Remover "${name}"?`)) {
+        if (await DashboardFeedback.ask(`Remover "${name}"?`)) {
           tempHolidaysMap.delete(date);
           renderHolidayList();
           renderCalendar();
@@ -3898,11 +3896,11 @@ async function exportPDF(overrideAnalyst = null) {
         await syncFeriadosToSupabase(tempHolidaysMap);
         movableHolidays = new Map(tempHolidaysMap);
         modalHolidays.classList.add("hidden");
-        alert("Feriados publicados no Supabase! O Dashboard será recalculado agora.");
+        DashboardFeedback.notify("Feriados publicados no Supabase! O Dashboard será recalculado agora.", "success");
         updateDashboard();
       } catch (err) {
         console.error("Erro ao publicar feriados no Supabase:", err);
-        alert("Erro ao publicar feriados. Veja o console.");
+        DashboardFeedback.notify("Erro ao publicar feriados. Veja o console.", "error");
       } finally {
         btnDownloadHolidays.disabled = false;
       }
@@ -4090,7 +4088,7 @@ function runComparison() {
     ].filter(v => v !== "none");
 
     if (selectedNames.length < 2) {
-        alert("Selecione pelo menos 2 analistas para comparar.");
+        DashboardFeedback.notify("Selecione pelo menos 2 analistas para comparar.", "info");
         return;
     }
 
@@ -4167,7 +4165,7 @@ function renderComparisonCharts(data) {
       const dataToExport = filteredData.filter(row => row["Usuario Analista"] === analystName);
 
       if (dataToExport.length === 0) {
-          alert(`Não há registros de análises para ${analystName} no período selecionado.`);
+          DashboardFeedback.notify(`Não há registros de análises para ${analystName} no período selecionado.`, "error");
           return;
       }
 
@@ -4353,7 +4351,7 @@ document.getElementById("btnSalvarPreferencias").addEventListener("click", async
       const userId = authData?.user?.id;
 
       if (!userId) {
-          alert("❌ Erro: Usuário não autenticado no banco de dados.");
+          DashboardFeedback.notify("❌ Erro: Usuário não autenticado no banco de dados.", "error");
           btn.textContent = "Salvar Preferências";
           return;
       }
@@ -4374,10 +4372,10 @@ document.getElementById("btnSalvarPreferencias").addEventListener("click", async
           .eq('id', userId);
 
       if (error) {
-          alert("Erro ao salvar preferências.");
+          DashboardFeedback.notify("Erro ao salvar preferências.", "error");
           console.error(error);
       } else {
-          alert("Preferências atualizadas!");
+          DashboardFeedback.notify("Preferências atualizadas!", "success");
           document.getElementById('modalPreferenciasEmail').classList.add('hidden');
 
           // --- NOVO: DISPARO IMEDIATO DE BOAS-VINDAS/CONFIRMAÇÃO ---
@@ -4409,7 +4407,7 @@ document.getElementById("btnSalvarPreferencias").addEventListener("click", async
               const userId = authData?.user?.id;
 
               if (!userId) {
-                  alert("❌ Erro: Sessão expirada ou usuário não encontrado.");
+                  DashboardFeedback.notify("❌ Erro: Sessão expirada ou usuário não encontrado.", "error");
                   return;
               }
 
@@ -4421,12 +4419,12 @@ document.getElementById("btnSalvarPreferencias").addEventListener("click", async
 
               if (profileError) {
                   console.error("Erro ao buscar perfil:", profileError);
-                  alert("❌ Erro ao buscar seus dados no banco.");
+                  DashboardFeedback.notify("❌ Erro ao buscar seus dados no banco.", "error");
                   return;
               }
 
               if (!profile || !profile.email) {
-                  alert("❌ E-mail não encontrado no seu perfil.");
+                  DashboardFeedback.notify("❌ E-mail não encontrado no seu perfil.", "error");
                   return;
               }
 
@@ -4444,10 +4442,10 @@ document.getElementById("btnSalvarPreferencias").addEventListener("click", async
                   throw new Error(error.message || "Erro desconhecido ao invocar a função");
               }
               
-              alert("✅ E-mail de teste disparado com sucesso! Verifique sua caixa de entrada.");
+              DashboardFeedback.notify("✅ E-mail de teste disparado com sucesso! Verifique sua caixa de entrada.", "success");
           } catch (err) {
               console.error("Erro completo no teste:", err);
-              alert("❌ Ocorreu um erro ao disparar o teste. Verifique o console do navegador.");
+              DashboardFeedback.notify("❌ Ocorreu um erro ao disparar o teste. Verifique o console do navegador.", "error");
           } finally {
               btn.innerHTML = textoOriginal;
               btn.disabled = false;

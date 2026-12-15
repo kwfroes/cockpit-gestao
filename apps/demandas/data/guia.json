@@ -1,0 +1,239 @@
+{
+  "schema_version": 2,
+  "app": "Gestão de Demandas",
+  "version": "1.0.0",
+  "revisao_manual": "2.0",
+  "objetivo": "Aprender a organizar, atribuir e acompanhar atividades desde a criação até a conclusão.",
+  "secoes": [
+    {
+      "titulo": "Primeiros passos",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Gestão de Demandas organiza atividades individuais e de equipe. Você pode acompanhar o que solicitou, recebeu e, conforme seu acesso, atividades da coordenação."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Entre no Cockpit e abra Demandas.",
+            "Confira os cartões: título, prioridade, status, solicitante, responsável e prazo.",
+            "Toque em um cartão para visualizar detalhes.",
+            "Use o lápis para editar, quando permitido."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "No celular, os cartões aparecem em uma coluna; role a página para ver as demais atividades."
+        }
+      ]
+    },
+    {
+      "titulo": "Localizar e priorizar",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Os filtros trabalham com as demandas carregadas na tela. A lista inicial mostra atividades ativas."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Digite parte do título, nome ou ID no campo de busca.",
+            "Escolha o status ou prioridade. Para consultar o histórico selecione Concluído ou Cancelado.",
+            "Use Todos os prazos para escolher atrasadas, vencimentos de hoje, próximos três dias ou sem prazo.",
+            "Ordene por prazo mais próximo, maior prioridade ou mais recentes.",
+            "Use Limpar filtros para voltar à lista padrão."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "O contador indica resultados encontrados entre os registros carregados, não o total de todo o histórico."
+        }
+      ]
+    },
+    {
+      "titulo": "Criar uma demanda",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Uma demanda deve ter um objetivo claro, com prazo e responsáveis definidos quando possível."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Selecione Nova Demanda.",
+            "Informe o título e selecione a coordenação principal.",
+            "Escolha o responsável principal e, se necessário, setores e responsáveis adicionais.",
+            "Informe prazo limite, status, prioridade e descrição detalhada.",
+            "Registre passos e observações, se necessário.",
+            "Toque em Salvar Demanda e aguarde a confirmação."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Exemplo fictício: Revisar relatório mensal, com descrição das entregas esperadas e prazo para sexta-feira."
+        }
+      ]
+    },
+    {
+      "titulo": "Dar ciência e acompanhar",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Dar Ciente indica que o responsável principal iniciou a atividade."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Localize uma demanda pendente atribuída a você.",
+            "Toque em Dar Ciente e confirme a operação.",
+            "Abra o cartão para consultar a descrição e os passos.",
+            "Use Editar para atualizar o status, prazo ou observações, conforme seu acesso."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "A confirmação altera o status para Em Andamento e comunica o solicitante."
+        }
+      ]
+    },
+    {
+      "titulo": "Organizar passos e observações",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Subdemandas dividem uma atividade maior em entregas menores."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra Nova Demanda ou edite uma existente.",
+            "Em Subdemandas (Passos), preencha Novo Passo, datas e responsável.",
+            "Toque em Adicionar. Repita conforme necessário.",
+            "Marque os passos concluídos pelo checkbox; use o ícone de mais para registrar observações.",
+            "Use a lixeira para retirar um passo, conferindo a lista antes de salvar a demanda.",
+            "Salve a demanda para efetivar os ajustes."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Exemplo: coletar documentos, conferir conteúdo e encaminhar relatório. Se os passos não carregarem, feche e reabra a demanda."
+        }
+      ]
+    },
+    {
+      "titulo": "Concluir ou cancelar",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "A conclusão registra o resultado final da atividade."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Abra a demanda pelo lápis ou pelo botão Editar na visualização.",
+            "Selecione o status Concluído.",
+            "Preencha Resumo da Conclusão indicando o que foi entregue ou resolvido.",
+            "Salve e consulte o histórico usando o filtro Concluído.",
+            "Para uma atividade que não seguirá adiante, selecione Cancelado e registre o motivo nas observações."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "A exclusão definitiva é uma operação administrativa; não confunda com cancelamento."
+        }
+      ]
+    },
+    {
+      "titulo": "Configurar lembretes",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Lembretes ajudam a acompanhar o vencimento e podem alcançar diferentes responsáveis."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Edite uma demanda já salva e toque em Lembretes.",
+            "Ative os lembretes e escolha o tipo desejado.",
+            "Para intervalos, escolha os dias de antecedência; para aviso contínuo, informe quando começar.",
+            "Selecione também responsáveis secundários ou dos passos, se necessário.",
+            "Toque em Salvar Regras."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "O responsável principal é o destinatário padrão. Acompanhe também as notificações pelo sininho."
+        }
+      ]
+    },
+    {
+      "titulo": "Demandas recorrentes",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Automações permitem gerar atividades de rotina em frequência semanal ou mensal, conforme as permissões disponíveis."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Toque no ícone de setas circulares ao lado de Nova Demanda.",
+            "Informe título base, instruções e responsável padrão, se houver.",
+            "Escolha frequência mensal ou semanal e dia de geração.",
+            "Defina o prazo em dias corridos após a geração.",
+            "Salve a automação. Use o lápis para alterar ou Ativo/Pausado para controlar a execução."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Revise a frequência antes de ativar para evitar demandas repetidas."
+        }
+      ]
+    },
+    {
+      "titulo": "Notificações e relatórios",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "O histórico de ações apresenta avisos recebidos; relatórios permitem guardar uma cópia de uma demanda."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Toque no sininho para ver as notificações.",
+            "Use Marcar como lidas para limpar o indicador de novas notificações.",
+            "Abra uma demanda e aguarde os passos carregarem.",
+            "Toque em PDF ou Excel para gerar o relatório individual.",
+            "Confira o arquivo baixado antes de compartilhar."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Relatórios podem conter informações de trabalho; compartilhe apenas com pessoas autorizadas."
+        }
+      ]
+    },
+    {
+      "titulo": "Dúvidas e situações comuns",
+      "blocos": [
+        {
+          "tipo": "texto",
+          "texto": "Se um recurso não estiver disponível, confira o acesso e a conexão antes de repetir a operação."
+        },
+        {
+          "tipo": "passos",
+          "itens": [
+            "Demanda não aparece: limpe filtros, confira status e se possui acesso à atividade.",
+            "Prazo de hoje: não é atraso; use Vencem hoje para identificar.",
+            "Erro de salvamento: confira campos obrigatórios, conexão e mensagens exibidas. Não repita cegamente se houve gravação parcial.",
+            "Passos não carregaram: feche e reabra a demanda antes de editar.",
+            "Para consultar este guia novamente, abra Novidades e manual."
+          ]
+        },
+        {
+          "tipo": "dica",
+          "texto": "Em caso de falha persistente, informe ao administrador qual ação tentou executar, sem enviar senhas ou informações desnecessárias."
+        }
+      ]
+    }
+  ]
+}

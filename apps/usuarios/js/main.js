@@ -1,3 +1,4 @@
+import { openCafPlusAccess } from './caf-plus-access.js?v=1.0.0';
 var supabase = window.supabaseClient;
 
 // =========================================================
@@ -397,6 +398,7 @@ const app = {
         };
 
         document.getElementById('editModal').classList.remove('hidden');
+        openCafPlusAccess(id);
     },
 
     async salvarEdicao() {

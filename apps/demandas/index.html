@@ -13,25 +13,25 @@
             theme: { extend: { colors: { slate: { 850: "#1e293b" } } } }
         };
     </script>
-    <style>
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+    <link rel="stylesheet" href="css/base.css?v=1.0.1">
+    <link rel="stylesheet" href="css/mobile.css?v=1.0.2">
+    <link rel="stylesheet" href="../../assets/css/release-notes.css?v=1.2.0">
+    <meta name="app-version" content="1.0.0">
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 p-6">
     
     <div class="max-w-6xl mx-auto flex flex-col h-full">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Gestão de Demandas</h1>
-                <p class="text-sm text-slate-500">Acompanhamento e controle de atividades</p>
+        <div class="demandas-header flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <div class="demandas-heading">
+                <div class="demandas-heading-text"><h1 class="text-2xl font-bold text-slate-800 dark:text-white">Gestão de Demandas</h1>
+                <p class="text-sm text-slate-500">Acompanhamento e controle de atividades</p></div>
+                <button type="button" id="demandas-news" hidden title="O que há de novo e manual de utilização" aria-label="Novidades e manual" class="demandas-news-button border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4M12 17h.01"/></svg><span>Novidades</span>
+                </button>
             </div>
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-4 demandas-actions">
                     <div class="relative">
-                        <button onclick="document.getElementById('dropdown-notificacoes').classList.toggle('hidden')" class="relative p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 hover:text-blue-600 transition-colors shadow-sm">
+                        <button type="button" aria-label="Notificações" onclick="document.getElementById('dropdown-notificacoes').classList.toggle('hidden')" class="relative p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 hover:text-blue-600 transition-colors shadow-sm">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                             <span id="badge-notificacoes" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold flex items-center justify-center rounded-full shadow-md"></span>
                         </button>
@@ -50,31 +50,45 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Nova Demanda
                     </button>
-                    <button onclick="abrirModalRecorrencias()" class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-lg font-bold shadow-sm transition-all flex items-center gap-2 text-sm">
+                    <button type="button" title="Demandas recorrentes" aria-label="Demandas recorrentes" onclick="abrirModalRecorrencias()" class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-lg font-bold shadow-sm transition-all flex items-center gap-2 text-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
                 </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-6 flex flex-col md:flex-row gap-4">
-            <input type="text" id="search-input" placeholder="Buscar por título, ID ou responsável..." class="flex-1 p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 outline-none focus:border-blue-500 text-sm">
-            
-            <select id="filter-status" class="p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 outline-none text-sm">
+        <section aria-label="Busca e filtros" class="demandas-filter-panel bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+            <div class="demandas-filter-top">
+                <div class="demandas-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input type="text" id="search-input" aria-label="Buscar por título, ID ou responsável" placeholder="Buscar título, ID ou responsável" class="flex-1 p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 outline-none focus:border-blue-500 text-sm"></div>
+                <button type="button" id="clear-filters" class="demandas-clear text-blue-600 dark:text-blue-400" title="Limpar filtros">Limpar</button>
+            </div>
+            <div class="demandas-filter-grid">
+                <select id="filter-status" aria-label="Filtrar por status" class="p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 outline-none text-sm">
                 <option value="">Demandas Ativas</option>
                 <option value="Pendente">Pendente</option>
                 <option value="Em Andamento">Em Andamento</option>
                 <option value="Concluído">Concluído</option>
+                <option value="Cancelado">Cancelado</option>
             </select>
-
-            <select id="filter-prioridade" class="p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 outline-none text-sm">
-                <option value="">Todas as Prioridades</option>
+                <select id="filter-prioridade" aria-label="Filtrar por prioridade" class="p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 outline-none text-sm">
+                <option value="">Todas prioridades</option>
                 <option value="Baixa">Baixa</option>
                 <option value="Média">Média</option>
                 <option value="Alta">Alta</option>
                 <option value="Urgente">Urgente</option>
             </select>
+                <select id="filter-prazo" aria-label="Filtrar por prazo" class="p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 text-sm">
+                <option value="">Todos os prazos</option><option value="atrasado">Atrasadas</option><option value="hoje">Vencem hoje</option><option value="proximo">Próximos 3 dias</option><option value="sem">Sem prazo</option>
+            </select>
+                <select id="sort-demandas" aria-label="Ordenar demandas" class="p-2 border border-slate-300 dark:border-slate-700 rounded-lg dark:bg-slate-800 text-sm">
+                <option value="recente">Mais recentes</option><option value="prazo">Prazo mais próximo</option><option value="prioridade">Maior prioridade</option>
+            </select>
+            </div>
+        </section>
+        <div class="demandas-list-heading">
+            <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">Demandas</h2>
+            <span id="demandas-count" role="status" class="text-xs text-slate-500"></span>
         </div>
-
         <div id="demandas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 custom-scrollbar overflow-y-auto pb-10">
             </div>
     </div>
@@ -446,7 +460,7 @@
     </div>
 
     <!-- Modal de Configuração de Lembretes -->
-    <div id="modal-lembretes" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="modal-lembretes" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col border border-slate-200 dark:border-slate-700">
             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                 <h4 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -539,10 +553,13 @@
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-6 right-6 z-[300] flex flex-col gap-3 pointer-events-none"></div>
+    <div role="status" aria-live="polite" id="toast-container" class="fixed bottom-6 right-6 z-[300] flex flex-col gap-3 pointer-events-none"></div>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
     <script src="../../assets/auth.js"></script>
-    <script type="module" src="script.js"></script>
+    <script src="../../assets/js/release-notes.js?v=1.2.0"></script>
+    <script src="../../assets/js/guide-pdf.js?v=1.3.0"></script>
+    <script src="js/release-notes.js?v=1.0.0"></script>
+    <script type="module" src="js/main.js?v=1.0.0"></script>
 </body>
 </html>
