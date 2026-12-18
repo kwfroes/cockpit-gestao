@@ -12,6 +12,35 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================================================
   const passwordInput = null;
   let sessionReady = false;
+  let cafPlusMenu = { habilitado: false, pendente: false };
+  let cafPlusNoticeShown = false;
+  function canOpenCafPlus(role) {
+    return role === "admin" || cafPlusMenu.habilitado;
+  }
+  async function readCafPlusMenu() {
+    let timeout;
+    try {
+      const result = await Promise.race([
+        supabase.rpc("caf_plus_menu"),
+        new Promise(resolve => { timeout = setTimeout(() => resolve(null), 5000); })
+      ]);
+      if (!result?.error && result?.data?.habilitado === true) {
+        return { habilitado: true, pendente: result.data.pendente === true };
+      }
+    } catch (_) {} finally { clearTimeout(timeout); }
+    return { habilitado: false, pendente: false };
+  }
+  function showCafPlusNotice() {
+    if (!sessionReady || !cafPlusMenu.habilitado || !cafPlusMenu.pendente || cafPlusNoticeShown || location.hash === "#caf-plus") return;
+    const dialog = document.getElementById("cafPlusWelcome");
+    if (!dialog || dialog.open) return;
+    document.getElementById("cafPlusWelcomeLater").onclick = () => dialog.close();
+    document.getElementById("cafPlusWelcomeOpen").onclick = () => {
+      dialog.close();
+      window.appNavigate("#caf-plus");
+    };
+    try { dialog.showModal(); cafPlusNoticeShown = true; } catch (_) {}
+  }
   CockpitSession.clear();
   const gatedElements = [...document.body.children].filter(el => el.id !== "sessionGate" && el.tagName !== "SCRIPT");
   gatedElements.forEach(el => el.inert = true);
@@ -304,12 +333,15 @@ document.addEventListener("DOMContentLoaded", () => {
         CockpitSession.clear(); CockpitSession.go('index.html'); return;
       }
       CockpitSession.populate(ctx);
+      cafPlusMenu=await readCafPlusMenu();
+      if (sessionStorage.getItem("cockpit_auth_token") !== "valid") return;
       sessionReady=true;
       document.getElementById('sessionGate').remove();
       gatedElements.forEach(el => el.inert = false);
       apiTelFlush();
       applyPermissions(); updateUserMenu(); updateUserAvatarVisuals();
       navigate(window.location.hash || '#home');
+      showCafPlusNotice();
       if ('Notification' in window && Notification.permission==='default') Notification.requestPermission();
       fetchGlobalNotifications();
       if(typeof startDemandasListener==='function') startDemandasListener();
@@ -427,6 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "#legislacao": "apps/legislacao/index.html",
     "#demandas": "apps/demandas/index.html",
     "#qualificacao": "apps/qualificacao/index.html",
+    "#caf-plus": "apps/caf-plus/index.html",
     "#regmap": "apps/regmap/index.html",
     "#usuarios": "apps/usuarios/index.html",
     "#vistoria": "apps/vistoria/index.html",
@@ -551,7 +584,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (role !== "admin" && !allowedApps.includes(hash)) {
+      if (hash === "#caf-plus" ? !canOpenCafPlus(role) : role !== "admin" && !allowedApps.includes(hash)) {
+        if (hash === "#caf-plus") history.replaceState(null, null, "#home");
         showError("Acesso Negado: Você não possui autorização para este aplicativo.");
         navigate("#home");
         return;
@@ -561,6 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const route = routes[hash] || routes[defaultHash];
 
     // 1. Esconde TODOS os iframes abertos
+    if(hash!=="#caf-plus")openFrames["#caf-plus"]?.contentWindow?.postMessage({type:"CAFPLUS_HIDE"},location.origin);
     Object.values(openFrames).forEach(iframe => {
         iframe.style.display = "none";
     });
@@ -623,7 +658,16 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('message', async event=>{
     if(!isTrustedMessage(event)) return;
     const data=event.data;
-    if(data?.type==='PDF_OPEN_FILE' && event.source===openFrames['#chatstorage']?.contentWindow){
+    if(data?.type==='CAFPLUS_ACCESS_REVOKED'&&event.source===openFrames['#caf-plus']?.contentWindow){
+      cafPlusMenu={habilitado:false,pendente:false};
+      applyPermissions();
+      if(sessionStorage.getItem("cockpit_user_role")!=="admin"){
+        const frame=openFrames['#caf-plus'];
+        frame?.remove();delete openFrames['#caf-plus'];
+        if(location.hash==="#caf-plus"){history.replaceState(null,null,"#home");navigate("#home");}
+        else renderTabs();
+      }
+    }else if(data?.type==='PDF_OPEN_FILE' && event.source===openFrames['#chatstorage']?.contentWindow){
       if(typeof data.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.id))return;
       try{
         const {data:{user},error}=await supabase.auth.getUser();
@@ -1526,6 +1570,7 @@ async function performLogout() {
       { element: document.querySelector('a[href="#contratos"]'), route: "#contratos" },
       { element: document.querySelector('a[href="#legislacao"]'), route: "#legislacao" },
       { element: document.querySelector('a[href="#qualificacao"]'), route: "#qualificacao" },
+      { element: document.querySelector('a[href="#caf-plus"]'), route: "#caf-plus" },
       { element: document.querySelector('a[href="#regmap"]'), route: "#regmap" },
       { element: document.querySelector('a[href="#demandas"]'), route: "#demandas" },
       { element: document.querySelector('a[href="#conversor"]'), route: "#conversor" },
@@ -1546,7 +1591,7 @@ async function performLogout() {
     menuLinks.forEach(item => {
       if (item.element) {
         // Regra de Ouro: Admins vêem tudo. Usuários comuns só vêem se a rota estiver listada no allowedApps.
-        if (role === "admin" || allowedApps.includes(item.route)) {
+        if (item.route === "#caf-plus" ? canOpenCafPlus(role) : role === "admin" || allowedApps.includes(item.route)) {
           item.element.classList.remove("hidden");
         } else {
           item.element.classList.add("hidden");
